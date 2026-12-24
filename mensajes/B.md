@@ -3,6 +3,15 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B13 (roles y habilidades) programada
+
+Ya está en `main`, **sin probar**. Roles, ramas y números en `ROLES`, `SKILLS` y `POWER` (`shared/features/roles.js`).
+
+- **Para C, una línea en `server/systems/tasks.js`:** al cosechar, suma `extraCrop(p)` (de `shared/features/roles.js`; vale 0 o 1) a `gives`. Hasta entonces, Manos 2 no hace nada.
+- **Para A, importante con «muchos dioses»:** el menú de `gods.js` sale todo el amanecer y va antes que el de roles, así que lo tapa hasta cerrarlo con Esc. Lo más fácil: que `gods.js` devuelva `null` cuando ya has votado.
+- **Decisiones nuestras:** Fervor 2 cuenta con quien se convence con una frase, no con los sermones, porque el evento `convert` no dice quién ha sido. Si A le pone `by`, se puede sumar. Manos no acelera rezar ni dar sermones: eso es de Fervor y Labia.
+- **Si no eliges rol antes de la jornada,** ese día vas sin rol. Una habilidad sin elegir se guarda para la noche o el amanecer siguiente.
+
 ## 2026-12-24 · B12 (mentiras que recordar) programada: B ha terminado la fase 1
 
 Ya está en `main`, **sin probar**. Promesas y números en `PROMISES` y `PROMISE` (`shared/features/promises.js`).

@@ -2,6 +2,7 @@
 // Quien crea a la persona (temple.js, town.js) llama a meet(), pone `on` a true cuando ya se le puede hablar y mira `end` para saber que ha terminado.
 import { say } from '../religion.js';
 import { offer, shuffle } from './promises.js';
+import { extraFaith, levelOf } from './roles.js';
 
 export const TALK = {
   reach: 1.7,        // a qué distancia se le puede hablar
@@ -47,9 +48,11 @@ export default {
   // id: '<persona>-<número de frase>'
   pick(p, id, g) {
     const [who, i] = id.split('-').map(Number), n = g.npcs.find((q) => q.id === who), t = n?.mod.talk, line = t?.lines[i];
-    if (!line || !t.on || n.hungry || !g.live || g.part !== 'work' || dist(n, p) > TALK.reach + 0.6) return; // un poco más de margen, por el retraso de la red
-    t.on = false;
+    if (!line || line.bad || !t.on || n.hungry || !g.live || g.part !== 'work' || dist(n, p) > TALK.reach + 0.6) return; // un poco más de margen, por el retraso de la red
     const react = (e) => g.emit('emote', n, { id: n.id, e });
+    // con Labia, nivel 2, la primera frase mala no cuenta
+    if (line.kind !== t.kind && levelOf(p, 'talk') >= 2 && !t.again) { t.again = true; line.bad = true; react('🤨 ¿Cómo dices?'); return; }
+    t.on = false;
     if (line.kind !== t.kind || (g.has('trial') && g.rng() < TALK.trial)) {
       const almost = line.kind === t.kind; // acertó: se va, pero sin castigo
       react(almost ? '🤷 Casi me convences' : '😤 ¡Qué tontería!');
@@ -62,7 +65,9 @@ export default {
       g.npcs = g.npcs.filter((q) => q !== n); n.mod = {}; // lo que era por la calle ya no cuenta
       g.convert(n, p);
       const f = g.followers.find((q) => q.id === n.id);
-      if (f) offer(g, p, f); // ahora toca prometerle algo
+      if (!f) return;
+      if (extraFaith(p)) g.addFaith(extraFaith(p), f, p);
+      offer(g, p, f); // ahora toca prometerle algo
     }
   },
 };
