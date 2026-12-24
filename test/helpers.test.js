@@ -11,7 +11,7 @@ const setup = (n = 1, seed = 7) => { const g = new Game(seeded(seed)), ps = Arra
 const input = (w, x = 0) => ({ s: 1, x, z: 0, r: true, w, a: null });
 const hold = (g, p, sec, w = true) => { for (let i = 0; i < Math.round(sec * 30); i++) { g.input(p, input(w)); g.tick(); } };
 const order = (g, p) => { hold(g, p, HELPERS.hold + 0.1); hold(g, p, 0.1, false); };
-const run = (g, sec, each = () => {}) => { for (let i = 0; i < sec * 30; i++) { g.followers.forEach((f) => { f.hunger = 0; }); g.visitorT = 1e9; each(); g.tick(); } };
+const run = (g, sec, each = () => {}) => { for (let i = 0; i < sec * 30; i++) { g.followers.forEach((f) => { f.zeal = 100; }); g.visitorT = 1e9; each(); g.tick(); } };
 /** Partida con un ayudante trabajando y el azar que se diga: 1 = nunca falla */
 const working = (roll, stain = true) => {
   const [g, p] = setup(); g.money = 50; order(g, p); g.startDay(2); g.goPart('work'); g.stainT = 1e9;

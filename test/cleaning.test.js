@@ -10,7 +10,7 @@ const setup = (n = 1, seed = 7) => {
   g.start(); g.goPart('work'); g.chickens = []; g.visitorT = 1e9;
   return [g, ...ps];
 };
-const run = (g, sec) => { for (let i = 0; i < sec * 30; i++) { g.followers.forEach((f) => { f.hunger = 0; }); g.tick(); } };
+const run = (g, sec) => { for (let i = 0; i < sec * 30; i++) { g.followers.forEach((f) => { f.zeal = 100; }); g.tick(); } };
 const hold = (g, ps, sec) => { for (let i = 0; i < sec * 30; i++) { ps.forEach((p) => g.input(p, { s: 1, x: 0, z: 0, r: false, w: true, a: null })); g.tick(); } };
 const fill = (g, n) => { for (let i = 0; i < n; i++) assert.ok(g.addStain(), 'hay sitio para la mancha'); };
 const near = (p, o, dx) => Object.assign(p, { x: o.x + dx, z: o.z, vx: 0, vz: 0, a: dx > 0 ? -Math.PI / 2 : Math.PI / 2 });

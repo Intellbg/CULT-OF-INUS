@@ -1,10 +1,10 @@
-// Edad de los fieles: reglas. La edad se decide al llegar y dicta cuánto esperan, el hambre y la fe. Tarea B4.
+// Edad de los fieles: reglas. La edad se decide al llegar y dicta cuánto esperan, lo que les dura la fe y la que dan. Tarea B4.
 
-// patience: cuánto aguanta esperando (0.6 = se va un 40% antes); hunger y faith multiplican
+// patience: cuánto aguanta esperando (0.6 = se va un 40% antes); fade (rapidez con que pierden la fe) y faith (la que dan) multiplican
 export const AGES = {
-  young: { from: 18, to: 30, patience: 0.6, hunger: 1.25, faith: 1 },
-  adult: { from: 31, to: 60, patience: 1, hunger: 1, faith: 1 },
-  old: { from: 61, to: 90, patience: 2, hunger: 0.75, faith: 1.25 },
+  young: { from: 18, to: 30, patience: 0.6, fade: 1.25, faith: 1 },
+  adult: { from: 31, to: 60, patience: 1, fade: 1, faith: 1 },
+  old: { from: 61, to: 90, patience: 2, fade: 0.75, faith: 1.25 },
 };
 const KINDS = Object.keys(AGES);
 /** Datos de la edad de un fiel o visitante */
@@ -21,6 +21,6 @@ export default {
   visitor: born,
   follower: born,
   wait: (v) => 1 / ageOf(v).patience,
-  hunger: (f) => ageOf(f).hunger,
+  fade: (f) => ageOf(f).fade,
   faith: (f) => ageOf(f).faith,
 };

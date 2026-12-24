@@ -9,7 +9,7 @@
 //   player(p, g)      entra un jugador o empieza la partida
 //   visitor(v, g)     llega un visitante              follower(f, g)       nace un fiel (si era visitante, conserva su mod)
 // Multiplicadores (1 = igual, 0.5 = la mitad):
-//   hunger(f, g)      velocidad del hambre            faith(f, g)          fe pasiva que da ese fiel
+//   fade(f, g)        rapidez con que un fiel pierde su fe (f.zeal, de 100 a 0)     faith(f, g)   fe pasiva que da al culto
 //   wait(v, g)        rapidez con que un visitante pierde la paciencia
 //   speed(p, inp, s)  velocidad del jugador
 //   skill(p, o, g)    rapidez de ese jugador al trabajar con Espacio; o es lo que trabaja (o.type, o.feature o un visitante)
@@ -24,7 +24,7 @@
 //                     Todas las novedades reciben la tecla: comprueba tú que toca (s.part, distancia...). Amanecer: roles. Noche: mejoras
 // Zonas del mapa: roomOf(o).id dice dónde está algo y place('town', x, z) da una posición (../rooms/index.js).
 // Gente que no es fiel ni visitante: g.addNpc({ x, z, color }) la crea y la pantalla la dibuja y la lleva andando
-//   si cambias su x y su z. Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
+//   si cambias su x y su z. Con n.hungry = true acepta comida; al dársela se llama a fed(p, n, g). Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
 // Movimiento, tras cada paso:
 //   move(p, inp, s)   cambia solo p.mod
 // Ojo: speed, move y targets se ejecutan también en el navegador. Usa solo p, inp y s (laws, items, followers, mod...), sin azar.
@@ -40,13 +40,14 @@ import temple from './temple.js';
 import town from './town.js';
 import kitchen from './kitchen.js';
 import garden from './garden.js';
+import pray from './pray.js';
 import workshop from './workshop.js';
 import events from './events.js';
 import government from './government.js';
 import roles from './roles.js';
 import upgrades from './upgrades.js';
 
-export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, events, government, roles, upgrades];
+export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, events, government, roles, upgrades];
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
 export const list = (hook, ...args) => FEATURES.flatMap((f) => f[hook]?.(...args) ?? []);

@@ -11,7 +11,7 @@ const setup = (law, n = 1) => {
   g.start(); g.goPart('work'); g.chickens = []; g.stainT = 1e9; g.laws = law ? [law] : []; g.visitorT = 0;
   g.tick(); return [g, ...ps];
 };
-const feed = (g) => g.followers.forEach((f) => { f.hunger = 0; });
+const feed = (g) => g.followers.forEach((f) => { f.zeal = 100; });
 const run = (g, sec) => { for (let i = 0; i < sec * 30; i++) { feed(g); g.tick(); } };
 const hold = (g, ps, sec) => { for (let i = 0; i < sec * 30; i++) { feed(g); ps.forEach((p) => g.input(p, { s: 1, x: 0, z: 0, r: false, w: true, a: null })); g.tick(); } };
 const near = (p, o, dx = -1) => Object.assign(p, { x: o.x + dx, z: o.z, vx: 0, vz: 0, a: dx > 0 ? -Math.PI / 2 : Math.PI / 2 });
@@ -28,7 +28,7 @@ test('Puertas abiertas: llega un grupo y a cada uno se le saluda en un momento',
   run(g, ENTRY.crowdEvery - ENTRY.crowdWait); assert.ok(g.visitors.length > 0, 'llega otro grupo');
 });
 test('Puertas abiertas: solo entran los que caben', () => {
-  const [g] = setup('open'); g.visitors = []; while (g.followers.length < BAL.seats + LAW.openSeats - 2) g.addFollower(g.id(), 'x', 0);
+  const [g] = setup('open'); g.visitors = []; while (g.followers.length < BAL.seats + LAW.openSeats - 2) g.addFollower(g.id(), 'x', 100);
   g.visitorT = 0; g.tick(); assert.equal(g.visitors.length, 2);
 });
 test('La Gran Prueba: marear, acertarle con algo y jurar', () => {

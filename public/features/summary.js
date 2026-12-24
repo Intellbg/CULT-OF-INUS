@@ -70,7 +70,7 @@ export function changes(a, b, me) {
   if (!tired(a) && tired(b)) out.push('tired');
   if (a.vote && b.vote && JSON.stringify(a.vote.by) !== JSON.stringify(b.vote.by)) out.push('vote');
   if ([0, 0.2, 0.4, 0.6, 0.8].some((n) => rises('items', (i) => i.prog ?? 0, n))) out.push('scrub');
-  if (rises('followers', (f) => f.hunger, 75)) out.push('hungry'); // cuando su bocadillo se pone rojo
+  if (rises('followers', (f) => -f.zeal, -30)) out.push('hungry'); // cuando a un fiel le queda poca fe
   if (rises('stations', (q) => (q.item === 'meal' ? q.prog : 0), 0.5)) out.push('burning'); // la olla empieza a quemarse
   if (b.part === 'work' && b.time <= 10 && b.time > 0 && b.time !== a.time) out.push('tick');
   return out;

@@ -6,7 +6,7 @@ export default {
     const t = n.mod?.temple;
     if (!t || t.st === 'come') return '';
     if (t.st === 'leave') return `<div class="bub">${t.icon}</div>`;
-    return `<div class="bub">🙏</div><div class="bar"><b style="width:${Math.max(0, t.t / PRAY.time * 100)}%"></b></div>`;
+    return `<div class="bub">${n.hungry ? '🍲' : '🙏'}</div><div class="bar"><b style="width:${Math.max(0, t.t / PRAY.time * 100)}%"></b></div>`;
   },
 
   draw({ s, me, sign }) {

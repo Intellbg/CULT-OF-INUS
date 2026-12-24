@@ -4,7 +4,7 @@ import { place } from '../rooms/index.js';
 import { route } from './helpers.js';
 
 export const PRAY = {
-  every: 15, first: 4, max: 4, time: 25, // segundos entre personas y hasta la primera del día, cuántas a la vez y cuánto rezan
+  every: 12, first: 4, hungry: 0.75, max: 4, time: 25, // segundos entre personas y hasta la primera del día, con qué frecuencia llegan con hambre, cuántas a la vez y cuánto rezan
   walk: 3, reach: 1.7,                   // velocidad andando y a qué distancia se les puede pedir algo
   money: [2, 5], refuse: 0.25,           // dinero que dan y con qué frecuencia niegan el dinero o la comida
   join: 0.5, joinTrial: 0.25, offend: -1, // probabilidad de unirse (la segunda, con La Gran Prueba) y fe que se pierde si se niegan
@@ -25,6 +25,7 @@ export const isFull = (s) => s.followers.length >= s.seats;
 // n.mod.temple: { st: 'come' | 'pray' | 'leave', spot, t: segundos que le quedan rezando, path, icon: cómo se va }
 function arrive(g, spot) {
   const n = g.addNpc({ ...DOOR, color: COLORS[Math.floor(g.rng() * COLORS.length)] });
+  n.hungry = g.rng() < PRAY.hungry;
   n.mod.temple = { st: 'come', spot, t: PRAY.time, path: route(g, n, SPOTS[spot]) };
 }
 function leave(g, n, icon) { Object.assign(n.mod.temple, { st: 'leave', icon, path: route(g, n, DOOR) }); }

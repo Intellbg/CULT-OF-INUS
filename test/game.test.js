@@ -14,14 +14,14 @@ const act = (g, p, a) => { send(g, p, { a }); g.tick(); };
 const work = (g, ps, sec) => { for (let i = 0; i < sec * 30; i++) { ps.forEach((p) => send(g, p, { w: true })); g.tick(); } };
 const run = (g, sec) => { for (let i = 0; i < sec * 30; i++) g.tick(); };
 
-test('cadena de comida completa: huerto, tabla, olla, seguidor, moneda', () => {
+test('cadena de comida completa: huerto, tabla, olla, hambriento, moneda', () => {
   const [g, p] = setup();
   at(p, st(g, 'garden'), 1.4); work(g, [p], 1.1); assert.equal(p.held, 'turnip');
   at(p, st(g, 'board')); act(g, p, 'use'); assert.equal(p.held, null);
   work(g, [p], 1.6); act(g, p, 'use'); assert.equal(p.held, 'chopped');
   at(p, st(g, 'pot')); act(g, p, 'use'); run(g, BAL.cookTime + 0.2); act(g, p, 'use'); assert.equal(p.held, 'meal');
-  const f = g.followers[0]; f.hunger = 80; at(p, f, -1.4); const before = g.faith;
-  act(g, p, 'use'); assert.equal(p.held, null); assert.ok(f.hunger < 1); assert.ok(g.faith > before + 2);
+  const f = g.addNpc({ x: 3, z: 1 }); f.hungry = true; at(p, f, -1.4); const before = g.faith;
+  act(g, p, 'use'); assert.equal(p.held, null); assert.equal(f.hungry, false); assert.ok(g.faith > before + 2);
   run(g, 0.1); assert.equal(g.money, BAL.coinValue);
 });
 test('la olla olvidada se quema', () => { const [g] = setup(); const o = st(g, 'pot'); o.item = 'chopped'; run(g, BAL.cookTime + BAL.burnTime + 0.3); assert.equal(o.item, 'burnt'); });
@@ -60,7 +60,7 @@ test('ciclo: cada día pasa por sus partes y conserva fieles, dinero, fe y leyes
   act(g, p, 'start'); assert.equal(g.part, 'work', 'la jornada no se salta');
   g.money = 9; g.faith = 50; g.time = 0.01; g.tick(); assert.equal(g.part, 'ritual');
   g.tick(); assert.equal(g.part, 'night', 'sin velas no hay ritual');
-  const fed = g.followers.map((f) => f.hunger); run(g, 5); assert.deepEqual(g.followers.map((f) => f.hunger), fed);
+  const fed = g.followers.map((f) => f.zeal); run(g, 5); assert.deepEqual(g.followers.map((f) => f.zeal), fed);
   act(g, p, 'start'); assert.equal(g.part, 'night', 'primero hay que votar');
   act(g, p, 'v0'); g.tick(); assert.deepEqual([g.day, g.part, g.money, g.laws.length, g.followers.length], [2, 'dawn', 9, 1, 3]); assert.ok(g.faith >= 50);
   run(g, PARTS.dawn.time + 0.1); assert.equal(g.part, 'work', 'el amanecer termina solo');
@@ -74,7 +74,7 @@ test('victoria, derrotas y reinicio', () => {
   g.faith = BAL.dayGoals.at(-1); last(); assert.equal(g.phase, 'win');
   act(g, p, 'start'); assert.deepEqual([g.phase, g.day, g.faith], ['play', 1, 0]);
   last(); assert.equal(g.phase, 'lose'); act(g, p, 'start'); g.goPart('work');
-  g.followers.forEach((f) => { f.hunger = 99.99; }); g.tick(); assert.equal(g.phase, 'lose');
+  g.followers.forEach((f) => { f.zeal = 0.01; }); g.tick(); assert.equal(g.phase, 'lose');
 });
 test('entradas maliciosas se sanean', () => assert.deepEqual(parseInput({ s: 'x', x: 1e9, z: NaN, a: 'hack' }), { s: 0, x: 1, z: 0, r: false, w: false, a: null }));
 

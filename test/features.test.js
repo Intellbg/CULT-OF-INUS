@@ -23,11 +23,11 @@ test('la memoria de cada novedad llega sola a la pantalla y se reinicia', () => 
   });
 });
 test('los multiplicadores y los avisos funcionan', () => {
-  const [g0, p0] = play(); go(g0, p0, 20); const h0 = g0.followers[0].hunger, x0 = p0.x;
+  const [g0, p0] = play(); go(g0, p0, 20); const h0 = g0.followers[0].zeal, x0 = p0.x;
   const calls = [];
-  withFeature({ hunger: () => 0, faith: () => 0, speed: () => 0.5, move(p) { p.mod.n = (p.mod.n ?? 0) + 1; }, dawn: () => calls.push('dawn'), night: () => calls.push('night'), tick: () => calls.push('tick') }, () => {
-    const [g, p] = play(), h = g.followers[0].hunger; go(g, p, 20);
-    assert.equal(g.followers[0].hunger, h); assert.ok(h0 > h); assert.equal(g.faith, 0); assert.ok(p.x < x0); assert.equal(p.mod.n, 20);
+  withFeature({ fade: () => 0, faith: () => 0, speed: () => 0.5, move(p) { p.mod.n = (p.mod.n ?? 0) + 1; }, dawn: () => calls.push('dawn'), night: () => calls.push('night'), tick: () => calls.push('tick') }, () => {
+    const [g, p] = play(), h = g.followers[0].zeal; go(g, p, 20);
+    assert.equal(g.followers[0].zeal, h); assert.ok(h0 < h); assert.equal(g.faith, 0); assert.ok(p.x < x0); assert.equal(p.mod.n, 20);
     g.goPart('night'); assert.equal(calls[0], 'dawn'); assert.equal(calls.at(-1), 'night'); assert.equal(calls.filter((c) => c === 'tick').length, 20);
   });
 });

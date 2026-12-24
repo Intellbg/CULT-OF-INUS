@@ -79,9 +79,9 @@ const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && (isOpen(s) |
 export function useTarget(p, s) {
   const open = isOpen(s);
   if (p.held) {
-    const eaters = open && p.held === 'meal' ? s.followers.filter((f) => f.hunger > BAL.hungry) : [];
+    const eaters = open && p.held === 'meal' ? s.npcs.filter((n) => n.hungry) : [];
     return best(p, [...stationC(p, usable(s).filter((st) => accepts(st, p.held))),
-      ...eaters.map((o) => ({ kind: 'follower', o, d: dist(o, p), reach: 1.8 }))]);
+      ...eaters.map((o) => ({ kind: 'person', o, d: dist(o, p), reach: 1.8 }))]);
   }
   return best(p, [...stationC(p, usable(s).filter((st) => canTake(st, s))),
     ...s.items.filter((i) => !i.air && i.k !== 'coin' && i.k !== 'stain').map((o) => ({ kind: 'item', o, d: dist(o, p), reach: 1.3 }))]);

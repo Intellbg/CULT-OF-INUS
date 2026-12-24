@@ -9,6 +9,6 @@ export default {
   night(s) {
     const n = { fervent: 0, faithful: 0, rational: 0 };
     for (const f of s.followers) n[stageOf(f, s)]++;
-    return `🔥 ${n.fervent} fervorosos · 🙏 ${n.faithful} fieles · 🤓 ${n.rational} racionales<br><small>Con los días dan menos fe, pero comen menos y ayudan mejor</small>`;
+    return `🔥 ${n.fervent} fervorosos · 🙏 ${n.faithful} fieles · 🤓 ${n.rational} racionales<br><small>Con los días dan menos fe, pero les dura más y ayudan mejor</small>`;
   },
 };

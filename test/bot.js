@@ -18,7 +18,9 @@ export function bot(p, g, others = []) {
   if (g.vote && g.vote.by[p.id] === undefined) { inp.a = 'v0'; return inp; }
   const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && !isLocked(q, g) && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
   const taken = (o) => others.some((q) => q.goal?.o === o);
-  const hungry = g.followers.filter((f) => f.hunger > BAL.hungry && !taken(f)).sort((a, b) => b.hunger - a.hunger)[0];
+  const hungry = g.npcs.filter((n) => n.hungry && n.mod.temple?.st === 'pray' && !taken(n)).sort((a, b) => b.mod.temple.t - a.mod.temple.t)[0];
+  // con la fe baja, uno va a rezar y no para hasta subirla
+  const low = Math.min(...g.followers.map((f) => f.zeal)), praying = p.goal?.mode === 'pray';
   const altar = st('altar');
   if (g.part === 'dawn' || g.part === 'night') { if (!p.ready) inp.a = 'start'; return inp; }
   let o = null, mode = 'use';
@@ -40,6 +42,7 @@ export function bot(p, g, others = []) {
         go(st('factory', (q) => q.item === 'candle'), 'use'); go(st('factory', (q) => q.item === 'wax'), 'work');
         if (!others.some((q) => ['wax', 'candle'].includes(q.held))) go(st('wax'), 'use');
       }
+      if (low < (praying ? 90 : 45) && !others.some((q) => q.goal?.mode === 'pray')) go(altar, 'pray');
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
       if (target && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
@@ -51,14 +54,14 @@ export function bot(p, g, others = []) {
       if (st('pot', (q) => !q.item) && !st('pot', (q) => q.item === 'meal') && !st('board', (q) => q.item) && !others.some((q) => ['turnip', 'chopped'].includes(q.held))) go(st('garden', (q) => q.grow <= 0), 'work');
       if (altar.n < BAL.candlesMax && !st('factory', (q) => q.item) && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
   }
-  p.goal = o && { o };
+  p.goal = o && { o, mode };
   if (!o) return inp;
   if (mode === 'throw' && d(o, p) < 3) {
     const a = Math.atan2(o.x - p.x, o.z - p.z), off = Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a));
     if (Math.abs(off) < 0.15) { inp.a = 'throw'; return inp; }
   }
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
-  if (t?.o === o) { if (mode === 'work') inp.w = true; else inp.a = 'use'; return inp; }
+  if (mode === 'pray' ? t?.o.feature === 'pray' : t?.o === o) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
   // el camino se vuelve a pensar dos veces por segundo
   const { door } = way(p, o), here = roomOf(p);
   if (p.plan?.o !== o || p.plan.room !== here || (p.plan.t -= 1) <= 0) {

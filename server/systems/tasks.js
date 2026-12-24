@@ -11,7 +11,7 @@ export const tasks = {
     const t = useTarget(p, this);
     if (p.held) {
       if (t?.kind === 'station') { if (this.put(t.o, p.held)) this.spend(p); }
-      else if (t?.kind === 'follower') { this.feed(t.o); this.spend(p); }
+      else if (t?.kind === 'person') { this.feed(t.o, p); this.spend(p); }
       // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer
       else if (this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
       else { const k = p.held; this.spend(p); this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
@@ -46,9 +46,10 @@ export const tasks = {
     return k;
   },
 
-  feed(f) {
-    f.hunger = 0; this.stats.meals++;
-    this.addFaith(BAL.mealFaith, f);
+  /** Da de comer a alguien con hambre. `p` es quien le ha dado el plato, si sigue en la partida */
+  feed(f, p) {
+    f.hungry = false; this.stats.meals++;
+    this.addFaith(BAL.mealFaith, f); run('fed', p, f, this);
     this.spawn('coin', f.x + (this.rng() - 0.5), f.z - 1.3);
   },
 

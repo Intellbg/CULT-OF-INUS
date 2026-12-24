@@ -151,7 +151,7 @@ function onEvent(e) {
     case 'done': case 'put': burst(e.x, e.z, '#56D6A0', 6, 1.1); break;
     case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
     case 'convert': toast(`${e.n} se une al culto`); break;
-    case 'leave': at('👋'); toast(`${e.n} se marcha hambriento...`); break;
+    case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
     case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
     case 'part': lastVote = null; if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
     case 'law': flash = 1; lastVote = e.by && e.opts ? e : null; break;
@@ -384,12 +384,12 @@ function draw(dt, t) {
     const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
     e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : Math.PI * 0.12, k);
-    animate(e, m, dt, t, !visitor && o.hunger > 75, false);
+    animate(e, m, dt, t, !visitor && o.zeal < 30, false);
     return e;
   };
   for (const f of s.followers) {
-    const e = npc(f, false), h = f.hunger;
-    label(e, html('follower', f, s) + (h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
+    const e = npc(f, false), h = f.zeal;
+    label(e, html('follower', f, s) + (h < BAL.zealLow ? `<div class="bub ${h < 30 ? 'bad' : ''}">${h < 30 ? '😠' : '😕'}</div>${bar(h / 100, h < 30 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
     if (f.z > 4.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
   }
   for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);

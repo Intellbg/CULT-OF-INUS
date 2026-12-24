@@ -10,7 +10,7 @@ import { STORE } from '../shared/features/garden.js';
 const setup = (rng = () => 0.5) => { const g = new Game(rng), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; return [g, p]; };
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const inp = (o) => ({ s: 1, x: 0, z: 0, r: false, w: false, a: null, ...o });
-const run = (g, sec, each = () => {}) => { for (let i = 0; i < Math.round(sec * 30); i++) { g.followers.forEach((f) => { f.hunger = 0; }); g.stainT = 1e9; g.visitorT = 1e9; each(); g.tick(); } };
+const run = (g, sec, each = () => {}) => { for (let i = 0; i < Math.round(sec * 30); i++) { g.followers.forEach((f) => { f.zeal = 100; }); g.stainT = 1e9; g.visitorT = 1e9; each(); g.tick(); } };
 const hold = (g, p, sec) => run(g, sec, () => g.input(p, inp({ w: true })));
 const near = (p, o) => Object.assign(p, { x: o.x, z: o.z + 1.2, vx: 0, vz: 0, a: Math.PI });
 /** Alguien rezando y el jugador a su lado */
