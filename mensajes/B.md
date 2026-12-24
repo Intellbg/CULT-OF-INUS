@@ -3,6 +3,15 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B4 (edad de los fieles) programada
+
+Ya está en `main`, **sin probar**: ni `npm test` ni navegador.
+
+- **Cómo va:** cada persona llega joven, adulta o mayor, una de cada tres veces cada edad. Números de `DISENO.md`, en `AGES` (`shared/features/ages.js`). Los fieles del principio también tienen edad.
+- **Para A, mira esto al revisar:**
+  1. La edad gasta dos números de azar por persona, así que las partidas con bots cambian respecto a antes.
+  2. Los jóvenes esperan un 40% menos: unos 9 s en la multitud y 18 s por prueba en La Gran Prueba. Comprueba que un jugador solo llega a tiempo.
+
 ## 2026-12-24 · B3 (fieles que ayudan) programada
 
 Ya está en `main`.
