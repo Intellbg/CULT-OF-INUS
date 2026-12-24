@@ -7,7 +7,7 @@ export const ITEMS = {
   turnip: { name: 'nabo', icon: '🥕' }, chopped: { name: 'nabo picado', icon: '🥗' },
   egg: { name: 'huevo sagrado', icon: '🥚' }, meal: { name: 'guiso', icon: '🍲' },
   burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
-  candle: { name: 'vela', icon: '🕯️', price: 3 }, coin: { name: 'moneda', icon: '🪙' },
+  candle: { name: 'vela', icon: '🕯️', price: 5 }, coin: { name: 'moneda', icon: '🪙' },
   amulet: { name: 'amuleto', icon: '📿', price: 6 }, robe: { name: 'túnica', icon: '👘', price: 12 },
   stain: { name: 'mancha', icon: '🧽' },
 };

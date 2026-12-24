@@ -16,6 +16,7 @@ const run = (g, sec, each = () => {}) => { for (let i = 0; i < sec * 30; i++) { 
 const working = (roll, stain = true) => {
   const [g, p] = setup(); g.money = 50; order(g, p); g.startDay(2); g.goPart('work'); g.stainT = 1e9;
   g.chickens.forEach((c) => Object.assign(c, { t: 1e9, dx: 0, dz: 0 })); // quietos: así no gastan azar
+  g.tick(); g.mod.temple.next = 1e9; g.npcs.forEach((n) => { n.mod.town.t = 1e9; }); // la demás gente, quieta por lo mismo
   g.rng = () => (typeof roll === 'function' ? roll() : roll);
   const f = g.followers.find(isHelper), o = stain && g.spawn('stain', 0, 2, { prog: 0 });
   return [g, p, f, o];

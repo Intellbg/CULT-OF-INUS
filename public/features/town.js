@@ -39,6 +39,6 @@ export default {
     };
     stall('sell', `💰 Compramos<br>${goods}`);
     stall('buy', `🥕 Nabo <span class="${s.money >= TOWN.turnip ? 'g' : 'r'}">${TOWN.turnip}$</span>`);
-    sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 3.9, HALL.z);
+    sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 0, HALL.z + 2);
   },
 };

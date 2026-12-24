@@ -386,6 +386,7 @@ function draw(dt, t) {
 
   for (const n of s.npcs) {
     const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85 }));
+    e.v = true; // si se une al culto, cambia de ropa
     if (e.x === null) { e.x = n.x; e.z = n.z; }
     const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4); // de una zona a otra, de golpe
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }

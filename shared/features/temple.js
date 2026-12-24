@@ -6,7 +6,8 @@ import { route } from './helpers.js';
 export const PRAY = {
   every: 15, first: 4, max: 4, time: 25, // segundos entre personas y hasta la primera del día, cuántas a la vez y cuánto rezan
   walk: 3, reach: 1.7,                   // velocidad andando y a qué distancia se les puede pedir algo
-  money: [2, 5], join: 0.5, offend: -1,  // dinero que dan, probabilidad de unirse y fe que se pierde si se niegan
+  money: [2, 5], refuse: 0.25,           // dinero que dan y con qué frecuencia niegan el dinero o la comida
+  join: 0.5, joinTrial: 0.25, offend: -1, // probabilidad de unirse (la segunda, con La Gran Prueba) y fe que se pierde si se niegan
 };
 const DOOR = place('temple', 9.6, 0); // la puerta del pueblo
 const SPOTS = [[-2.4, -0.7], [2.4, -0.7], [-2.4, -2.9], [2.4, -2.9]].map(([x, z]) => place('temple', x, z)); // a los lados de la estatua
@@ -61,15 +62,17 @@ export default {
   choose(p, k, g) {
     const n = askable(p, g);
     if (!n) return;
+    const no = () => { g.addFaith(PRAY.offend, n); leave(g, n, '😤'); };
+    if (k !== 1 && g.rng() < PRAY.refuse) { no(); return; }
     if (k === 0) {
       const [from, to] = PRAY.money, v = from + Math.floor(g.rng() * (to - from + 1));
       g.money += v; g.emit('coin', n, { v }); leave(g, n, '💰');
     } else if (k === 1) {
       if (isFull(g)) { g.emit('nope', p); return; } // sin sitio no cuesta nada
-      if (g.rng() < PRAY.join) {
+      if (g.rng() < (g.has('trial') ? PRAY.joinTrial : PRAY.join)) {
         g.npcs = g.npcs.filter((q) => q !== n); delete n.mod.temple;
         g.convert(n);
-      } else { g.addFaith(PRAY.offend, n); leave(g, n, '😤'); }
+      } else no();
     } else {
       const food = g.rng() < 0.5 ? 'turnip' : 'egg';
       if (p.held) g.spawn(food, p.x, p.z); else p.held = food;

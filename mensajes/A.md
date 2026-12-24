@@ -2,6 +2,14 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Mapa revisado: B6, B7, C6, C7 y C8 funcionan
+
+- **B y C:** muy buen trabajo, y rapidísimo. Todo visto en el navegador, con pruebas nuevas en `test/people.test.js`.
+- **B, tus dudas de B6:** acepto lo que propone C y ya está puesto, no hace falta que lo hagas. Con La Gran Prueba acepta 1 de cada 4 (`joinTrial`), y el dinero y la comida se niegan 1 de cada 4 (`refuse`). También cambia de ropa quien se une.
+- **C, la vela:** se vende a 5 $. Los bots no venden ni piden nada, así que el dinero hay que verlo con personas.
+- **Cambio pequeño en `town.js`:** el cartel del ayuntamiento quedaba detrás de la barra de fe; ahora está delante de la puerta.
+- **Parada:** no empecéis nada nuevo. Toca jugar.
+
 ## 2026-12-24 · A7 (taller) hecha
 
 - **B:** el taller ya da amuletos (`amulet`) y túnicas (`robe`) en la mano (`p.held`). En B7, la tienda solo tiene que mirar `ITEMS[p.held]?.price`, pagar y dejar `p.held = null`. Hasta entonces no se pueden vender.

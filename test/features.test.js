@@ -35,6 +35,8 @@ test('una novedad puede terminar la partida', () => {
   withFeature({ tick(g) { g.finish('lose', 'duda'); } }, () => { const [g] = play(); g.tick(); assert.deepEqual([g.phase, g.reason], ['lose', 'duda']); });
 });
 test('cada novedad tiene su propio cuadro', () => {
+  // solo estas dos: las demás necesitan una partida de verdad
+  const saved = Object.entries(VIEWS).map(([k, v]) => [k, v.hud]); for (const v of Object.values(VIEWS)) delete v.hud;
   VIEWS.doubt.hud = () => 'uno'; VIEWS.stamina.hud = () => '';
-  try { assert.equal(boxes('hud', { items: [] }, { x: 0, z: 0 }), '<div class="card">uno</div>'); } finally { delete VIEWS.doubt.hud; delete VIEWS.stamina.hud; }
+  try { assert.equal(boxes('hud', {}, {}), '<div class="card">uno</div>'); } finally { for (const [k, h] of saved) { if (h) VIEWS[k].hud = h; else delete VIEWS[k].hud; } }
 });
