@@ -1,5 +1,5 @@
-// La zona de rezo: pantalla. Icono de quien reza, lo que se le puede pedir cuando estás a su lado y adornos. Tarea B6.
-import { PRAY, askable, isFull } from '../../shared/features/temple.js';
+// La zona de rezo: pantalla. Icono de quien reza y adornos; la charla está en talk.js. Tareas B6 y B10.
+import { PRAY } from '../../shared/features/temple.js';
 
 export default {
   npc(n) {
@@ -7,13 +7,6 @@ export default {
     if (!t || t.st === 'come') return '';
     if (t.st === 'leave') return `<div class="bub">${t.icon}</div>`;
     return `<div class="bub">${n.hungry ? '🍲' : '🙏'}</div><div class="bar"><b style="width:${Math.max(0, t.t / PRAY.time * 100)}%"></b></div>`;
-  },
-
-  draw({ s, me, sign }) {
-    const n = askable(me, s);
-    if (!n) return;
-    const join = isFull(s) ? '<span class="r">sin sitio</span>' : '🙋 que se una';
-    sign('ask', `<div class="bub"><small><b>1</b> 💰 dinero · <b>2</b> ${join} · <b>3</b> 🥕 comida</small></div>`, n.x, 3.3, n.z);
   },
 
   // alfombrillas para rezar y velas a los lados de la estatua
