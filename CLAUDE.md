@@ -24,7 +24,8 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.
 - `public/day.js`: colores de luz (`LIGHT`), qué hacer ahora (`todo`) y datos de la noche (`nightInfo`). Sin Three.js ni DOM, para probarlo en Node (`test/pantalla.test.js`). Importa con `../shared/` y no `/shared/`: así vale en Node y en el navegador.
 - `public/main.js`: `daylight()` mezcla la luz poco a poco, `track()` pinta el reloj y `night()` la noche (`#night` en `index.html`). Una parte del día nueva necesita su luz en `LIGHT` y su frase en `todo`.
-- La noche enseña meta, los dos dogmas, cuántos votos lleva cada uno, el elegido y a quién se espera. Falta para C2: quién ha votado qué.
+- La noche enseña meta, pregunta, los dos dogmas con los nombres de quien vota cada uno, el elegido y a quién se espera.
+- `entry()` en `day.js` decide el icono, el cartel y el verbo de quien llega, según el dogma y `step`.
 - `nightInfo` toma como dogma de esta noche el último de `laws`. Si A2 guarda los dogmas en otro sitio, hay que cambiarlo ahí.
 - El reloj debe seguir bajo: más alto tapa las ollas y la fábrica (comprobado a 1280×720).
 - Los nombres los escriben los jugadores: ponerlos con `textContent`, nunca con `innerHTML`.

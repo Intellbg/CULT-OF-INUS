@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
-import { PARTS, COMMANDMENTS } from '../shared/config.js';
-import { LIGHT, lightAt, nightInfo, progress, todo } from '../public/day.js';
+import { PARTS, COMMANDMENTS, QUESTIONS } from '../shared/config.js';
+import { LIGHT, entry, lightAt, nightInfo, progress, todo, voters } from '../public/day.js';
 
 const playing = () => { const g = new Game(() => 0.3); const a = g.join('Ana'), b = g.join('Beto'); g.start(); return { g, a, b }; };
 
@@ -31,4 +31,22 @@ test('noche: meta, quién ha votado, dogma elegido y quién falta por seguir', (
   n = nightInfo(g.snapshot());
   assert.equal(n.ok, true); assert.equal(n.law.name, COMMANDMENTS[g.laws[0]].name); assert.deepEqual(n.players.map((p) => p.done), [false, false]);
   g.act(a, 'start'); assert.deepEqual(nightInfo(g.snapshot()).players.map((p) => p.done), [true, false]);
+});
+
+test('votación: pregunta de la noche y quién ha votado qué', () => {
+  const { g, a, b } = playing();
+  g.goPart('night'); g.act(a, 'v1');
+  let s = g.snapshot();
+  assert.equal(nightInfo(s).ask, QUESTIONS.entry);
+  assert.deepEqual(voters(s.players, s.vote.by).map((l) => l.map((p) => p.name)), [[], ['Ana']]);
+  g.act(a, 'v0'); g.vote.by[b.id] = 1; s = g.snapshot(); // se puede cambiar de idea
+  assert.deepEqual(voters(s.players, s.vote.by).map((l) => l.map((p) => p.name)), [['Ana'], ['Beto']]);
+  g.day = 2; g.goPart('night'); assert.ok(nightInfo(g.snapshot()).ask);
+});
+
+test('quien llega se recibe según el dogma y la prueba', () => {
+  const verb = (laws, step) => entry({ laws }, { step }).verb;
+  assert.equal(verb([], 0), 'sermón'); assert.equal(verb(['open'], 0), 'saludar');
+  assert.equal(new Set([0, 1, 2].map((n) => entry({ laws: ['trial'] }, { step: n }).sign)).size, 3);
+  assert.ok(entry({ laws: ['trial'] }, { step: 9 }).sign);
 });

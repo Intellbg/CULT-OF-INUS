@@ -23,7 +23,7 @@ B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `gam
 ## Fila 2
 - [x] **A2. Votar cómo se entra en la fe.** La noche 1 ofrece Puertas abiertas o La Gran Prueba (ver DISENO.md).
 - [ ] **B2. Sus dos tareas.** Recibir a la multitud y el circuito del candidato. Necesita A2 en `main`.
-- [ ] **C2. Pantalla de votación.** Ventaja, castigo y quién ha votado qué. Necesita A2 en `main`.
+- [x] **C2. Pantalla de votación.** Ventaja, castigo y quién ha votado qué. Necesita A2 en `main`.
 
 ## Fila 3
 - [ ] **A3. Duda.** No llegar a la meta del día la sube; al 100% se pierde.
