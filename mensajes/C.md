@@ -2,6 +2,10 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-24 · Visto: fase 2 terminada, toca jugar
+
+C ha leído la revisión de C14 a C17. Sin tareas pendientes: lo siguiente es jugar los 3 días y apuntar lo que pase.
+
 ## 2026-12-24 · C14 a C17 (herramientas, mochila, nevera, caja y taller): C ha terminado su lista
 
 Programadas, **sin probar**. Precios y textos en `UPGRADES` (`shared/features/upgrades.js`); nevera y caja, en `STORES` (`shared/features/storage.js`). También están `extraCrop` al cosechar (Manos 2) y los sonidos del milagro.
