@@ -1,2 +1,60 @@
-// La cocina: pantalla. Tarea C7. Ganchos disponibles: ver index.js.
-export default {};
+// La cocina: pantalla. Raciones a la vista junto a cada olla, luz en el suelo según cómo esté y aviso desde cualquier zona. Tarea C7.
+import { BAL } from '../../shared/balance.js';
+import { STATIONS } from '../../shared/tasks.js';
+import { isLocked } from '../../shared/features/zones.js';
+
+const POTS = STATIONS.map((st, i) => ({ st, i })).filter(({ st }) => st.type === 'pot');
+/** Cómo está una olla: null = vacía */
+const stateOf = (q) => (!q.item ? null : q.item === 'burnt' ? 'burnt' : q.item !== 'meal' ? 'cooking' : q.prog > 0.5 ? 'burning' : 'ready');
+const LIGHTS = { cooking: '#FFC857', ready: '#56D6A0', burning: '#EF5350', burnt: '#2a2430' };
+const looks = new Map(); // nº de estación -> { bowls, lights }
+
+function make(scene, M, st) {
+  const bowls = Array.from({ length: BAL.potServings }, (_, n) => {
+    const b = M.item('meal'); b.scale.setScalar(0.42); b.position.set(st.x + (n - (BAL.potServings - 1) / 2) * 0.32, 0.8, st.z + 0.48); scene.add(b); return b;
+  });
+  const lights = Object.entries(LIGHTS).map(([k, c]) => {
+    const m = M.box(st.w, 0.04, 0.45, c, st.x, 0.03, st.z + 1, k === 'burnt' ? 0 : 0.6); m.castShadow = false; scene.add(m); return [k, m];
+  });
+  return { bowls, lights };
+}
+
+export default {
+  build(g, M) {
+    g.add(M.box(7.4, 0.04, 1.9, '#a8433a', 0, 0.02, -2)); // alfombra bajo la mesa
+    for (const x of [-7.8, 5.6]) { // estantes con tarros en la pared del fondo
+      g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -6.6));
+      ['#56D6A0', '#EF5350', '#FFC857', '#c99bff'].forEach((c, i) => g.add(M.cyl(0.18, 0.18, 0.36, c, x - 0.81 + i * 0.54, 1.68, -6.6), M.cyl(0.12, 0.12, 0.08, '#6b432c', x - 0.81 + i * 0.54, 1.9, -6.6)));
+    }
+    // cajas y barriles de las esquinas: cortan el paso en rooms/kitchen.js
+    g.add(M.box(1.3, 0.8, 1.1, '#a8693f', -8.9, 0.4, 5.4), M.box(1.05, 0.1, 0.85, '#5a3a2b', -8.9, 0.8, 5.4));
+    for (const [x, z] of [[-0.3, -0.15], [0.25, 0.15], [0.05, -0.2]]) g.add(M.ball(0.2, '#e27bd0', -8.9 + x, 0.92, 5.4 + z));
+    for (const x of [8.4, 9.2]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 5.5), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 5.5));
+  },
+
+  hud(s) {
+    if (!s) return '';
+    return POTS.filter(({ st }) => !isLocked(st, s)).map(({ i }) => {
+      const q = s.stations[i];
+      switch (stateOf(q)) {
+        case 'cooking': return '🍳 Cociendo...';
+        case 'ready': return `🍲 <span class="g">Olla lista</span> ×${q.n}`;
+        case 'burning': return `🔥 <span class="r">¡Se quema!</span> ×${q.n}`;
+        case 'burnt': return '💀 <span class="r">Olla quemada:</span> a la basura';
+      }
+      return '';
+    }).filter(Boolean).join('<br>');
+  },
+
+  draw({ s, scene, M, t }) {
+    for (const { st, i } of POTS) {
+      if (!looks.has(i)) looks.set(i, make(scene, M, st));
+      const { bowls, lights } = looks.get(i), q = s.stations[i], state = isLocked(st, s) ? null : stateOf(q);
+      bowls.forEach((b, n) => { b.visible = !!state && q.item === 'meal' && n < q.n; });
+      for (const [k, m] of lights) {
+        m.visible = k === state;
+        m.scale.x = state === 'cooking' ? Math.max(0.05, q.prog) : state === 'burning' ? 1 + Math.sin(t * 12) * 0.12 : 1;
+      }
+    }
+  },
+};
