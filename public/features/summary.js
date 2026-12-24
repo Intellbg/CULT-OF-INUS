@@ -1,2 +1,90 @@
 // Resumen del día y sonido: solo pantalla. Tarea C3. Ganchos disponibles: ver index.js.
-export default {};
+// Los sonidos se fabrican en el navegador: no hay archivos de audio.
+
+// ---------- resumen ----------
+let base = null; // cómo empezó el día; null si entraste con el día empezado
+const start = (s) => ({ day: s.day, faith: s.faith, converts: s.stats.converts, lost: s.stats.lost });
+
+export function summary(s, b) {
+  if (!b || b.day !== s.day) return '';
+  const faith = Math.round(s.faith - b.faith), came = s.stats.converts - b.converts, left = s.stats.lost - b.lost;
+  return `Hoy: <span class="${faith < 0 ? 'r' : 'g'}">${faith < 0 ? '' : '+'}${faith} fe</span> · 🙋 ${came} ${came === 1 ? 'llega' : 'llegan'} · 👋 ${left} ${left === 1 ? 'se va' : 'se van'}`;
+}
+
+// ---------- sonidos ----------
+// nota: [frecuencia, cuándo empieza, cuánto dura, volumen, forma, frecuencia final]
+const croak = (t) => Array.from({ length: 8 }, (_, i) => [150 - i * 5, t + i * 0.035, 0.034, 0.5, 'sawtooth', 80]);
+const bell = (f, t = 0) => [[f, t, 1.2, 0.3], [f * 2.76, t, 0.5, 0.08]];
+export const SOUNDS = {
+  coin: [[988, 0, 0.07, 0.12, 'square'], [1319, 0.07, 0.2, 0.12, 'square']],
+  faith: [[659, 0, 0.12, 0.2], [880, 0.08, 0.2, 0.2]],
+  convert: [[523, 0, 0.14, 0.25, 'triangle'], [659, 0.1, 0.14, 0.25, 'triangle'], [784, 0.2, 0.3, 0.25, 'triangle']],
+  leave: [[392, 0, 0.2, 0.25, 'triangle', 330], [262, 0.2, 0.4, 0.25, 'triangle', 196]],
+  ritual: [...croak(0), ...croak(0.42)],
+  burnt: [[180, 0, 0.35, 0.2, 'sawtooth', 60]],
+  bump: [[160, 0, 0.12, 0.35, 'sine', 60]],
+  catch: [[440, 0, 0.12, 0.2, 'triangle', 880]],
+  done: [[784, 0, 0.1, 0.18, 'triangle']],
+  put: [[330, 0, 0.06, 0.18, 'triangle', 220]],
+  emote: [[600, 0, 0.1, 0.15, 'sine', 900]],
+  law: [[196, 0, 1.4, 0.16, 'triangle'], [294, 0.08, 1.3, 0.16, 'triangle'], [392, 0.16, 1.2, 0.16, 'triangle']],
+  dawn: [...bell(523), ...bell(659, 0.3), ...bell(784, 0.6)],
+  work: [...bell(784), ...bell(784, 0.25)],
+  evening: [...bell(196), ...bell(147, 0.5)],
+  night: [[330, 0, 0.5, 0.2], [262, 0.3, 0.5, 0.2], [220, 0.6, 0.9, 0.2]],
+  win: [[523, 0, 0.15, 0.25, 'triangle'], [659, 0.15, 0.15, 0.25, 'triangle'], [784, 0.3, 0.15, 0.25, 'triangle'], [1047, 0.45, 0.8, 0.25, 'triangle'], ...croak(1.2)],
+  lose: [[294, 0, 0.35, 0.25, 'triangle'], [262, 0.35, 0.35, 0.25, 'triangle'], [196, 0.7, 1, 0.25, 'triangle', 147]],
+};
+const PART_SOUND = { dawn: 'dawn', work: 'work', ritual: 'evening', night: 'night' };
+
+/** Qué suena con cada cosa que pasa; null = silencio */
+export function soundFor(e) {
+  if (e.k === 'part') return PART_SOUND[e.part] ?? null;
+  if (e.k === 'faith') return e.v > 0 ? 'faith' : null; // al perderla ya suena la despedida
+  return Object.hasOwn(SOUNDS, e.k) ? e.k : null;
+}
+
+/** Programa un sonido en `ctx`, desde el segundo `t` */
+export function schedule(ctx, name, t) {
+  for (const [f, at, dur, vol, type = 'sine', to] of SOUNDS[name]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), a = t + at;
+    o.type = type; o.frequency.setValueAtTime(f, a);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, a + dur);
+    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol * 0.9, a + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, a + dur);
+    o.connect(g).connect(ctx.destination); o.start(a); o.stop(a + dur + 0.02);
+  }
+}
+
+let ctx = null, muted = false, phase = null;
+const last = {};
+function play(name) {
+  if (!name || muted || ctx?.state !== 'running') return; // en pausa no se programa nada: sonaría todo de golpe al volver
+  if (ctx.currentTime - (last[name] ?? -1) < 0.08) return; // varios a la vez: suena uno
+  last[name] = ctx.currentTime; schedule(ctx, name, ctx.currentTime + 0.01);
+}
+
+if (typeof document !== 'undefined') {
+  // el navegador solo deja sonar después de una tecla o un clic
+  const unlock = () => { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); };
+  addEventListener('keydown', unlock); addEventListener('pointerdown', unlock);
+  try { muted = localStorage.cultMuted === '1'; } catch { /* sin almacenamiento */ }
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyM' || e.repeat || e.target.tagName === 'INPUT') return;
+    muted = !muted;
+    try { localStorage.cultMuted = muted ? '1' : '0'; } catch { /* idem */ }
+    play('done');
+  });
+}
+
+export default {
+  event(e, s) {
+    if (e.k === 'part' && e.part === 'dawn') base = start(s);
+    play(soundFor(e));
+  },
+  draw({ s }) {
+    if (phase === 'play' && (s.phase === 'win' || s.phase === 'lose')) play(s.phase);
+    phase = s.phase;
+  },
+  night: (s) => summary(s, base),
+  hud: (s) => (muted ? '🔇 M: activar sonido' : s?.part === 'dawn' ? '🔊 M: quitar sonido' : ''),
+};
