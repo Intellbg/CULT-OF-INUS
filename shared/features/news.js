@@ -27,6 +27,7 @@ export default {
     if (['burnt', 'leave', 'bump'].includes(e.k)) n[e.k] = (n[e.k] ?? 0) + 1;
     if (e.k === 'bump') add(g, g.players.find((p) => Math.hypot(p.x - e.x, p.z - e.z) < 0.02), 'bump');
     if (e.k === 'ate') add(g, g.players.find((p) => p.id === e.id), 'eat');
+    if (e.k === 'inspector') n[e.how] = (n[e.how] ?? 0) + 1;
     if (e.k === 'answer') { const k = e.good ? 'right' : 'wrong'; n[k] = (n[k] ?? 0) + 1; }
   },
   tick(g) {
@@ -47,6 +48,9 @@ export function front(s) {
     [n.burnt ?? 0, 4, many(n.burnt, 'Los bomberos ya saludan al cocinero por su nombre', 'Queman # ollas y lo llaman incienso')],
     [st.converts, 1, many(st.converts, 'Solo una persona pica: su madre está preocupada', '# personas se unen tras una charla de diez segundos')],
     [n.right ?? 0, 2, many(n.right, 'Cumplen una promesa por primera vez en la historia', 'Recuerdan # promesas: expertos investigan cómo')],
+    [n.soup ?? 0, 4, 'Un inspector sale del templo con la boca llena y el informe vacío'],
+    [n.ignored ?? 0, 4, 'Inspector ignorado: «Estuve 40 segundos mirando una pared»'],
+    [n.dirty ?? 0, 4, 'Sanidad visita el templo y sale con las botas pegadas al suelo'],
     [st.meals, 0.3, many(st.meals, 'Reparten un plato de sopa y convocan rueda de prensa', '# platos de sopa gratis: la hostelería tiembla')],
     [st.rituals, 1.2, many(st.rituals, 'Los vecinos se quejan de una gallina humana al atardecer', '# rituales con gallinas humanas: los vecinos piden cortinas')],
     ...(s.mod.events?.seen ?? []).map((k, i) => [1, 2.5 - i * 0.2, EVENTS[k].paper]),

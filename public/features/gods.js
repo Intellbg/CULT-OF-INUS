@@ -4,7 +4,8 @@ import { GODS, godOf } from '../../shared/features/gods.js';
 export default {
   menu(s, me) {
     if (s.phase !== 'play' || s.part !== 'dawn' || s.religion.kind !== 'many') return null;
-    const { by, last } = s.mod.gods, votes = (id) => Object.values(by).filter((v) => v === id).length;
+    const { by, last } = s.mod.gods; if (by[me.id]) return null; // ya ha votado: deja sitio al menú de los roles
+    const votes = (id) => Object.values(by).filter((v) => v === id).length;
     return {
       title: '🎭 ¿Qué dios os ayuda hoy?',
       options: Object.entries(GODS).filter(([id]) => id !== last)
