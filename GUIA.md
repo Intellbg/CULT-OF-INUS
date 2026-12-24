@@ -7,7 +7,7 @@ Para las personas y para sus Claude. Cinco minutos de lectura.
 
 1. **Abre un chat nuevo de Claude** en la carpeta del juego y escribe **`/siguiente`**. La primera vez te pregunta si eres A, B o C; después se acuerda.
 2. **Claude lo hace todo:** trae lo último, coge tu siguiente tarea, la programa entera y la sube a `main`.
-3. **Siguiente:** otro chat nuevo y `/siguiente`. Con `/siguiente todas` hace tu lista entera seguida.
+3. **Siguiente:** otro chat nuevo y `/siguiente`. Con `/siguiente todas` hace tu lista entera seguida y se queda esperando tareas nuevas: no hay que escribir nada más mientras el chat siga abierto.
 4. **Jugad juntos** cada pocas tareas y apuntad lo que no os guste.
 
 **Avisos:** `EQUIPO.bat` → 5 abre una ventana que pita cuando alguien sube algo o cuando tienes una tarea nueva.

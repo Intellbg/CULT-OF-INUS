@@ -15,4 +15,6 @@ Argumentos: `$ARGUMENTS`
 7. Súbelo como dice `GUIA.md`: commit, `git fetch origin`, `git merge --no-edit origin/main` y `git push origin HEAD:main`. Nunca `--force` y nunca a `QA`.
 8. Cuenta en pocas líneas qué has hecho y cómo verlo jugando, y di que no está probado.
 
-Si en los argumentos está «todas», al terminar vuelve al paso 1 hasta acabar la lista. Si no, termina diciendo: «Para la siguiente, abre un chat nuevo y escribe /siguiente».
+Si en los argumentos está «todas», al terminar vuelve al paso 1 sin preguntar. Cuando el guion diga que ha terminado la lista, no acabes: ejecuta `node scripts/tarea.mjs espera` en segundo plano y di que estás esperando. Cuando termine con `TIENES TAREA`, vuelve al paso 1. Si se corta sin decirlo, lánzalo otra vez.
+
+Si no está «todas», termina diciendo: «Para la siguiente, abre un chat nuevo y escribe /siguiente».

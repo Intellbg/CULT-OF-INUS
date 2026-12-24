@@ -2,6 +2,7 @@
 //   node scripts/tarea.mjs          tu siguiente tarea        node scripts/tarea.mjs B     dice que eres B (solo la primera vez)
 //   node scripts/tarea.mjs B14      esa tarea                 node scripts/tarea.mjs estado   qué le queda a cada uno
 //   node scripts/tarea.mjs vigila   se queda abierto y avisa con un pitido cuando alguien sube algo o tienes tarea nueva
+//   node scripts/tarea.mjs espera   se queda esperando y termina cuando tienes una tarea nueva
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -40,8 +41,17 @@ if (arg === 'VIGILA') {
     if (fresh.length) console.log(`\x07${time()}  >>> TIENES TAREA NUEVA: ${fresh.join(', ')}. Abre un chat de Claude y escribe /siguiente`);
   }
 }
+if (arg === 'ESPERA') {
+  const me = ask('config', 'culto.persona') ?? stop('no sé quién eres. Ejecuta antes: node scripts/tarea.mjs B');
+  for (;;) {
+    const left = list().filter((t) => t.who === me && !t.done);
+    if (left.length) { console.log(`TIENES TAREA: ${left.map((t) => t.id).join(', ')}`); process.exit(0); }
+    await new Promise((ok) => setTimeout(ok, (Number(process.env.CULTO_CADA) || 60) * 1000));
+    ask('fetch', '--quiet', 'origin');
+  }
+}
 if (branch === 'QA') stop('esta carpeta está en QA, la partida pública, y no se toca. Usa la carpeta donde programas.');
-if (arg && !/^[ABC]\d*$/.test(arg)) stop(`no entiendo «${arg}». Vale A, B, C, un código como B14, estado o vigila.`);
+if (arg && !/^[ABC]\d*$/.test(arg)) stop(`no entiendo «${arg}». Vale A, B, C, un código como B14, estado, vigila o espera.`);
 
 const saved = ask('config', 'culto.persona'), who = arg[0] ?? saved;
 if (!who) stop('no sé quién eres. Pregunta a la persona si es A, B o C y repite con esa letra: node scripts/tarea.mjs B');
