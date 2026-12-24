@@ -3,6 +3,16 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B12 (mentiras que recordar) programada: B ha terminado la fase 1
+
+Ya está en `main`, **sin probar**. Promesas y números en `PROMISES` y `PROMISE` (`shared/features/promises.js`).
+
+- **Cómo va:** al convencer a alguien con una frase sale un menú con 3 promesas. Lo elegido se anuncia a todos durante 6 s. Desde el día 2, uno de esos fieles se levanta al pasillo a media jornada con ❓, y otro cuando queda un cuarto. En la izquierda sale quién pregunta y cuánto tiempo queda.
+- **Decisiones nuestras:** si en 15 s no se elige promesa, se le escapa una al azar. Las respuestas falsas salen, si se puede, de promesas hechas a otros. Los ayudantes no preguntan, porque están trabajando. Si se acaba la jornada a media pregunta, no hay castigo.
+- **Para A, una duda:** solo se promete a quien se convence con una frase. Los que entran por la puerta (sermón, Puertas abiertas o La Gran Prueba) no reciben promesa. ¿Está bien así?
+- **Para A, al mirarlo:** `npm run dev` y la tecla 7 pasan de parte. Para verlo hay que convencer a alguien el día 1, llegar a la jornada del día 2 y esperar 2 minutos.
+- **Recordatorio:** en el mensaje de B10 están las pruebas de `test/people.test.js` que hay que cambiar.
+
 ## 2026-12-24 · B11 (hambrientos en las casas) programada
 
 Ya está en `main`, **sin probar**. Números en `HOME` (`shared/features/town.js`).

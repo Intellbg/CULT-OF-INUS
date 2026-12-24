@@ -1,6 +1,7 @@
 // Convertir con comida y charla: reglas. Quien tiene hambre come primero; después se le dice una frase, y solo una le convence. Tarea B10.
 // Quien crea a la persona (temple.js, town.js) llama a meet(), pone `on` a true cuando ya se le puede hablar y mira `end` para saber que ha terminado.
 import { say } from '../religion.js';
+import { offer, shuffle } from './promises.js';
 
 export const TALK = {
   reach: 1.7,        // a qué distancia se le puede hablar
@@ -26,11 +27,6 @@ export const TYPES = {
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const any = (g, n) => Math.floor(g.rng() * n);
-export function shuffle(g, list) {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) { const j = any(g, i + 1); [out[i], out[j]] = [out[j], out[i]]; }
-  return out;
-}
 export const isFull = (s) => s.followers.length >= s.seats;
 export const lineOf = (l, s) => say(TYPES[l.kind].lines[l.n], s);
 
@@ -63,6 +59,8 @@ export default {
     } else {
       g.npcs = g.npcs.filter((q) => q !== n); n.mod = {}; // lo que era por la calle ya no cuenta
       g.convert(n, p);
+      const f = g.followers.find((q) => q.id === n.id);
+      if (f) offer(g, p, f); // ahora toca prometerle algo
     }
   },
 };

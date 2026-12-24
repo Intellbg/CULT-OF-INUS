@@ -1,5 +1,6 @@
 // Convertir con comida y charla: pantalla. El carácter se deja ver a ratos y las frases salen en un menú al acercarse. Tarea B10.
 import { hasPower } from '../../shared/features/soups.js';
+import { pending } from '../../shared/features/promises.js';
 import { TYPES, isFull, lineOf, near } from '../../shared/features/talk.js';
 
 const BLINK = { every: 4, show: 1.2 }; // segundos: cada cuánto se le nota el carácter y cuánto dura
@@ -16,7 +17,7 @@ export default {
 
   menu(s, me) {
     const n = near(me, s);
-    if (!n) return null;
+    if (!n || pending(me, s)) return null; // primero, lo que tenga que prometer
     return {
       title: `💬 ¿Qué le dices a ${n.name}?`,
       text: isFull(s) ? 'No queda sitio en el culto: si aciertas, dejará unas monedas' : 'Fíjate en qué se le nota: solo una frase le convence',
