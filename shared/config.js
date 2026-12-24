@@ -69,9 +69,11 @@ export function useTarget(p, s) {
       ...eaters.map((o) => ({ kind: 'follower', o, d: dist(o, p), reach: 1.8 }))]);
   }
   return best(p, [...stationC(p, usable(s).filter((st) => canTake(st, s))),
-    ...s.items.filter((i) => !i.air && i.k !== 'coin').map((o) => ({ kind: 'item', o, d: dist(o, p), reach: 1.3 }))]);
+    ...s.items.filter((i) => !i.air && i.k !== 'coin' && i.k !== 'stain').map((o) => ({ kind: 'item', o, d: dist(o, p), reach: 1.3 }))]);
 }
+// ojo: el objetivo de una mancha es una copia; para cambiarla, búscala por id en s.items
 export function workTarget(p, s) {
   return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))).map((c) => (c.o.type === 'altar' ? { ...c, reach: BAL.ritualRange - 1 } : c)),
-    ...(isOpen(s) ? s.visitors : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 }))]);
+    ...(isOpen(s) ? s.visitors : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 })),
+    ...(isOpen(s) ? s.items.filter((i) => i.k === 'stain') : []).map((o) => ({ kind: 'stain', o: { ...o, type: 'stain' }, d: dist(o, p), reach: 1.3 }))]);
 }
