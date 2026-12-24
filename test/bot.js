@@ -1,5 +1,5 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, STATIONS, useTarget, workTarget } from '../shared/config.js';
+import { BAL, ENTRY, STATIONS, useTarget, workTarget } from '../shared/config.js';
 const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let s = 0;
 export function bot(p, g, others = []) {
@@ -12,6 +12,9 @@ export function bot(p, g, others = []) {
   if (g.part === 'dawn' || g.part === 'night') { if (!p.ready) inp.a = 'start'; return inp; }
   let o = null, mode = 'use';
   const go = (x, m) => { if (!o && x && (m === 'use' || x === altar || !taken(x))) { o = x; mode = m; } };
+  // La Gran Prueba: al candidato que espera un golpe se le lanza cera
+  const target = g.visitors.find((v) => v.step !== undefined && !ENTRY.trials[v.step].time && !v.walk);
+  if (g.part === 'work' && target && p.held === 'wax') go(target, 'throw');
   if (g.part === 'ritual') go(altar, 'work');
   else switch (p.held) {
     case 'meal': go(hungry, 'use'); go(st('counter', (q) => !q.item), 'use'); break;
@@ -23,7 +26,8 @@ export function bot(p, g, others = []) {
     default:
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
-      go(g.visitors[0], 'work');
+      if (target && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
+      go(g.visitors.filter((v) => v !== target && !v.walk).sort((a, b) => d(a, p) - d(b, p))[0], 'work');
       go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
       if (st('pot', (q) => !q.item)) go(st('board', (q) => q.item === 'chopped'), 'use');
       go(st('factory', (q) => q.item === 'candle'), 'use');
@@ -32,6 +36,10 @@ export function bot(p, g, others = []) {
   }
   p.goal = o && { o };
   if (!o) return inp;
+  if (mode === 'throw' && d(o, p) < 3) {
+    const a = Math.atan2(o.x - p.x, o.z - p.z), off = Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a));
+    if (Math.abs(off) < 0.15) { inp.a = 'throw'; return inp; }
+  }
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
   if (t?.o === o) { if (mode === 'work') inp.w = true; else inp.a = 'use'; return inp; }
   // rodea mesas y altar pasando por un pasillo

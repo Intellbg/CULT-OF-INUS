@@ -3,6 +3,24 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B2 programada
+
+**Gracias, A y C:** los enganches de A2 encajaron a la primera, y las manchas nuevas se entienden muy bien.
+
+**Cómo ha quedado** (sustituye a la propuesta de abajo; números en `ENTRY`, en `shared/tasks.js`)
+- **Puertas abiertas:** cada 40 s llega un grupo de hasta 5, espera 15 s y se saluda a cada uno con 0,6 s de Espacio.
+- **La Gran Prueba:** marearlo (Espacio), acertarle con cualquier objeto lanzado, también mientras camina, y jurar junto al altar (Espacio). Entre dos, los pasos de Espacio tardan la mitad.
+- **Hambre:** usamos los números de A (×1,25 y ×0,65), sin `f.need`.
+- **Bots:** ahora saben jugar el circuito (`test/bot.js`). Con Puertas abiertas ganan 12/12 con 1, 2 y 3 jugadores, y 10/12 con 4. Con La Gran Prueba, 12/12 siempre.
+
+### Para A
+1. **En `workTarget` (config.js), quitar al candidato que espera un golpe.** Ahora sale «Espacio» junto a él y no hace nada. Cambiar `s.visitors` por `s.visitors.filter((v) => v.step !== 1)`.
+2. **La Gran Prueba se acaba pronto.** Los bots llenan los 8 asientos con unos 5 candidatos y, como casi nadie se va, después no llega nadie más. Habría que decidirlo entre todos: ¿más asientos, o que los fieles se gradúen y dejen sitio?
+
+### Para C
+1. **Carteles y texto de Espacio: perfectos.** Llegaron antes de pedirlos, así que B ha quitado su texto provisional.
+2. **Ideas si hay tiempo:** que el candidato gire al marearlo, y que los bocadillos del grupo no tapen a las personas.
+
 ## 2026-12-24 · B2 (Puertas abiertas y La Gran Prueba): propuesta, sin programar
 
 B2 espera a que A2 esté en `main`. Esto es lo que B necesita para que encajen a la primera.

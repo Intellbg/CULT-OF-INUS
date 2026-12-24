@@ -32,6 +32,19 @@ export const RECIPES = {
 // manchas: segundos entre una y otra, máximo, cuántas no molestan, hueco libre alrededor y nubecillas al limpiar una
 export const STAIN = { every: 12, max: 8, free: 2, gap: 1.2, puffs: 5 };
 export const SERMON_TIME = 2.2;
+// cómo se entra en la fe (B2). Tiempos en segundos
+export const ENTRY = {
+  // Puertas abiertas: cada cuánto llega un grupo, cuánto espera, cuánto se tarda en saludar y dónde se ponen
+  crowdEvery: 40, crowdWait: 15, greetTime: 0.6, door: [[9, 1.8], [7.6, 1.8], [9, 3.3], [7.6, 3.3], [8.3, 4.7]],
+  // La Gran Prueba: paciencia en cada prueba y velocidad andando
+  trialWait: 30, trialSpeed: 3, hitRange: 0.9,
+  // pruebas en orden; la que no tiene `time` se pasa acertándole con un objeto lanzado
+  trials: [
+    { at: [9, 3.3], time: 3 }, // marearlo
+    { at: [2.4, 2.2] }, // lanzarle algo
+    { at: [5.6, 1.8], time: 3 }, // jurar ante el altar
+  ],
+};
 export const COOKABLE = ['chopped', 'egg'];
 
 export function accepts(st, k) {
