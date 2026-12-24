@@ -12,9 +12,12 @@
 //   hunger(f, g)      velocidad del hambre            faith(f, g)          fe pasiva que da ese fiel
 //   wait(v, g)        rapidez con que un visitante pierde la paciencia
 //   speed(p, inp, s)  velocidad del jugador
+// Cosas que se trabajan con Espacio en la jornada:
+//   targets(p, s)     lista de { x, z, w, d, feature: '<nombre>', id, verb }; verb es el texto de ayuda
+//   work(p, o, rate, g)   se está trabajando en `o` (mira o.feature); rate son los segundos trabajados
 // Movimiento, tras cada paso:
 //   move(p, inp, s)   cambia solo p.mod
-// Ojo: speed y move se ejecutan también en el navegador. Usa solo p, inp y s (laws, items, followers, mod...), sin azar.
+// Ojo: speed, move y targets se ejecutan también en el navegador. Usa solo p, inp y s (laws, items, followers, mod...), sin azar.
 // Los números de BAL se importan de '../balance.js', no de '../config.js'.
 import stamina from './stamina.js';
 import dirt from './dirt.js';
@@ -28,4 +31,5 @@ import maps from './maps.js';
 export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, maps];
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
+export const list = (hook, ...args) => FEATURES.flatMap((f) => f[hook]?.(...args) ?? []);
 export const mult = (hook, ...args) => FEATURES.reduce((m, f) => m * (f[hook]?.(...args) ?? 1), 1);

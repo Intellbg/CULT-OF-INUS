@@ -5,7 +5,8 @@
 //   night(s, me)      texto HTML de tu cuadro en la pantalla de noche
 //   follower(f, s)    texto HTML junto al fiel, por ejemplo un icono        visitor(v, s)   lo mismo con un visitante
 //   event(e, s)       algo ha pasado: e.k es 'faith', 'leave', 'part'... (buen sitio para sonidos)
-//   draw(api)         cada fotograma. api: { s, scene, M, dt, t, me } (scene es de Three.js; M, models.js)
+//   draw(api)         cada fotograma. api: { s, scene, M, dt, t, me, sign } (scene es de Three.js; M, models.js)
+//                     sign(id, html, x, y, z) pone un cartel sobre el mapa mientras lo pidas en cada fotograma
 // Los nombres de los jugadores nunca van en HTML: usa textContent.
 import stamina from './stamina.js';
 import dirt from './dirt.js';
