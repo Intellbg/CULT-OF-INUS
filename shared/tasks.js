@@ -32,14 +32,14 @@ export const SERMON_TIME = 2.2;
 // cómo se entra en la fe (B2). Tiempos en segundos
 export const ENTRY = {
   // Puertas abiertas: cada cuánto llega un grupo, cuánto espera, cuánto se tarda en saludar y dónde se ponen
-  crowdEvery: 40, crowdWait: 15, greetTime: 0.6, door: [[9, 1.8], [7.6, 1.8], [9, 3.3], [7.6, 3.3], [8.3, 4.7]],
+  crowdEvery: 40, crowdWait: 15, greetTime: 0.6, door: [[4.2, 0.2], [5.7, 0.2], [2.9, 1.5], [4.3, 1.7], [5.8, 1.7]],
   // La Gran Prueba: paciencia en cada prueba y velocidad andando
   trialWait: 30, trialSpeed: 3, hitRange: 0.9,
   // pruebas en orden; la que no tiene `time` se pasa acertándole con un objeto lanzado
   trials: [
-    { at: [9, 3.3], time: 3 }, // marearlo
-    { at: [4.4, 2.6] }, // lanzarle algo
-    { at: [2.2, 1], time: 3 }, // jurar ante el altar
+    { at: [4.8, 1], time: 3 }, // marearlo
+    { at: [-4.6, 0.8] }, // lanzarle algo
+    { at: [2, 0.9], time: 3 }, // jurar ante el altar
   ],
 };
 export const COOKABLE = ['chopped', 'egg'];

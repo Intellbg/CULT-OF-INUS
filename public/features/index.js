@@ -23,9 +23,14 @@ import kitchen from './kitchen.js';
 import garden from './garden.js';
 import workshop from './workshop.js';
 import team from './team.js';
+import events from './events.js';
+import government from './government.js';
+import roles from './roles.js';
+import upgrades from './upgrades.js';
+import guide from './guide.js';
 import summary from './summary.js';
 
-export const VIEWS = { team, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, summary };
+export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, government, upgrades, summary };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

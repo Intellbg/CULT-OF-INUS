@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, run, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, run, mult, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { cleaning } from './cleaning.js';
 import { entry } from './entry.js';
 
@@ -10,16 +10,23 @@ export const tasks = {
   use(p) {
     const t = useTarget(p, this);
     if (p.held) {
-      if (t?.kind === 'station') { if (this.put(t.o, p.held)) p.held = null; }
-      else if (t?.kind === 'follower') { this.feed(t.o); p.held = null; }
+      if (t?.kind === 'station') { if (this.put(t.o, p.held)) this.spend(p); }
+      else if (t?.kind === 'follower') { this.feed(t.o); this.spend(p); }
       // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer
       else if (this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
-      else { const k = p.held; p.held = null; this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
+      else { const k = p.held; this.spend(p); this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
       return;
     }
     if (t?.kind === 'item') { this.items = this.items.filter((i) => i !== t.o); p.held = t.o.k; }
-    else if (t?.kind === 'station') p.held = this.take(t.o);
+    else if (t?.kind === 'station') {
+      p.held = this.take(t.o);
+      // con bandeja caben más platos de la misma olla
+      if (p.held === 'meal' && t.o.type === 'pot') while ((p.more ?? 0) + 1 < mult('carry', p, this) && t.o.item === 'meal') { this.take(t.o); p.more = (p.more ?? 0) + 1; }
+    }
   },
+
+  /** Se acaba lo que lleva en la mano; si le quedan platos en la bandeja, solo uno */
+  spend(p) { if (p.more > 0) p.more--; else p.held = null; },
 
   put(st, k) {
     if (!accepts(st, k) || isLocked(st, this)) return false;
@@ -54,13 +61,14 @@ export const tasks = {
       const t = workTarget(p, this);
       if (!t) continue;
       p.busy = true;
+      const own = rate * mult('skill', p, t.o, this);
       if (t.kind === 'visitor') {
-        p.busy = this.welcome(t.o, rate);
-      } else if (t.kind === 'stain') this.scrub(p, t.o.id, rate);
-      else if (t.kind === 'feature') run('work', p, t.o, rate, this);
+        p.busy = this.welcome(t.o, own);
+      } else if (t.kind === 'stain') this.scrub(p, t.o.id, own);
+      else if (t.kind === 'feature') run('work', p, t.o, own, this);
       else if (t.o.type !== 'altar') {
         const st = t.o, rec = RECIPES[st.type];
-        st.prog += rate / rec.time;
+        st.prog += own / rec.time;
         if (st.prog < 1) continue;
         st.prog = 0; this.emit('done', st);
         if (st.type !== 'garden') { st.item = rec.out; continue; }
@@ -88,10 +96,10 @@ export const tasks = {
     if (!isOpen(this)) return;
     const slow = this.has('nowork') ? LAW.workMult : 1;
     for (const st of this.stations) {
-      if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP);
+      if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP * mult('grow', st, this));
       if (st.type !== 'pot' || !st.item || st.item === 'burnt') continue;
       const cooking = st.item !== 'meal';
-      st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime);
+      st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
       st.prog = 0; st.item = cooking ? 'meal' : 'burnt'; st.n = cooking ? BAL.potServings : 0;
       this.emit(cooking ? 'done' : 'burnt', st);

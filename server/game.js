@@ -46,7 +46,7 @@ export class Game {
 
   name() { return NAMES[Math.floor(this.rng() * NAMES.length)]; }
 
-  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 2, vx: 0, vz: 0, a: 0, held: null, slow: 0, bump: 0, work: false, idle: 0, ready: false }); }
+  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 2, vx: 0, vz: 0, a: 0, held: null, more: 0, slow: 0, bump: 0, work: false, idle: 0, ready: false }); }
 
   join(name) {
     if (this.players.length >= MAX_PLAYERS) return null;
@@ -100,6 +100,7 @@ export class Game {
         p.work = inp.w; p.seq = inp.s;
         if (inp.a) this.act(p, inp.a);
       }
+      if (p.held !== 'meal') p.more = 0; // al perder el plato se pierde la bandeja entera
       if (p.idle > 0.5) { p.work = false; p.vx *= 0.8; p.vz *= 0.8; }
       p.slow = Math.max(0, p.slow - STEP); p.bump = Math.max(0, p.bump - STEP);
     }
@@ -115,7 +116,7 @@ export class Game {
       day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money, mod: this.mod,
       laws: this.laws, seats: this.seats, stats: this.stats,
       vote: this.vote && { ask: this.vote.ask, opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
-      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, mod: p.mod, s: p.seq })),
+      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, more: p.more || undefined, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, mod: p.mod, s: p.seq })),
       stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow) })),
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger), mod: f.mod })),

@@ -1,5 +1,5 @@
 // Objetos sueltos, lanzamientos y choques. Archivo de B.
-import { STEP, BAL, LAW, MAP, collide, edgeDist, roomOf } from '../../shared/config.js';
+import { STEP, BAL, LAW, collide, edgeDist, roomOf } from '../../shared/config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -13,7 +13,7 @@ export const physics = {
     if (!p.held) return;
     const sx = Math.sin(p.a), sz = Math.cos(p.a);
     this.items.push({ id: this.id(), k: p.held, x: p.x, z: p.z, y: 1.4, vx: sx * 9 + p.vx * 0.3, vz: sz * 9 + p.vz * 0.3, vy: 5, air: true, by: p.id, t: 0 });
-    p.held = null;
+    this.spend(p);
   },
 
   land(i) {
@@ -56,9 +56,9 @@ export const physics = {
       if (!i.air) continue;
       i.t += STEP; i.vy -= 18 * STEP;
       i.x += i.vx * STEP; i.y += i.vy * STEP; i.z += i.vz * STEP;
-      const cx = roomOf(i).x, ix = i.x - cx;
-      if (Math.abs(ix) > MAP.x - 0.2) { i.x = cx + Math.sign(ix) * (MAP.x - 0.2); i.vx *= -0.5; }
-      if (Math.abs(i.z) > MAP.z - 0.2) { i.z = Math.sign(i.z) * (MAP.z - 0.2); i.vz *= -0.5; }
+      const here = roomOf(i), cx = here.x, ix = i.x - cx;
+      if (Math.abs(ix) > here.hx - 0.2) { i.x = cx + Math.sign(ix) * (here.hx - 0.2); i.vx *= -0.5; }
+      if (Math.abs(i.z) > here.hz - 0.2) { i.z = Math.sign(i.z) * (here.hz - 0.2); i.vz *= -0.5; }
       const p = this.players.find((q) => dist(q, i) < 0.9 && i.y < 2 && (q.id !== i.by || i.t > 0.45));
       if (p && !p.held) { p.held = i.k; this.emit('catch', p); gone(); continue; }
       if (p && p.id !== i.by) { p.vx += i.vx * 0.8; p.vz += i.vz * 0.8; i.by = p.id; i.vx *= -0.3; i.vz *= -0.3; this.emit('bump', p); }

@@ -34,11 +34,12 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - Los visitantes se crean con `this.addVisitor({ x, z, wait })`, nunca con `visitors.push`: si no, les falta `mod`.
 
 ## Mapa (`shared/rooms/`)
-- Cinco zonas del tamaño de `MAP`, separadas `GAP` metros en el mismo mundo y unidas en anillo. No hay campo «zona»: la dice la posición, con `roomOf(o)`. El templo es la zona del (0, 0): asientos, visitantes y manchas usan sus coordenadas.
+- Cinco zonas, cada una con su `size`, separadas `GAP` metros en el mismo mundo. No hay campo «zona»: la dice la posición, con `roomOf(o)`; sus medidas son `hx` y `hz`. El templo es la zona del (0, 0) y `MAP` son sus medidas: asientos, visitantes y manchas usan sus coordenadas.
 - Cada `rooms/<zona>.js` son solo datos con posiciones locales; `rooms/index.js` las pasa al mundo. No importar ahí `features/` ni `tasks.js`: se formaría un círculo.
+- Las puertas se definen en `LINKS`, en `rooms/index.js`. Entre muebles, huecos de menos de 0,8 m o de más de 1,1: en medio uno se queda encajado (`test/rooms.test.js` lo comprueba).
 - Las puertas (`crossDoor`) se cruzan en `stepPlayer`, así que el navegador las predice. Los objetos lanzados no las cruzan.
 - La cámara y el sol van en `rig` (`main.js`), que se mueve a la zona del jugador propio. Las demás zonas se dibujan igual, pero quedan fuera de plano.
-- Los bots dan la vuelta por el camino más corto (`steps` en `test/bot.js`).
+- Los bots buscan el camino con `route` (`helpers.js`) y las puertas con `WAY` (`test/bot.js`).
 
 ## Pantalla (C)
 Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.

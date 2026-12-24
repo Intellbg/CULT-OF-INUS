@@ -1,10 +1,10 @@
 // El pueblo: pantalla. Tiendas con sus carteles, ayuntamiento, casa y fuente. Tarea B7.
 import { ITEMS } from '../../shared/tasks.js';
 import { place, room } from '../../shared/rooms/index.js';
-import { STALLS, TOWN } from '../../shared/features/town.js';
+import { STALLS, TOWN, priceOf } from '../../shared/features/town.js';
 
-const HALL = place('town', -7.6, -5.3);
-const goods = Object.values(ITEMS).filter((i) => i.price).map((i) => `${i.icon} ${i.price}$`).join(' · ');
+const HALL = place('town', -6.7, 0.9);
+const goods = (s) => Object.keys(ITEMS).filter((k) => ITEMS[k].price).map((k) => `${ITEMS[k].icon} ${priceOf(k, s)}$`).join(' · ');
 
 export default {
   build(g, M) {
@@ -13,10 +13,10 @@ export default {
       g.add(M.box(w, h, d, wall, x, h / 2, z), M.box(w + 0.3, 0.3, d + 0.3, roof, x, h + 0.1, z), M.box(0.6, 1, 0.1, '#4a3427', x, 0.5, z + d / 2));
       for (const s of [-1, 1]) g.add(M.box(0.5, 0.45, 0.1, '#FFE2A0', x + s * w * 0.3, h * 0.6, z + d / 2, 0.5));
     };
-    house(-7.6, -5.3, 3.8, 2.1, 2, '#e8dcc8', '#5f7fa8'); // ayuntamiento
-    for (const x of [-9.1, -8.3, -6.9, -6.1]) g.add(M.cyl(0.11, 0.13, 1.9, '#ffffff', x, 0.95, -4.2));
-    g.add(M.box(0.06, 1.2, 0.06, '#4a3427', -7.6, 2.8, -5.3), M.box(0.7, 0.4, 0.05, '#EF5350', -7.25, 3.2, -5.3));
-    house(7.8, -5.3, 2.8, 1.7, 2, '#d79a5f', '#c23f3d'); // casa
+    house(-6.7, 0.9, 3.8, 2.1, 2, '#e8dcc8', '#5f7fa8'); // ayuntamiento
+    for (const x of [-8.2, -7.4, -6, -5.2]) g.add(M.cyl(0.11, 0.13, 1.9, '#ffffff', x, 0.95, 2));
+    g.add(M.box(0.06, 1.2, 0.06, '#4a3427', -6.7, 2.8, 0.9), M.box(0.7, 0.4, 0.05, '#EF5350', -6.35, 3.2, 0.9));
+    house(7.2, 0.9, 2.8, 1.7, 2, '#d79a5f', '#c23f3d'); // casa
 
     const stall = (id, color, things) => {
       const x = STALLS[id].x - room('town').x, { z, w, d } = STALLS[id];
@@ -28,7 +28,7 @@ export default {
     stall('buy', '#d98236', ['turnip', 'turnip', 'turnip']);
 
     // fuente en la plaza
-    g.add(M.cyl(0.9, 0.9, 0.4, '#8f8aa3', 0, 0.2, 3.8), M.cyl(0.75, 0.75, 0.06, '#6fc3e8', 0, 0.4, 3.8, 0.2), M.cyl(0.14, 0.18, 0.9, '#8f8aa3', 0, 0.75, 3.8), M.ball(0.2, '#6fc3e8', 0, 1.25, 3.8, 0.2));
+    g.add(M.cyl(0.9, 0.9, 0.4, '#8f8aa3', 0, 0.2, 1.4), M.cyl(0.75, 0.75, 0.06, '#6fc3e8', 0, 0.4, 1.4, 0.2), M.cyl(0.14, 0.18, 0.9, '#8f8aa3', 0, 0.75, 1.4), M.ball(0.2, '#6fc3e8', 0, 1.25, 1.4, 0.2));
   },
 
   draw({ s, me, sign }) {
@@ -37,8 +37,8 @@ export default {
       const prog = me.busy && m?.at === id ? m.prog : 0;
       sign('stall-' + id, `<i>${text}</i>${prog > 0 ? `<div class="bar"><b style="width:${Math.round(prog * 100)}%"></b></div>` : ''}`, STALLS[id].x, 2.5, STALLS[id].z);
     };
-    stall('sell', `💰 Compramos<br>${goods}`);
+    stall('sell', `💰 Compramos<br>${goods(s)}`);
     stall('buy', `🥕 Nabo <span class="${s.money >= TOWN.turnip ? 'g' : 'r'}">${TOWN.turnip}$</span>`);
-    sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 0, HALL.z + 2);
+    sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 0, HALL.z + 1.9);
   },
 };

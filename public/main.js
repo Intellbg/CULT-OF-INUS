@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
-  STEP, MAP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
-  ROOMS, DOOR, roomOf, nextRoom, isLocked, stepPlayer, useTarget, workTarget, visitorPos,
+  STEP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
+  ROOMS, DOOR, roomOf, room, isLocked, stepPlayer, useTarget, workTarget,
 } from '/shared/config.js';
 import * as M from './models.js';
 import { VIEWS, view, html, boxes } from './features/index.js';
@@ -25,24 +25,24 @@ const rig = new THREE.Group(); scene.add(rig); rig.add(cam);
 let here = null;
 function showRoom(r) {
   if (r === here) return;
-  here = r; rig.position.x = r.x; rig.updateMatrixWorld(true);
+  here = r; rig.position.x = r.x; resize(); rig.updateMatrixWorld(true);
 }
 const PITCH = 50 * Math.PI / 180;
 cam.position.set(0, 40 * Math.sin(PITCH), 40 * Math.cos(PITCH)); cam.lookAt(0, 0, 0);
 function resize() {
-  const w = innerWidth, h = innerHeight, a = w / h, H = Math.max(14.6, 22 / a);
+  // cada zona llena la pantalla, dejando sitio arriba para los marcadores (más en las anchas, que llegan debajo de ellos); las pequeñas, sin acercarse demasiado
+  const w = innerWidth, h = innerHeight, a = w / h, H = Math.max(11.5, here.size[1] * 1.13, (here.size[0] + 2) / a, here.size[0] * 0.74), up = H * 0.041;
   renderer.setSize(w, h);
-  cam.left = -H * a / 2; cam.right = H * a / 2; cam.top = H / 2 + 0.6; cam.bottom = -H / 2 + 0.6; cam.updateProjectionMatrix();
+  cam.left = -H * a / 2; cam.right = H * a / 2; cam.top = H / 2 + up; cam.bottom = -H / 2 + up; cam.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
-cam.updateMatrixWorld();
+addEventListener('resize', resize);
 
 const hemi = new THREE.HemisphereLight('#fff1d8', '#6a4d9a', 1.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe2b0', 2.3);
 sun.position.set(-7, 15, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 rig.add(sun, sun.target);
-showRoom(ROOMS.find((r) => r.id === 'temple'));
+showRoom(room('temple'));
 const altarAt = STATIONS.find((s) => s.type === 'altar');
 const altarLight = new THREE.PointLight('#ffb05c', 0, 9, 1.6); altarLight.position.set(altarAt.x, 2.6, altarAt.z + 1.2); scene.add(altarLight);
 
@@ -57,25 +57,32 @@ function daylight(dt) {
   sun.position.lerp(sunTo.fromArray(from.sun.map((v, i) => v + (to.sun[i] - v) * k)), q);
 }
 
-// un diorama por zona: base, baldosas, paredes bajas con sus dos puertas y los adornos de cada una
+// un diorama por zona: base, baldosas, paredes bajas con el hueco de sus puertas y los adornos de cada una
 const tileGeo = new THREE.BoxGeometry(0.97, 0.1, 0.97), tileMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
 for (const r of ROOMS) {
-  const g = new THREE.Group(); g.position.x = r.x; scene.add(g);
-  g.add(M.box(MAP.x * 2 + 1.4, 1, MAP.z * 2 + 1.4, '#6b432c', 0, -0.62, 0));
-  const tiles = new THREE.InstancedMesh(tileGeo, tileMat, 260), m4 = new THREE.Matrix4(), c = new THREE.Color();
-  for (let i = 0; i < 260; i++) {
-    const x = i % 20, z = Math.floor(i / 20);
-    tiles.setMatrixAt(i, m4.makeTranslation(x - 9.5, -0.05, z - 6));
+  const g = new THREE.Group(), [W, D] = r.size; g.position.x = r.x; scene.add(g);
+  g.add(M.box(W + 1.4, 1, D + 1.4, '#6b432c', 0, -0.62, 0));
+  const tiles = new THREE.InstancedMesh(tileGeo, tileMat, W * D), m4 = new THREE.Matrix4(), c = new THREE.Color();
+  for (let i = 0; i < W * D; i++) {
+    const x = i % W, z = Math.floor(i / W);
+    tiles.setMatrixAt(i, m4.makeTranslation(x + 0.5 - r.hx, -0.05, z + 0.5 - r.hz));
     tiles.setColorAt(i, c.set(r.floor[(x + z) % 2]).multiplyScalar(0.94 + ((i * 37) % 11) / 90));
   }
   tiles.receiveShadow = true; g.add(tiles);
-  g.add(M.box(21.4, 1.5, 0.5, r.wall, 0, 0.6, -6.95), M.box(21.4, 0.3, 0.4, r.wall, 0, 0.05, 6.9));
-  const len = 6.8 - DOOR;
-  for (const side of [-1, 1]) {
-    for (const z of [-1, 1]) g.add(M.box(0.5, 0.9, len, r.wall, side * 10.35, 0.35, z * (DOOR + len / 2)), M.box(0.55, 1.9, 0.3, '#FFC857', side * 10.35, 0.85, z * (DOOR + 0.05)));
-    g.add(M.box(1.5, 0.04, DOOR * 2 - 0.2, '#FFE2A0', side * 9.7, 0.03, 0));
+  for (const side of ['left', 'right', 'back', 'front']) {
+    const flat = side === 'back' || side === 'front', h = { back: 1.5, front: 0.3 }[side] ?? 0.9, y = { back: 0.6, front: 0.05 }[side] ?? 0.35;
+    const out = (flat ? r.hz + 0.42 : r.hx + 0.35) * (side === 'left' || side === 'back' ? -1 : 1), end = flat ? r.hx + 0.6 : r.hz + 0.2;
+    const put = (at, len, w, tall, yy, color) => g.add(flat ? M.box(len, tall, w, color, at, yy, out) : M.box(w, tall, len, color, out, yy, at));
+    let from = -end;
+    for (const at of [...r.doors.filter((d) => d.side === side).map((d) => (flat ? d.x : d.z)).sort((a, b) => a - b), null]) {
+      const to = at === null ? end : at - DOOR; // un trozo de pared hasta la puerta siguiente
+      put((from + to) / 2, to - from, 0.5, h, y, r.wall);
+      if (at === null) break;
+      for (const k of [-1, 1]) put(at + k * (DOOR + 0.05), 0.3, 0.55, side === 'front' ? 0.7 : 1.9, side === 'front' ? 0.25 : 0.85, '#FFC857');
+      from = at + DOOR;
+    }
   }
-  if (r.id === 'temple') g.add(M.box(13.6, 0.04, 1.7, '#b8433f', 0, 0.02, 5), M.box(4.6, 0.04, 4.4, '#5b3f8f', 0, 0.02, -1.6), M.box(1.8, 0.04, 3.6, '#56D6A0', 9, 0.02, 3.4));
+  for (const d of r.doors) g.add(M.box(d.dx ? 1.3 : DOOR * 2 - 0.2, 0.04, d.dx ? DOOR * 2 - 0.2 : 1.3, '#FFE2A0', d.x - d.dx * 0.35, 0.03, d.z - d.dz * 0.35));
   VIEWS[r.id]?.build?.(g, M);
 }
 
@@ -336,7 +343,10 @@ function sign(id, h, x, y, z) {
 }
 function draw(dt, t) {
   showRoom(roomOf(sim));
-  for (const side of [-1, 1]) { const to = nextRoom(here, side); sign(`door${side}`, `<i>${side < 0 ? '⬅ ' : ''}${to.icon} ${to.name}${side > 0 ? ' ➡' : ''}</i>`, here.x + side * 9.3, 2.1, 0); }
+  for (const d of here.doors) {
+    const to = room(d.to), arrow = { left: '⬅', right: '➡', back: '⬆', front: '⬇' }[d.side], text = `${to.icon} ${to.name}`;
+    sign(`door-${d.to}`, `<i>${d.side === 'right' ? `${text} ${arrow}` : `${arrow} ${text}`}</i>`, here.x + d.x - d.dx * 0.9, d.dx ? 2.1 : 0, d.z + (d.dx ? 0 : d.dz < 0 ? 1.2 : -0.6));
+  }
   view('draw', { s: snap, scene, M, dt, t, me: sim, sign });
   for (const [k, e] of signs) { if (e.on) e.on = false; else { e.remove(); signs.delete(k); } }
   const s = snap, k = Math.min(1, dt * 14);
@@ -361,7 +371,7 @@ function draw(dt, t) {
     if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
     e.tag ??= tag();
     if (!e.nm) { e.nm = el('i', ''); e.nm.textContent = '▼ ' + p.name; e.nm.style.color = COLORS[p.slot]; e.tag.append(e.nm); e.st = el('div', ''); e.tag.append(e.st); }
-    setHTML(e.st, p.slow > 0 ? '💸🐌' : ''); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
+    setHTML(e.st, (p.more ? `🍲×${p.more + 1}` : '') + (p.slow > 0 ? '💸🐌' : '')); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
   }
 
   // los seguidores y visitantes caminan en el cliente hasta su sitio
@@ -369,8 +379,8 @@ function draw(dt, t) {
     const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85 }));
     if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85 }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
     e.v = visitor;
-    // los visitantes entran por la puerta del pueblo
-    if (e.x === null) { e.x = visitor ? visitorPos(0).x + 1 : o.x; e.z = visitor ? 0 : o.z; }
+    // los visitantes entran por la puerta de la plaza
+    if (e.x === null) { e.x = visitor ? 0 : o.x; e.z = visitor ? 7.4 : o.z; }
     const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
     e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : Math.PI * 0.12, k);
@@ -380,7 +390,7 @@ function draw(dt, t) {
   for (const f of s.followers) {
     const e = npc(f, false), h = f.hunger;
     label(e, html('follower', f, s) + (h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
-    if (f.z > 5.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
+    if (f.z > 4.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
   }
   for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
 

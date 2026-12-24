@@ -21,15 +21,15 @@ function make(scene, M, st) {
 
 export default {
   build(g, M) {
-    g.add(M.box(7.4, 0.04, 1.9, '#a8433a', 0, 0.02, -2)); // alfombra bajo la mesa
-    for (const x of [-7.8, 5.6]) { // estantes con tarros en la pared del fondo
-      g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -6.6));
-      ['#56D6A0', '#EF5350', '#FFC857', '#c99bff'].forEach((c, i) => g.add(M.cyl(0.18, 0.18, 0.36, c, x - 0.81 + i * 0.54, 1.68, -6.6), M.cyl(0.12, 0.12, 0.08, '#6b432c', x - 0.81 + i * 0.54, 1.9, -6.6)));
+    g.add(M.box(6.4, 0.04, 1.9, '#a8433a', 0, 0.02, 0.3)); // alfombra bajo la mesa
+    for (const x of [-4.2, 2.9]) { // estantes con tarros en la pared del fondo
+      g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -4.1));
+      ['#56D6A0', '#EF5350', '#FFC857', '#c99bff'].forEach((c, i) => g.add(M.cyl(0.18, 0.18, 0.36, c, x - 0.81 + i * 0.54, 1.68, -4.1), M.cyl(0.12, 0.12, 0.08, '#6b432c', x - 0.81 + i * 0.54, 1.9, -4.1)));
     }
     // cajas y barriles de las esquinas: cortan el paso en rooms/kitchen.js
-    g.add(M.box(1.3, 0.8, 1.1, '#a8693f', -8.9, 0.4, 5.4), M.box(1.05, 0.1, 0.85, '#5a3a2b', -8.9, 0.8, 5.4));
-    for (const [x, z] of [[-0.3, -0.15], [0.25, 0.15], [0.05, -0.2]]) g.add(M.ball(0.2, '#e27bd0', -8.9 + x, 0.92, 5.4 + z));
-    for (const x of [8.4, 9.2]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 5.5), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 5.5));
+    g.add(M.box(1.3, 0.8, 1.1, '#a8693f', -5.6, 0.4, 3.2), M.box(1.05, 0.1, 0.85, '#5a3a2b', -5.6, 0.8, 3.2));
+    for (const [x, z] of [[-0.3, -0.15], [0.25, 0.15], [0.05, -0.2]]) g.add(M.ball(0.2, '#e27bd0', -5.6 + x, 0.92, 3.2 + z));
+    for (const x of [5.1, 5.9]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 3.4), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 3.4));
   },
 
   hud(s) {

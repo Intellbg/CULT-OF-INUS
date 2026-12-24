@@ -5,8 +5,8 @@ import { place } from '../rooms/index.js';
 
 // time: segundos de una persona; entre dos, la mitad
 export const BENCHES = {
-  amulet: { ...place('workshop', 4, -5.8), w: 1.8, d: 1.2, time: 3 },
-  robe: { ...place('workshop', 7.4, -5.8), w: 2.2, d: 1.2, time: 6 },
+  amulet: { ...place('workshop', -0.2, -3.3), w: 1.8, d: 1.2, time: 3 },
+  robe: { ...place('workshop', 3.6, -3.3), w: 2.2, d: 1.2, time: 6 },
 };
 
 export default {

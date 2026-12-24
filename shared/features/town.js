@@ -6,9 +6,11 @@ import { SOLIDS, place, roomOf } from '../rooms/index.js';
 
 export const TOWN = { time: 0.6, turnip: 3, neighbours: 5, walk: 1.6, rest: [1, 5] }; // segundos de Espacio, precio del nabo, vecinos, su velocidad y cuánto se paran
 export const STALLS = {
-  sell: { ...place('town', -3.2, -5.7), w: 2.4, d: 1.2 },
-  buy: { ...place('town', 3.2, -5.7), w: 2.4, d: 1.2 },
+  sell: { ...place('town', -3, -4.2), w: 2.4, d: 1.2 },
+  buy: { ...place('town', 3, -4.2), w: 2.4, d: 1.2 },
 };
+/** Lo que paga hoy la tienda; 0 = no lo compra */
+export const priceOf = (k, s) => Math.round((ITEMS[k]?.price ?? 0) * (s.mod.market ?? 1));
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b', '#5f7fa8'];
 const WALLS = SOLIDS.filter((b) => roomOf(b).id === 'town');
 
@@ -22,14 +24,14 @@ function clear(a, b) {
   }
   return true;
 }
-const spot = (g) => place('town', (g.rng() * 2 - 1) * 8.5, -3 + g.rng() * 8.5);
+const spot = (g) => place('town', (g.rng() * 2 - 1) * 8.4, -2.8 + g.rng() * 7.2);
 
 // n.mod.town: { to: adónde va o null, t: segundos que le quedan parado }
 function settle(g) {
   for (let i = 0; i < TOWN.neighbours; i++) {
     let at = spot(g);
     for (let j = 0; j < 20 && !clear(at, at); j++) at = spot(g);
-    if (!clear(at, at)) at = place('town', 0, 1);
+    if (!clear(at, at)) at = place('town', 0, -1.5);
     g.addNpc({ ...at, color: COLORS[i % COLORS.length] }).mod.town = { to: null, t: i };
   }
 }
@@ -59,7 +61,7 @@ export default {
 
   // se vende con algo que tenga precio en la mano; se compra con las manos libres y dinero
   targets(p, s) {
-    const price = ITEMS[p.held]?.price;
+    const price = priceOf(p.held, s);
     if (price) return [{ ...STALLS.sell, feature: 'town', id: 'sell', verb: `vender ${ITEMS[p.held].name} (+${price} $)` }];
     if (!p.held && s.money >= TOWN.turnip) return [{ ...STALLS.buy, feature: 'town', id: 'buy', verb: `comprar nabo (${TOWN.turnip} $)` }];
     return [];
@@ -72,7 +74,7 @@ export default {
     if ((m.prog += rate / TOWN.time) < 1) return;
     m.prog = 0;
     if (o.id === 'sell') {
-      const v = ITEMS[p.held].price;
+      const v = priceOf(p.held, g);
       g.money += v; p.held = null; g.emit('coin', o, { v });
     } else if (g.money >= TOWN.turnip) { // otro jugador ha podido gastarlo en este mismo instante
       g.money -= TOWN.turnip; p.held = 'turnip'; g.emit('done', o);

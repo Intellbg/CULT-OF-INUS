@@ -1,7 +1,7 @@
 // Números del juego. Archivo de A.
 export const STEP = 1 / 30;
 export const MAX_PLAYERS = 4;
-export const MAP = { x: 10, z: 6.5 };
+export const MAP = { x: 6.5, z: 7.5 }; // medio ancho y medio fondo del templo; las medidas de cada zona, en rooms/
 export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
 
 export const BAL = {
@@ -17,7 +17,7 @@ export const BAL = {
   chickens: 3, maxChickens: 12, voteTime: 20, idleTime: 12,
   // índice = número de jugadores
   hungerByPlayers: [1, 0.6, 0.8, 0.9, 1],
-  faithByPlayers: [1, 2.2, 1.3, 1, 0.8],
+  faithByPlayers: [1, 1.4, 0.75, 0.65, 0.6],
 };
 
 // partes del día, en orden. skip: termina antes si todos pulsan Enter

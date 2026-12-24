@@ -2,34 +2,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
-import { BAL, MAP, ROOMS, STATIONS, SOLIDS, DOOR, roomOf, stepPlayer } from '../shared/config.js';
+import { BAL, ITEMS, ROOMS, STATIONS, SOLIDS, DOOR, edgeDist, roomOf, stepPlayer } from '../shared/config.js';
 import { FEATURES } from '../shared/features/index.js';
+import { priceOf } from '../shared/features/town.js';
 import { ZONES } from '../shared/features/zones.js';
 
 const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; g.stainT = 1e9; return [g, p]; };
 const inp = (x, z = 0) => ({ s: 0, x, z, r: false, w: false, a: null });
 
-test('andando hacia un lado se da la vuelta al mapa, y el navegador lo predice igual', () => {
-  for (const dir of [1, -1]) {
-    const [g, p] = setup(); Object.assign(p, { x: dir * 5, z: 0.5 });
-    const s = JSON.parse(JSON.stringify(g.snapshot())), me = s.players[0], seen = ['temple'];
-    for (let i = 0; i < 30 * 40 && seen.length < 6; i++) {
-      // en el templo hay una estatua, pero el pasillo de las puertas está libre
-      g.input(p, inp(dir)); g.tick(); stepPlayer(me, inp(dir), s); assert.ok(Math.abs(me.x - p.x) < 1e-6);
-      if (roomOf(p).id !== seen.at(-1)) seen.push(roomOf(p).id);
-    }
-    const ring = ['temple', 'town', 'workshop', 'garden', 'kitchen', 'temple']; assert.deepEqual(seen, dir > 0 ? ring : ring.reverse());
+const PUSH = { left: [-1, 0], right: [1, 0], back: [0, -1], front: [0, 1] };
+const inside = (r, d, k = 1.5) => ({ x: r.x + d.x - d.dx * k, z: d.z - d.dz * k, vx: 0, vz: 0 });
+test('las puertas son las del dibujo y llevan de ida y vuelta; el navegador lo predice igual', () => {
+  const pairs = new Set();
+  for (const r of ROOMS) for (const d of r.doors) {
+    pairs.add([r.id, d.to].sort().join('-'));
+    const [g, p] = setup(); Object.assign(p, inside(r, d)); g.mod.zones.open = { yard: true, kitchen: true };
+    const s = JSON.parse(JSON.stringify(g.snapshot())), me = s.players[0], [x, z] = PUSH[d.side];
+    const push = (a, b, until) => { for (let i = 0; i < 60 && roomOf(p).id !== until; i++) { g.input(p, inp(a, b)); g.tick(); stepPlayer(me, inp(a, b), s); assert.ok(Math.hypot(me.x - p.x, me.z - p.z) < 1e-6); } assert.equal(roomOf(p).id, until); };
+    push(x, z, d.to); push(d.twin.dx, d.twin.dz, r.id);
   }
+  assert.deepEqual([...pairs].sort(), ['garden-kitchen', 'garden-town', 'kitchen-temple', 'temple-town', 'temple-workshop', 'town-workshop']);
 });
 test('solo se cruza por la puerta y empujando', () => {
-  const [g, p] = setup(); const go = (z, x) => { Object.assign(p, { x: MAP.x - BAL.radius, z, vx: 0, vz: 0 }); for (let i = 0; i < 20; i++) { g.input(p, inp(x)); g.tick(); } return roomOf(p).id; };
-  assert.equal(go(0, 0), 'temple'); assert.equal(go(DOOR + 1, 1), 'temple'); assert.equal(go(0, 1), 'town');
+  for (const r of ROOMS) for (const d of r.doors) {
+    const go = (side, on) => { const [g, p] = setup(); Object.assign(p, inside(r, d, BAL.radius)); if (d.dx) p.z += side; else p.x += side; for (let i = 0; i < 20; i++) { g.input(p, inp(d.dx * on, d.dz * on)); g.tick(); } return roomOf(p).id; };
+    assert.equal(go(0, 0), r.id); assert.equal(go(DOOR + 0.5, 1), r.id); assert.equal(go(0, 1), d.to);
+  }
 });
-test('cada cosa está dentro de su zona y el pasillo de las puertas queda libre', () => {
-  for (const o of [...STATIONS, ...SOLIDS, ...Object.values(ZONES)]) {
-    const x = Math.abs(o.x - roomOf(o).x);
-    assert.ok(x + o.w / 2 <= MAP.x + 0.05 && Math.abs(o.z) + o.d / 2 <= MAP.z + 0.05, JSON.stringify(o));
-    assert.ok(x < 7 && x > 0 || Math.abs(o.z) - o.d / 2 > DOOR || x === 0, `tapa una puerta: ${JSON.stringify(o)}`);
+test('cada cosa está dentro de su zona, no tapa puertas y no deja huecos donde quedarse encajado', () => {
+  const all = [...STATIONS.filter((s) => !s.zone), ...SOLIDS, ...Object.values(ZONES)];
+  for (const o of all) {
+    const r = roomOf(o), x = Math.abs(o.x - r.x);
+    assert.ok(x + o.w / 2 <= r.hx + 0.05 && Math.abs(o.z) + o.d / 2 <= r.hz + 0.05, JSON.stringify(o));
+    for (const d of r.doors) { const q = inside(r, d, 1.2); assert.ok(edgeDist(o, q) > BAL.radius, `tapa la puerta a ${d.to}: ${JSON.stringify(o)}`); }
+    for (const q of all) {
+      if (q === o || roomOf(q) !== r || Math.abs(q.z - o.z) > (q.d + o.d) / 2) continue;
+      const gap = Math.abs(q.x - o.x) - (q.w + o.w) / 2; assert.ok(gap < BAL.radius * 2 || gap > BAL.radius * 2 + 0.3, `hueco de ${gap.toFixed(2)} entre ${JSON.stringify(o)} y ${JSON.stringify(q)}`);
+    }
   }
   assert.equal(STATIONS.filter((s) => s.room === 'garden' && !s.zone).length, 4); assert.equal(ROOMS.length, 5);
 });
@@ -43,4 +52,16 @@ test('gente nueva y elegir con 1, 2 y 3; votando, el 3 no cuenta', () => {
   try { for (const a of ['v0', 'v1', 'v2']) g.act(p, a); g.goPart('night'); g.act(p, 'v2'); g.act(p, 'v1'); } finally { FEATURES.pop(); }
   assert.deepEqual(got, [[p.id, 0], [p.id, 1], [p.id, 2]]); assert.equal(g.vote.by[p.id], 1);
   g.addNpc({ x: 41, z: 1 }); assert.equal(g.snapshot().npcs[0].x, 41); g.finish('lose', ''); g.start(); assert.equal(g.npcs.length, 0);
+});
+test('multiplicadores nuevos: bandeja, quemado, crecimiento, habilidad y precios', () => {
+  const [g, p] = setup(), pot = g.stations.find((s) => s.type === 'pot'), plot = g.stations.find((s) => s.type === 'garden');
+  const f = { carry: () => 2, burn: () => 0.5, grow: () => 2, skill: () => 3 }; FEATURES.push(f);
+  try {
+    Object.assign(pot, { item: 'meal', n: 3, prog: 0 }); plot.grow = 2; for (let i = 0; i < 30; i++) g.tick();
+    assert.ok(Math.abs(pot.prog - 0.5 / BAL.burnTime) < 0.01); assert.ok(plot.grow < 0.05);
+    Object.assign(p, { x: pot.x, z: pot.z + 1.1, vx: 0, vz: 0, a: Math.PI }); g.act(p, 'use'); assert.equal(p.held, 'meal'); assert.equal(p.more, 1); assert.equal(pot.n, 1);
+    const [a, b] = g.followers; for (const q of [a, b]) { q.hunger = 80; Object.assign(p, { x: q.x, z: q.z - 1, a: 0 }); g.act(p, 'use'); assert.ok(q.hunger < 1); } assert.equal(p.held, null);
+    Object.assign(p, { x: plot.x, z: plot.z + 1.4, a: Math.PI }); plot.grow = 0; for (let i = 0; i < 11; i++) { g.input(p, { ...inp(0), w: true }); g.tick(); } assert.equal(p.held, 'turnip');
+  } finally { FEATURES.pop(); }
+  g.mod.market = 2; assert.equal(priceOf('candle', g), ITEMS.candle.price * 2); assert.equal(priceOf('turnip', g), 0);
 });

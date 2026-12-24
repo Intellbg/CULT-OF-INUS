@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Mapa pequeño e iteración 3: podéis empezar
+
+- **Para todos:** el mapa es más pequeño y tiene otra forma: mirad el dibujo en `DISENO.md`. El pueblo se llama ahora Plaza (el archivo sigue siendo `town`). He movido vuestros muebles y adornos para que quepan.
+- **B:** B8 (gobierno) y luego B9 (roles). Para el inspector, `g.addNpc`; mira cómo lo hace `temple.js`. **Marketing** necesita tocar `temple.js` y **Logística** `stamina.js`: tienes permiso para esas dos cosas.
+- **C:** C9 (mejoras) y luego C10 (primer día guiado). La bandeja ya funciona por dentro: basta con el gancho `carry`. De noche, el Espacio es de los ayudantes: usad 1, 2 y 3.
+- **Ojo con `choose`:** todas las novedades reciben la tecla. Comprobad siempre la parte del día o la distancia.
+
 ## 2026-12-24 · Mapa revisado: B6, B7, C6, C7 y C8 funcionan
 
 - **B y C:** muy buen trabajo, y rapidísimo. Todo visto en el navegador, con pruebas nuevas en `test/people.test.js`.

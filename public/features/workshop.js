@@ -15,8 +15,8 @@ export default {
     const loom = bench('robe', '#6b4aa3', '#9254DE');
     for (const dx of [-0.8, 0.8]) loom(M.box(0.12, 1.2, 0.12, '#a8693f', 0, 0, 0), dx, 1, -0.3);
     loom(M.box(1.8, 0.12, 0.12, '#a8693f', 0, 0, 0), 0, 1.6, -0.3); loom(M.box(1.4, 0.95, 0.06, '#c99bff', 0, 0, 0), 0, 1.05, -0.3); loom(M.item('robe'), 0, 0.43, 0.25);
-    // alfombra y cajas: solo adorno
-    g.add(M.box(8, 0.04, 3.4, '#7a4fb0', 0, 0.02, 3.4), M.box(0.9, 0.9, 0.9, '#a8693f', -9, 0.45, -5.6), M.box(0.7, 0.7, 0.7, '#d79a5f', -8, 0.35, -5.8));
+    // alfombra: solo adorno
+    g.add(M.box(6, 0.04, 2.2, '#7a4fb0', 0, 0.02, 0.6));
   },
 
   draw({ s, sign }) {

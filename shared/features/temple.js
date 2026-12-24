@@ -9,8 +9,8 @@ export const PRAY = {
   money: [2, 5], refuse: 0.25,           // dinero que dan y con qué frecuencia niegan el dinero o la comida
   join: 0.5, joinTrial: 0.25, offend: -1, // probabilidad de unirse (la segunda, con La Gran Prueba) y fe que se pierde si se niegan
 };
-const DOOR = place('temple', 9.6, 0); // la puerta del pueblo
-const SPOTS = [[-2.4, -0.7], [2.4, -0.7], [-2.4, -2.9], [2.4, -2.9]].map(([x, z]) => place('temple', x, z)); // a los lados de la estatua
+const DOOR = place('temple', 0, 7.1); // la puerta de la plaza
+const SPOTS = [[-2.4, -0.1], [2.4, -0.1], [-2.4, -2.3], [2.4, -2.3]].map(([x, z]) => place('temple', x, z)); // a los lados de la estatua
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b'];
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

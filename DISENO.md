@@ -70,9 +70,13 @@ Así, un culto de veteranos funciona solo pero casi no da fe: siempre hacen falt
 **Zonas cerradas** ✅ (en el huerto, el patio: 15 $, con una parcela más; en la cocina, la cocina vieja: 25 $, con otra olla). Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida.
 
 ## El mapa ✅
-Cinco zonas en anillo. Por las puertas de los lados se pasa a la de al lado, y **la cámara enseña solo la zona de tu jugador**.
+Tres salas pequeñas, el rezo en medio y la plaza abajo, que lo une todo. Se pasa por las puertas, y **la cámara enseña solo la zona de tu jugador**.
 
-`… 🌱 Huerto ⇄ 🍳 Cocina ⇄ 🐸 Rezo ⇄ 🏪 Pueblo ⇄ 🔨 Taller ⇄ 🌱 Huerto …`
+```
+🍳 Cocina ── 🐸 Rezo ── 🔨 Taller
+    │            │            │
+🌱 Huerto ── 🏪 Plaza ────────┘
+```
 
 | Zona | Qué hay | Estado |
 |---|---|---|
@@ -82,12 +86,12 @@ Cinco zonas en anillo. Por las puertas de los lados se pasa a la de al lado, y *
 | | Aspecto propio y avisos claros | ✅ |
 | 🐸 Rezo | Estatua en el centro, fieles sentados y ritual | ✅ |
 | | Gente que entra a rezar y a la que se le pide algo | ✅ |
-| 🏪 Pueblo | Tienda de velas | ✅ |
+| 🏪 Plaza | Tienda de velas | ✅ |
 | | Tiendas para vender y comprar, vecinos y ayuntamiento | ✅ |
 | 🔨 Taller | Cera y fábrica de velas | ✅ |
 | | Amuletos y túnicas para vender | ✅ |
 
-**Quien viene a rezar** (B6). Llega uno cada 15 s, 4 como mucho; entra por la puerta del pueblo, reza 25 s y se va. A cada persona se le pide **una sola cosa**, a su lado:
+**Quien viene a rezar** (B6). Llega uno cada 15 s, 4 como mucho; entra por la puerta de la plaza, reza 25 s y se va. A cada persona se le pide **una sola cosa**, a su lado:
 | Tecla | Qué se le pide | Resultado |
 |---|---|---|
 | 1 | Dinero | Entre 2 y 5 $; 1 de cada 4 se niega |
@@ -96,13 +100,46 @@ Cinco zonas en anillo. Por las puertas de los lados se pasa a la de al lado, y *
 
 Si dice que no, se marcha ofendido y se pierde 1 de fe. Los visitantes de siempre y los dos dogmas de entrada siguen igual.
 
-**Pueblo** (B7). Se vende con Espacio llevando el objeto a la tienda; paga el `price` de `ITEMS` (`shared/tasks.js`): vela 5 $, amuleto 6 $, túnica 12 $. Otra tienda vende nabos a 3 $. Unos 5 vecinos pasean. El ayuntamiento es de momento un edificio con un cartel: el gobierno sigue en 💤.
+**Plaza** (B7). Se vende con Espacio llevando el objeto a la tienda; paga el `price` de `ITEMS` (`shared/tasks.js`): vela 5 $, amuleto 6 $, túnica 12 $. Otra tienda vende nabos a 3 $. Unos 5 vecinos pasean. El ayuntamiento lo usa el gobierno (B8).
 
 **Taller** ✅. Se fabrica con Espacio y las manos vacías; lo hecho va a la mano. Amuleto: 3 s. Túnica: 6 s, o 3 s entre dos. Lo empezado no se pierde.
 
+## Iteración 3 🔨
+Que ningún día se juegue igual. Números para empezar.
+
+**Imprevistos** (A9). Uno al azar cada día, sin repetir, anunciado al amanecer y visible toda la jornada.
+| Imprevisto | Qué cambia ese día |
+|---|---|
+| 🐛 Plaga | Los huertos crecen a la mitad |
+| 🎪 Día de mercado | La tienda de la plaza paga el doble |
+| 🚌 Excursión | Un grupo de turistas entra a rezar a mitad del día |
+| 🔥 Ola de calor | Las ollas se queman el doble de rápido |
+| 🌧️ Goteras | Salen manchas el doble de rápido |
+
+**Gobierno** (B8). Reacciona al número de fieles, sin violencia ni política real.
+| Fieles | Qué hace |
+|---|---|
+| 0 a 5 | Os ignora |
+| 6 a 9 | Una vez al día manda un inspector al templo. A su lado: **1** pagar la multa (10 $), **2** enseñarle la iglesia (la perdona si hay 2 manchas o menos). Si nadie le atiende en 40 s: -10 $ y -5 de fe |
+| 10 o más | Ofrece un trato en el ayuntamiento, una vez al día: **1** aceptar (+25 $ y ese día la fe pasiva a la mitad), **2** rechazarlo |
+
+**Roles** (B9). Se eligen al amanecer; se pueden repetir y cambiar cada día. Sin elegir, no hay rol.
+| Tecla | Rol | Ventaja |
+|---|---|---|
+| 1 | 👑 Líder | Sermones y juramentos el doble de rápido |
+| 2 | 📦 Logística | Corre sin cansarse tanto: se gasta la mitad de energía |
+| 3 | 📣 Marketing | Saca 2 $ más a quien reza y nunca se ofenden con él |
+
+**Mejoras** (C9). De noche, tras votar, con 1, 2 o 3 y el dinero del grupo. Para toda la partida, y al momento.
+| Tecla | Mejora | Precio | Efecto |
+|---|---|---|---|
+| 1 | 🍽️ Bandeja | 20 $ | Cada uno lleva 2 platos de una vez |
+| 2 | 🫕 Olla segura | 15 $ | Tardan el doble en quemarse |
+| 3 | 👟 Zapatos cómodos | 25 $ | Todos van un 10% más rápido |
+
+**Primer día guiado** (C10). Solo el día 1: una pista cada vez, la siguiente cuando se cumple. Cosecha un nabo → pícalo → cuécelo → da de comer → lleva una vela al altar → pide algo a quien reza. Dice a qué zona ir.
+
 ## Después 💤
-- **Gobierno laico (controlado por el juego):** con pocos fieles os ignora, con bastantes os regula, con muchos negocia.
-- **Roles:** líder (sermones), logística (materiales), marketing (milagros). Con acciones propias, no solo porcentajes.
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.
 - **Crisis y Gran Ritual final.** Desastres, clima y relaciones entre países, los últimos.
 - **Misioneros bot:** sin definir.

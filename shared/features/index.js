@@ -12,11 +12,16 @@
 //   hunger(f, g)      velocidad del hambre            faith(f, g)          fe pasiva que da ese fiel
 //   wait(v, g)        rapidez con que un visitante pierde la paciencia
 //   speed(p, inp, s)  velocidad del jugador
+//   skill(p, o, g)    rapidez de ese jugador al trabajar con Espacio; o es lo que trabaja (o.type, o.feature o un visitante)
+//   burn(st, g)       rapidez con que se quema una olla lista        grow(st, g)   rapidez con que crece un huerto
+//   carry(p, g)       platos de comida que caben en la mano (1 = lo normal, 2 = el doble)
+// Precios: g.mod.market multiplica lo que paga la tienda de la plaza (2 = el doble). Ponlo y quítalo tú.
 // Cosas que se trabajan con Espacio en la jornada:
 //   targets(p, s)     lista de { x, z, w, d, feature: '<nombre>', id, verb }; verb es el texto de ayuda
 //   work(p, o, rate, g)   se está trabajando en `o` (mira o.feature); rate son los segundos trabajados
 //   En los dos, p.held es lo que lleva en la mano: así se vende, se guarda o se entrega algo.
-//   choose(p, n, g)   ha pulsado 1, 2 o 3 (n = 0, 1 o 2) sin votación en marcha: para elegir qué pedir o comprar
+//   choose(p, n, g)   ha pulsado 1, 2 o 3 (n = 0, 1 o 2) sin votación en marcha: para elegir qué pedir o comprar.
+//                     Todas las novedades reciben la tecla: comprueba tú que toca (s.part, distancia...). Amanecer: roles. Noche: mejoras
 // Zonas del mapa: roomOf(o).id dice dónde está algo y place('town', x, z) da una posición (../rooms/index.js).
 // Gente que no es fiel ni visitante: g.addNpc({ x, z, color }) la crea y la pantalla la dibuja y la lleva andando
 //   si cambias su x y su z. Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
@@ -36,8 +41,12 @@ import town from './town.js';
 import kitchen from './kitchen.js';
 import garden from './garden.js';
 import workshop from './workshop.js';
+import events from './events.js';
+import government from './government.js';
+import roles from './roles.js';
+import upgrades from './upgrades.js';
 
-export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop];
+export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, events, government, roles, upgrades];
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
 export const list = (hook, ...args) => FEATURES.flatMap((f) => f[hook]?.(...args) ?? []);

@@ -1,8 +1,17 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, ENTRY, isLocked, STATIONS, ROOMS, MAP, roomOf, useTarget, workTarget } from '../shared/config.js';
-// distancia andando: el mapa es un anillo de zonas
-const steps = (a, b) => { const n = (roomOf(b).i - roomOf(a).i + ROOMS.length) % ROOMS.length; return n > ROOMS.length / 2 ? n - ROOMS.length : n; };
-const d = (a, b) => { const n = steps(a, b); return n ? Math.abs(n) * 18 + Math.abs(a.z) + Math.abs(b.z) : Math.hypot(a.x - b.x, a.z - b.z); };
+import { BAL, ENTRY, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
+import { blocked, route } from '../shared/features/helpers.js';
+// por qué puerta se sale para llegar antes a cada zona, y cuántas se cruzan
+const WAY = ROOMS.map((from) => {
+  const way = { [from.id]: { n: 0 } }, queue = [from.id];
+  for (const id of queue) for (const q of room(id).doors) if (!way[q.to]) { way[q.to] = { n: way[id].n + 1, door: way[id].door ?? q }; queue.push(q.to); }
+  return way;
+});
+const way = (a, b) => WAY[roomOf(a).i][roomOf(b).id];
+const d = (a, b) => { const { n } = way(a, b); return n ? n * 14 + Math.abs(a.z) / 9 : Math.hypot(a.x - b.x, a.z - b.z); };
+/** Hueco libre junto a un mueble, desde donde se usa */
+const beside = (g, o, p) => (o.w ? [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([a, b]) => ({ x: o.x + a * (o.w / 2 + 0.55), z: o.z + b * (o.d / 2 + 0.55) }))
+  .filter((q) => !blocked(g, q) && Math.abs(q.z) < roomOf(o).hz - 0.4 && Math.abs(q.x - roomOf(o).x) < roomOf(o).hx - 0.4).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0] : null) ?? { x: o.x, z: o.z };
 let s = 0;
 export function bot(p, g, others = []) {
   const inp = { s: ++s, x: 0, z: 0, r: false, w: false, a: null };
@@ -50,18 +59,21 @@ export function bot(p, g, others = []) {
   }
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
   if (t?.o === o) { if (mode === 'work') inp.w = true; else inp.a = 'use'; return inp; }
-  // rodea mesas y altar pasando por un pasillo
-  let tx = o.x, tz = o.z < -5 ? -4.5 : o.z;
-  const n = steps(p, o), here = roomOf(p).x;
-  if (n) { // otra zona: a la puerta, por delante de la estatua
-    const dir = Math.sign(n), left = dir * (here + dir * MAP.x - p.x);
-    tx = here + dir * (MAP.x + 1); tz = left > 6 ? 1.4 : 0;
-    if (left > 3 && Math.abs(p.z - tz) > 0.8) tx = p.x + dir * 0.6;
+  // el camino se vuelve a pensar dos veces por segundo
+  const { door } = way(p, o), here = roomOf(p);
+  if (p.plan?.o !== o || p.plan.room !== here || (p.plan.t -= 1) <= 0) {
+    const to = door ? { x: here.x + door.x - door.dx * 0.45, z: door.z - door.dz * 0.45 } : beside(g, o, p);
+    p.plan = { o, room: here, t: 15, path: route(g, p, to) };
   }
-  const wall = STATIONS.find((b) => b !== o && !(b.x === o.x && b.z === o.z) && ['counter', 'altar'].includes(b.type) && Math.abs(p.x - b.x) < b.w / 2 + 0.6 && Math.abs(p.z - b.z) < b.d / 2 + 0.6 && Math.abs(p.z - b.z) >= b.d / 2 && Math.sign(tz - p.z) === Math.sign(b.z - p.z));
-  if (wall) { tx = wall.type === 'altar' ? (p.x > wall.x ? 2 : -2) : here + (p.x > here ? 3.6 : -3.7); tz = p.z; }
+  const { path } = p.plan;
+  while (path.length > 1 && Math.hypot(path[0].x - p.x, path[0].z - p.z) < 0.3) path.shift();
+  let { x: tx, z: tz } = path[0];
+  // ya ante la puerta, o junto al mueble: empujar
+  const lx = p.x - here.x - (door?.x ?? 0), lz = p.z - (door?.z ?? 0);
+  if (door && Math.abs(door.dx ? lx : lz) < 0.7 && Math.abs(door.dx ? lz : lx) < 0.9) { tx = p.x + door.dx; tz = p.z + door.dz; }
+  else if (!door && path.length === 1 && Math.hypot(tx - p.x, tz - p.z) < 0.35) { tx = o.x; tz = o.z; }
   const l = Math.hypot(tx - p.x, tz - p.z) || 1;
-  inp.x = (tx - p.x) / l; inp.z = (tz - p.z) / l; inp.r = l > 2;
+  inp.x = (tx - p.x) / l; inp.z = (tz - p.z) / l; inp.r = path.length > 1 || l > 2;
   return inp;
 }
 export function playCampaign(Game, n, rng) {

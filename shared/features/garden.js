@@ -2,7 +2,7 @@
 import { place } from '../rooms/index.js';
 
 // mismo sitio y tamaño que en `solids` de rooms/garden.js. time: segundos con Espacio
-export const STORE = { ...place('garden', 7.2, -5.3), w: 2.6, d: 1.6, max: 12, time: 0.4 };
+export const STORE = { ...place('garden', 4.9, -3), w: 2.6, d: 1.6, max: 12, time: 0.4 };
 
 /** Qué haría ahora ese jugador en el almacén: 'in' guardar, 'out' sacar, null nada */
 const action = (p, stock) => (p.held === 'turnip' && stock < STORE.max ? 'in' : !p.held && stock > 0 ? 'out' : null);

@@ -1,7 +1,6 @@
-// Las 5 zonas del mapa, en anillo: por la puerta izquierda se va a la anterior y por la derecha a la siguiente. Archivo de A.
-// Cada zona mide lo mismo (MAP) y vive en su propio archivo, solo con datos. Están muy separadas en el mismo mundo:
-// así nadie alcanza nada de otra zona y basta la posición para saber dónde está algo.
-import { MAP } from '../balance.js';
+// Las 5 zonas del mapa y las puertas que las unen. Archivo de A.
+// Cada zona vive en su propio archivo, solo con datos: `size` son sus medidas [ancho, fondo]. Están muy separadas en el mismo
+// mundo: así nadie alcanza nada de otra zona y basta la posición para saber dónde está algo.
 import garden from './garden.js';
 import kitchen from './kitchen.js';
 import temple from './temple.js';
@@ -9,23 +8,36 @@ import town from './town.js';
 import workshop from './workshop.js';
 
 export const GAP = 40; // distancia entre los centros de dos zonas
-export const DOOR = 1.2; // media anchura de las puertas, que están en z = 0
-// el templo queda en el (0, 0)
-export const ROOMS = [garden, kitchen, temple, town, workshop].map((r, i) => ({ ...r, i, x: (i - 2) * GAP }));
+export const DOOR = 1.2; // media anchura de las puertas
+// hx y hz: media anchura y medio fondo. El templo queda en el (0, 0)
+export const ROOMS = [garden, kitchen, temple, town, workshop].map((r, i) => ({ ...r, i, x: (i - 2) * GAP, hx: r.size[0] / 2, hz: r.size[1] / 2, doors: [] }));
 
 /** Zona en la que está algo con posición */
 export const roomOf = (o) => ROOMS[Math.max(0, Math.min(ROOMS.length - 1, Math.round(o.x / GAP) + 2))];
 export const room = (id) => ROOMS.find((r) => r.id === id);
-/** Zona vecina: dir -1 es la puerta izquierda y 1 la derecha */
-export const nextRoom = (r, dir) => ROOMS[(r.i + dir + ROOMS.length) % ROOMS.length];
 /** De la posición dentro de una zona a la del mundo */
 export const place = (id, x, z) => ({ x: room(id).x + x, z });
 
-/** Cruza la puerta si se empuja contra ella. `dx` es hacia dónde se empuja */
-export function crossDoor(o, r, dx) {
-  const here = roomOf(o), side = Math.sign(o.x - here.x);
-  if (Math.abs(o.z) > DOOR - r / 2 || Math.abs(o.x - here.x) < MAP.x - r - 0.02 || dx * side < 0.3) return false;
-  o.x = nextRoom(here, side).x - side * (MAP.x - 1.2);
+// puertas: [zona, pared, dónde, zona, pared, dónde]. «Dónde» es la z en las paredes de los lados y la x en las del fondo y delante
+const LINKS = [
+  ['kitchen', 'right', 0, 'temple', 'left', -3], ['temple', 'right', -3, 'workshop', 'left', 0],
+  ['kitchen', 'front', -3, 'garden', 'back', -3], ['garden', 'front', 2, 'town', 'back', -6],
+  ['temple', 'front', 0, 'town', 'back', 0], ['workshop', 'front', 0, 'town', 'back', 6],
+];
+const WALLS = { left: [-1, 0], right: [1, 0], back: [0, -1], front: [0, 1] };
+// cada puerta: { side, dx, dz: hacia dónde se sale, x, z: su centro dentro de la zona, to: zona vecina, twin: la puerta del otro lado }
+for (const [a, sa, pa, b, sb, pb] of LINKS) {
+  const door = (id, side, at, to) => { const r = room(id), [dx, dz] = WALLS[side]; return { side, dx, dz, x: dx ? dx * r.hx : at, z: dz ? dz * r.hz : at, to }; };
+  const p = door(a, sa, pa, b), q = door(b, sb, pb, a);
+  p.twin = q; q.twin = p; room(a).doors.push(p); room(b).doors.push(q);
+}
+
+/** Cruza la puerta si se empuja contra ella. dx, dz: hacia dónde se empuja */
+export function crossDoor(o, r, dx, dz) {
+  const here = roomOf(o), x = o.x - here.x;
+  const d = here.doors.find((q) => dx * q.dx + dz * q.dz > 0.3 && Math.abs(q.dx ? o.z - q.z : x - q.x) < DOOR - r / 2 && (q.dx ? x * q.dx > here.hx - r - 0.02 : o.z * q.dz > here.hz - r - 0.02));
+  if (!d) return false;
+  o.x = room(d.to).x + d.twin.x - d.twin.dx * 1.2; o.z = d.twin.z - d.twin.dz * 1.2;
   return true;
 }
 

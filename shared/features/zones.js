@@ -3,8 +3,8 @@
 import { place } from '../rooms/index.js';
 
 export const ZONES = {
-  yard: { ...place('garden', -8.95, -5.35), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
-  kitchen: { ...place('kitchen', 8.6, -5.5), w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
+  yard: { ...place('garden', -5.45, -2.85), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
+  kitchen: { ...place('kitchen', 5.1, -3), w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
 };
 export const OPEN_TIME = 1.5; // segundos con Espacio
 

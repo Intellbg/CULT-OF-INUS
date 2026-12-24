@@ -66,7 +66,7 @@ test('torpeza: persigue un pollo un rato y vuelve al trabajo', () => {
 });
 test('rodea los muebles', () => {
   const [g] = setup(), free = (o) => g.stations.every((s) => edgeDist(s, o) > 0.05);
-  for (const [a, b] of [[{ x: -2.4, z: 5 }, { x: -2.4, z: -3.5 }], [{ x: 5.6, z: 2.5 }, { x: 5.6, z: -3 }], [{ x: 0.8, z: 5 }, { x: 8, z: -2 }]]) {
+  for (const [a, b] of [[{ x: 0, z: 5 }, { x: 0, z: -4 }], [{ x: -3, z: -1 }, { x: 3, z: -1 }], [{ x: -40, z: 2.5 }, { x: -40, z: -2 }]]) {
     let at = a; const path = route(g, a, b); assert.deepEqual(path.at(-1), b);
     for (const q of path) { for (let i = 0; i <= 20; i++) assert.ok(free({ x: at.x + (q.x - at.x) * i / 20, z: at.z + (q.z - at.z) * i / 20 })); at = q; }
   }
