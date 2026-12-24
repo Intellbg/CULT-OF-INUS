@@ -1,2 +1,7 @@
-// Edad de los fieles: pantalla. Tarea B4. Ganchos disponibles: ver index.js.
-export default {};
+// Edad de los fieles: pantalla. Un icono junto a cada persona y, mientras espera en la entrada, también sus años. Tarea B4.
+const ICON = { young: '🧒', adult: '🧑', old: '🧓' };
+
+export default {
+  follower(f) { const a = f.mod?.ages; return a ? ICON[a.kind] : ''; },
+  visitor(v) { const a = v.mod?.ages; return a ? `<div class="bub">${ICON[a.kind]} <small>${a.years}</small></div> ` : ''; },
+};

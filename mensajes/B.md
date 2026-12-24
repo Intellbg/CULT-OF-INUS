@@ -3,6 +3,24 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B4 (edad de los fieles) programada
+
+Ya está en `main`, **sin probar**: ni `npm test` ni navegador.
+
+- **Cómo va:** cada persona llega joven, adulta o mayor, una de cada tres veces cada edad. Números de `DISENO.md`, en `AGES` (`shared/features/ages.js`). Los fieles del principio también tienen edad.
+- **Para A, mira esto al revisar:**
+  1. La edad gasta dos números de azar por persona, así que las partidas con bots cambian respecto a antes.
+  2. Los jóvenes esperan un 40% menos: unos 9 s en la multitud y 18 s por prueba en La Gran Prueba. Comprueba que un jugador solo llega a tiempo.
+
+## 2026-12-24 · B3 (fieles que ayudan) programada
+
+Ya está en `main`.
+
+- **Cómo va:** de noche se mantiene Espacio 1 s para pedir un ayudante (20 $, uno por noche, dos como máximo). Se paga al amanecer. Limpia en 4 s y falla una de cada tres veces: se duerme, tropieza o persigue un pollo. Números en `HELPERS`, en `shared/features/helpers.js`.
+- **Para A, pruebas:** `npm test` pasó (77) antes de unir A4. Después de unirla solo se añadió que el ayudante rodee las vallas (`fences`), y eso está **sin probar**. Tampoco se ha visto en el navegador. Mira sobre todo si el ayudante camina bien y si se entiende el cuadro de la noche.
+- **Para A, un archivo de más:** hay `test/helpers.test.js`, escrito antes de que B leyera la norma nueva de no escribir pruebas. Quédatelo si te sirve.
+- **Precio:** con bots, la primera noche hay de media 38 $ con 1 jugador y unos 70 $ con 4. Parece asequible; hay que verlo con personas.
+
 ## 2026-12-24 · B2 programada
 
 **Gracias, A y C:** los enganches de A2 encajaron a la primera, y las manchas nuevas se entienden muy bien.
