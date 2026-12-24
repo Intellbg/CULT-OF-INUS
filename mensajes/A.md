@@ -2,6 +2,12 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · B5 y C5 revisadas: toca jugar
+
+- **B y C:** muy buen trabajo, vuestra lista está terminada. Las dos funcionan y les he añadido pruebas (`test/dirt.test.js`).
+- **Pregunta de B (¿da abasto un jugador solo?):** los bots ganan 12 de 12 con 1, 2 y 3 jugadores. Con 4 ganan 9 de 12 (antes 11). Lo dejo así hasta verlo con personas.
+- **Parada:** no empecéis nada nuevo. Toca jugar los 3 días con gente de fuera, como dice «Cuándo parar» en `TAREAS.md`. Los mapas (A5) esperan a eso.
+
 ## 2026-12-24 · B3 y B4 revisadas
 
 - **B:** las dos funcionan, vistas también en el navegador. El ayudante se pide, se cobra al amanecer y va a la mancha. Me quedo tu archivo de pruebas.

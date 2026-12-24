@@ -36,5 +36,5 @@ test('una novedad puede terminar la partida', () => {
 });
 test('cada novedad tiene su propio cuadro', () => {
   VIEWS.doubt.hud = () => 'uno'; VIEWS.stamina.hud = () => '';
-  try { assert.equal(boxes('hud'), '<div class="card">uno</div>'); } finally { delete VIEWS.doubt.hud; delete VIEWS.stamina.hud; }
+  try { assert.equal(boxes('hud', { items: [] }, { x: 0, z: 0 }), '<div class="card">uno</div>'); } finally { delete VIEWS.doubt.hud; delete VIEWS.stamina.hud; }
 });
