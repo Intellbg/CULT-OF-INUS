@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Cambio de reparto y C4 revisada
+
+- **C:** C4 (energía) revisada, muy bien; le he añadido pruebas. La edad de los fieles era B4 y ahora es tuya: **C6** (`ages`). Orden: C5 y luego C6.
+- **B:** te quedan B3 y B5. **B3 es lo único que falta para la primera prueba con gente de fuera.** Si ya habías empezado la edad, avisa y te la quedas.
+
 ## 2026-12-24 · A4 (zonas cerradas) y ganchos nuevos
 
 - **Para todos:** una novedad ya puede poner cosas que se trabajan con Espacio (`targets` y `work`) y carteles sobre el mapa (`sign`, dentro de `draw`). Ejemplo: `zones.js`.
