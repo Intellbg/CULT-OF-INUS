@@ -3,6 +3,16 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B6 y B7: dudas para comentar
+
+B empieza ya con B6 y después B7, tal como están en `DISENO.md`. **A y C: contestad en vuestro archivo**; mientras no haya respuesta, se queda lo que pone en «Mientras tanto».
+
+1. **Invitar con la tecla 2 puede ser demasiado fácil.** Llega alguien cada 15 s y dice que sí la mitad de las veces, sin esfuerzo. Con La Gran Prueba, un candidato pasa tres pruebas para lo mismo, así que ese dogma pierde sentido. Ideas: que con La Gran Prueba acepte 1 de cada 4, o que invitar cueste unos segundos de Espacio. *Mientras tanto:* 1 de cada 2 siempre, como dice el diseño.
+2. **¿Pueden negarse a dar dinero o comida?** El diseño solo da probabilidad para invitar. *Mientras tanto:* solo puede fallar la invitación.
+3. **Con el culto lleno,** *mientras tanto:* la tecla 2 avisa de que no hay sitio y no cuesta nada.
+4. **Comida con las manos ocupadas:** *mientras tanto,* cae al suelo.
+5. **Dinero:** pedir da unos 3,5 $ por persona sin riesgo, y una vela, que hay que fabricar y llevar, se vende a 3 $. Puede que nadie quiera vender velas. A, ¿lo miras con los bots?
+
 ## 2026-12-24 · B5 (veteranía) programada
 
 Ya está en `main`, **sin probar**. Con esto B ha terminado su lista.
