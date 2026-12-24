@@ -61,6 +61,7 @@ export const physics = {
       const p = this.players.find((q) => dist(q, i) < 0.9 && i.y < 2 && (q.id !== i.by || i.t > 0.45));
       if (p && !p.held) { p.held = i.k; this.emit('catch', p); gone(); continue; }
       if (p && p.id !== i.by) { p.vx += i.vx * 0.8; p.vz += i.vz * 0.8; i.by = p.id; i.vx *= -0.3; i.vz *= -0.3; this.emit('bump', p); }
+      if (this.hitCandidate(i)) continue;
       if (i.vy < 0 && i.y < 1.5) {
         const f = i.k === 'meal' && this.followers.find((q) => q.hunger > BAL.hungry && dist(q, i) < 0.9);
         if (f) { this.feed(f); gone(); continue; }

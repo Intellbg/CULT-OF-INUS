@@ -1,9 +1,11 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, SERMON_TIME, isOpen, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { cleaning } from './cleaning.js';
+import { entry } from './entry.js';
 
 export const tasks = {
   ...cleaning,
+  ...entry,
 
   use(p) {
     const t = useTarget(p, this);
@@ -51,8 +53,7 @@ export const tasks = {
       if (!t) continue;
       p.busy = true;
       if (t.kind === 'visitor') {
-        t.o.prog += rate / SERMON_TIME;
-        if (t.o.prog >= 1) this.convert(t.o);
+        p.busy = this.welcome(t.o, rate);
       } else if (t.kind === 'stain') this.scrub(p, t.o.id, rate);
       else if (t.o.type !== 'altar') {
         const st = t.o, rec = RECIPES[st.type];

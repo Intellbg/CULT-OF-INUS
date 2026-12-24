@@ -22,7 +22,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 
 ## B: la gente
 - [x] **B1. Limpiar la iglesia.**
-- [ ] **B2. Las tareas de los dos dogmas.** Recibir a la multitud y el circuito del candidato. A2 ya está en `main`.
+- [x] **B2. Las tareas de los dos dogmas.** Recibir a la multitud y el circuito del candidato. A2 ya está en `main`.
 - [ ] **B3. Fieles que ayudan** (`helpers`). De noche se compra que un fiel limpie, con fallos graciosos. *Prueba: cómpralo y no limpies tú.*
 - [ ] **B4. Edad de los fieles** (`ages`). Joven, adulto o mayor: cambia cuánto esperan y cuánta hambre pasan. *Prueba: deja esperando a un joven y a un mayor.*
 - [ ] **B5. Veteranía** (`veterans`). De fervoroso a racional según los días en el culto. Si B3 está hecha, los racionales no fallan. *Prueba: llega al día 3 y compara un fiel nuevo con uno viejo.*
