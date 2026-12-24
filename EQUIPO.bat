@@ -79,10 +79,7 @@ if not exist TAREAS.md (
 )
 echo.
 echo  Tareas pendientes:
-for /f "tokens=2 delims=:." %%c in ('chcp') do set "CP=%%c"
-chcp 65001 >nul
-for /f "tokens=2 delims=*" %%t in ('findstr /c:"- [ ]" TAREAS.md') do echo    %%t
-chcp !CP! >nul
+node -e "for (const l of require('fs').readFileSync('TAREAS.md','utf8').split('\n')) if (l.startsWith('- [ ]')) console.log('   ', l.split('**')[1])"
 set "T="
 set /p "T= Que tarea haces? Ejemplo B1: "
 set "OK="
