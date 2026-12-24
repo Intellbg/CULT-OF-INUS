@@ -64,7 +64,7 @@ goto :menu
 
 :play
 if defined CULTO_TEST goto :menu
-start "CULT INC. - cierra esta ventana para parar" cmd /k npm start
+start "CULT INC. - cierra esta ventana para parar" cmd /k npm run dev
 timeout /t 3 >nul
 start "" http://localhost:3456
 goto :menu
@@ -93,11 +93,11 @@ call npm install
 git show-ref --verify --quiet "refs/heads/tarea-!T!"
 if errorlevel 1 ( git switch -c "tarea-!T!" || goto :menu ) else ( git switch "tarea-!T!" || goto :menu )
 (
-  echo Soy la persona !P!. Lee CLAUDE.md, DISENO.md y TAREAS.md.
+  echo Soy la persona !P!. Lee CLAUDE.md, GUIA.md, DISENO.md y TAREAS.md.
   echo Haz solo la tarea !T!, en la rama en la que estoy.
   echo Toca solo los archivos de esa tarea. Si necesitas otro, para y dimelo.
-  echo Antes de programar, explicame el plan en 5 lineas sencillas.
-  echo Al acabar, pasa npm test y dime como probarlo jugando.
+  echo Programala entera sin pararte a preguntar. No pruebes: ni npm test, ni navegador, ni escribir pruebas.
+  echo Al acabar, sube directo a main como dice GUIA.md y dime como verlo jugando.
 ) > "%TEMP%\culto-mensaje.txt"
 clip < "%TEMP%\culto-mensaje.txt"
 echo.

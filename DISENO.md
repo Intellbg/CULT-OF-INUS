@@ -22,8 +22,8 @@ La primera versión dura **3 días** ✅. Objetivo: que al terminar el día 3 la
 La completa tendrá 10 días 💤.
 
 - Se conserva cada noche: fieles, dinero, fe, dogmas, mejoras y duda.
-- Cada día pide una meta de fe acumulada ✅. No llegar sube la **duda** 🔨.
-- Se pierde sin fieles ✅ o con la duda al 100% 🔨.
+- Cada día pide una meta de fe acumulada ✅. No llegar sube la **duda** ✅.
+- Se pierde sin fieles ✅ o con la duda al 100% ✅.
 - Regla: cada día añade un problema y las mejoras quitan uno viejo.
 
 ## Dogmas
@@ -38,7 +38,7 @@ Las 5 leyes del prototipo son ahora dogmas menores: salen al azar las demás noc
 
 **Noche 4: ¿qué pasa al morir?** 💤 Vuelven como pollos · Fiesta eterna · Siguen trabajando.
 
-**Duda** 🔨: de 0 a 100. Sube al no llegar a la meta y, más adelante, al incumplir un dogma.
+**Duda** ✅: de 0 a 100. Cada noche sin llegar a la meta sube entre 25 y 65, según lo que falte; si se cumple, baja 20. Más adelante, también al incumplir un dogma 💤.
 
 ## Tareas y automatización
 Las manuales son un incordio **divertido**. Con dinero y fieles se automatizan, y los fieles las hacen con fallos graciosos.

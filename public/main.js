@@ -198,7 +198,7 @@ function night(s) {
 $('#next').addEventListener('click', (e) => { actions.push('start'); e.target.blur(); });
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
-  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxes('hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxes('night', s, mine) : ''); }
+  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxes('hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#nightmods'), s.part === 'night' ? boxes('night', s, mine) : ''); }
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
@@ -236,7 +236,7 @@ document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('
 // ---------- controles ----------
 const keys = new Set();
 const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
-const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Numpad1: 'v0', Numpad2: 'v1' };
+const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
   if (me === null) return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();

@@ -74,7 +74,16 @@ export class Game {
     else if (a === 'throw') this.throwItem(p);
     else if (a === 'emote') this.emit('emote', p, { id: p.id, e: EMOTES[Math.floor(this.rng() * EMOTES.length)] });
     else if (a === 'v0' || a === 'v1') { if (this.vote) this.vote.by[p.id] = a === 'v0' ? 0 : 1; }
+    else if (a?.startsWith('dev-')) this.cheat(a);
     else if (a === 'start') { if (!this.live) this.start(); else if (PARTS[this.part].skip) p.ready = true; }
+  }
+
+  /** Atajos para probar sin esperar. Solo con `npm run dev` */
+  cheat(a) {
+    if (!this.dev || !this.live) return;
+    if (a === 'dev-next') { this.vote = null; this.nextPart(); }
+    else if (a === 'dev-faith') this.faith += 50;
+    else if (a === 'dev-money') this.money += 20;
   }
 
   tick() {
@@ -99,7 +108,7 @@ export class Game {
 
   snapshot() {
     const s = {
-      t: 's', phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
+      t: 's', dev: this.dev || undefined, phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
       day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money, mod: this.mod,
       laws: this.laws, seats: this.seats, stats: this.stats,
       vote: this.vote && { ask: this.vote.ask, opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },

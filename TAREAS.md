@@ -7,7 +7,7 @@ Los detalles y números de cada cosa están en `DISENO.md`.
 ## Qué archivos toca cada tarea
 | Tarea | Archivos |
 |---|---|
-| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js`, `public/features/stamina.js` y `test/stamina.test.js`. **Nada más** |
+| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js` y `public/features/stamina.js`. **Nada más** |
 | B2 | `server/systems/` → `tasks.js`, `physics.js`, `cleaning.js` y nuevos · `shared/tasks.js` |
 | Mapas y zonas | Además de los suyos: `shared/config.js`, `shared/tasks.js` (solo `STATIONS`), `server/game.js` |
 
@@ -16,7 +16,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 ## A: el mundo
 - [x] **A1. Cambio de día limpio.**
 - [x] **A2. Votar cómo se entra en la fe.**
-- [ ] **A3. Duda** (`doubt`). No llegar a la meta del día la sube; al 100% se pierde. *Prueba: falla la meta dos noches y mira la barra.*
+- [x] **A3. Duda** (`doubt`). No llegar a la meta del día la sube; al 100% se pierde. *Prueba: falla la meta dos noches y mira la barra.*
 - [ ] **A4. Zonas cerradas** (`zones`). Dos zonas en La Choza que se abren con dinero. *Prueba: ahorra, abre una y úsala.*
 - [ ] **A5. Cuatro mapas** (`maps`). Primero La Granja; cuando divierta, La Plaza y El Gran Templo. *Prueba: abre uno y juega allí un día.*
 

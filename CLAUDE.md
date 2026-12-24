@@ -3,13 +3,16 @@
 Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa entre amigos. Es un prototipo para validar diversión; si divierte, el producto final será Godot 4 para Steam. Comunicarse en español.
 
 ## Antes de programar
+- Lee `GUIA.md` (cómo trabajamos y receta de una novedad).
 - Lee `DISENO.md` (qué es el juego) y `TAREAS.md` (qué toca y **de quién es cada archivo**).
 - Lee `mensajes/`: avisos entre A, B y C. Escribe solo en el archivo de tu persona.
 - Trabajan 3 personas (A, B, C), cada una con su Claude. Si no sabes con quién hablas, pregúntalo.
 - Cada tarea de `TAREAS.md` dice qué archivos toca. No salgas de ellos. Si hace falta otro, pídelo en `mensajes/` y dilo.
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
-- No programan: explica sencillo, y al acabar di cómo probarlo jugando.
-- Sin pull requests: al acabar, trae `origin/main` a tu rama, pasa `npm test` y, si todo va bien y se ha probado jugando, `git push origin HEAD:main`. Nunca `push --force`.
+- No programan: explica sencillo, y al acabar di cómo verlo jugando. No pares a pedir permiso si la tarea está clara.
+- **B y C: programa y sube directo, sin probar.** No ejecutes `npm test`, no abras el navegador y no escribas pruebas. Al acabar: commit, `git fetch origin`, `git merge --no-edit origin/main` y `git push origin HEAD:main`. Di que no está probado.
+- **A integra:** revisa lo que llega a `main`, pasa `npm test`, lo mira en el navegador y arregla o avisa.
+- Sin pull requests. Nunca `push --force`.
 
 ## Arquitectura
 - `shared/`: datos y movimiento, iguales en servidor y cliente. No meter red ni gráficos. Todo se importa desde `config.js`, que reúne `balance.js` (números y partes del día), `dogmas.js` y `tasks.js` (objetos, estaciones, recetas).
@@ -18,7 +21,7 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - `server/index.js`: HTTP/WebSocket, una sala, valida entradas. `server/play.js`: juego + túnel cloudflared.
 - `public/main.js`: predicción y reconciliación del jugador propio, interpolación del resto, HUD. `public/models.js`: modelos con primitivas.
 - El cliente solo envía entradas numeradas con una acción opcional; el servidor manda el estado completo a 15 Hz (`snapshot()`).
-- `test/bot.js`: bot con las mismas entradas que un humano. `npm test` lo pasa todo; `PORT=3457 npm start` usa otro puerto.
+- `test/bot.js`: bot con las mismas entradas que un humano. `npm test` lo pasa todo; `npm run dev` arranca con atajos de prueba y se reinicia al cambiar el servidor; `PORT=3457 npm start` usa otro puerto.
 
 ## Novedades (`features/`)
 Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no espera a nadie.
