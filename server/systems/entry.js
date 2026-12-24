@@ -20,7 +20,7 @@ export const entry = {
     const spots = ENTRY.door.filter(([x, z]) => !this.visitors.some((v) => dist(v, { x, z }) < 0.5)).slice(0, Math.max(0, free));
     if (!spots.length) return; // lleno: vendrán en cuanto haya sitio
     this.visitorT = ENTRY.crowdEvery;
-    for (const [x, z] of spots) this.arrive(x, z, ENTRY.crowdWait);
+    for (const [x, z] of spots) this.addVisitor({ x, z, wait: ENTRY.crowdWait });
   },
 
   /** La Gran Prueba: un candidato cada vez, que va andando de prueba en prueba. Llegan la mitad que sin dogma */
@@ -31,19 +31,13 @@ export const entry = {
       if (this.visitorT > 0 || this.followers.length >= this.seats) return;
       this.visitorT = BAL.visitorEvery * LAW.trialVisitors;
       const [x, z] = ENTRY.trials[0].at;
-      Object.assign(this.arrive(x, z, ENTRY.trialWait), { step: 0, walk: false });
+      this.addVisitor({ x, z, wait: ENTRY.trialWait, step: 0, walk: false });
       return;
     }
     const [x, z] = ENTRY.trials[v.step].at, d = dist(v, { x, z }), move = ENTRY.trialSpeed * STEP;
     v.walk = d > move;
     if (v.walk) { v.x += (x - v.x) / d * move; v.z += (z - v.z) / d * move; return; }
     v.x = x; v.z = z;
-  },
-
-  arrive(x, z, wait) {
-    const v = { id: this.id(), name: this.name(), x, z, prog: 0, wait };
-    this.visitors.push(v);
-    return v;
   },
 
   /** Espacio junto a un visitante. `rate` son los segundos trabajados: entre dos se suman */

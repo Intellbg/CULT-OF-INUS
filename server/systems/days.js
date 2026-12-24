@@ -1,5 +1,5 @@
 // Ciclo de días: amanecer -> jornada -> ritual -> noche. Archivo de A.
-import { STEP, BAL, PARTS } from '../../shared/config.js';
+import { STEP, BAL, PARTS, run } from '../../shared/config.js';
 
 export const days = {
   // lo suelto y lo que se lleva en la mano no pasa al día siguiente; lo guardado en estaciones, sí
@@ -15,6 +15,7 @@ export const days = {
     if (part === 'ritual') this.visitors = [];
     if (part === 'night') this.openVote();
     this.emit('part', null, { part });
+    if (part === 'dawn' || part === 'night') run(part, this);
   },
 
   nextPart() {
@@ -28,7 +29,8 @@ export const days = {
 
   dayTick() {
     this.time = Math.max(0, this.time - STEP);
-    if (this.part === 'work') this.community();
+    if (this.part === 'work') { this.community(); run('tick', this); }
+    if (!this.live) return; // una novedad puede terminar la partida
     if (this.vote) this.voting();
     if (!this.followers.length) { this.finish('lose', 'Todos los seguidores se han marchado.'); return; }
     const altar = this.stations.find((s) => s.type === 'altar');

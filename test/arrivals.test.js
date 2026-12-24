@@ -48,6 +48,12 @@ test('La Gran Prueba: entre dos se tarda la mitad, y si nadie ayuda se va', () =
   run(g, ENTRY.trialWait + 1); assert.equal(g.visitors.includes(v), false);
   run(g, BAL.visitorEvery * LAW.trialVisitors - ENTRY.trialWait); assert.equal(g.visitors.length, 1, 'llega otro candidato');
 });
+test('lo que las novedades guardan en un visitante se conserva al hacerse fiel', () => {
+  for (const law of ['open', 'trial']) {
+    const [g] = setup(law), v = g.visitors[0]; assert.ok(v.mod); v.mod.prueba = 5; g.convert(v);
+    assert.equal(g.followers.at(-1).mod.prueba, 5);
+  }
+});
 test('los sitios de la entrada y del circuito están libres', () => {
   for (const [x, z] of [...ENTRY.door, ...ENTRY.trials.map((t) => t.at)]) {
     assert.ok(Math.abs(x) < MAP.x - 0.4 && Math.abs(z) < MAP.z - 0.4); assert.ok(STATIONS.every((s) => edgeDist(s, { x, z }) > 0.6));

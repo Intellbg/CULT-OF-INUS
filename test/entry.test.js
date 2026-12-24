@@ -13,6 +13,7 @@ test('la noche 1 pregunta cómo se entra; las demás, dogmas menores', () => {
     const g = new Game(seeded(seed * 53)), p = g.join('a'); g.start(); g.goPart('night');
     assert.equal(g.vote.ask, 'entry'); assert.deepEqual(g.vote.opts, ['open', 'trial']);
     g.act(p, 'v1'); g.tick(); assert.deepEqual(g.laws, ['trial']);
+    const e = g.events.find((q) => q.k === 'law'); assert.deepEqual([e.law, e.opts, e.by[p.id]], ['trial', ['open', 'trial'], 1]);
     g.startDay(2); g.goPart('night'); assert.equal(g.vote.ask, null);
     assert.equal(new Set(g.vote.opts).size, 2); assert.ok(g.vote.opts.every((k) => !COMMANDMENTS[k].ask));
   }

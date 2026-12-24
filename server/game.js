@@ -1,6 +1,6 @@
 // Simulación autoritativa: estado y orden de cada tick. Las reglas están en systems/. Archivo de A.
 // No sabe nada de la red: recibe entradas y expone estado.
-import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer } from '../shared/config.js';
+import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run } from '../shared/config.js';
 import { days } from './systems/days.js';
 import { faith } from './systems/faith.js';
 import { votes } from './systems/votes.js';
@@ -31,14 +31,15 @@ export class Game {
   get goal() { return BAL.dayGoals[this.day - 1]; }
 
   reset(phase) {
-    this.phase = phase; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
+    this.phase = phase; this.mod = {}; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
     this.laws = []; this.vote = null; this.visitorT = 7; this.breedT = 8;
     this.items = []; this.visitors = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0 }));
     for (let i = 0; i < BAL.startFollowers; i++) this.addFollower(this.id(), this.name(), 15 + i * 18);
     for (let i = 0; i < BAL.chickens; i++) this.addChicken((this.rng() - 0.5) * 8, 1 + this.rng() * 2);
-    for (const p of this.players) this.place(p);
+    for (const p of this.players) { this.place(p); p.mod = {}; run('player', p, this); }
+    run('start', this);
   }
 
   start() { if (!this.live && this.players.length) { this.reset('play'); this.startDay(1); } }
@@ -51,8 +52,8 @@ export class Game {
     if (this.players.length >= MAX_PLAYERS) return null;
     let slot = 0;
     while (this.players.some((p) => p.slot === slot)) slot++;
-    const p = { id: this.id(), slot, name, queue: [], seq: 0 };
-    this.place(p); this.players.push(p);
+    const p = { id: this.id(), slot, name, queue: [], seq: 0, mod: {} };
+    this.place(p); this.players.push(p); run('player', p, this);
     return p;
   }
 
@@ -99,14 +100,14 @@ export class Game {
   snapshot() {
     const s = {
       t: 's', phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
-      day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money,
+      day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money, mod: this.mod,
       laws: this.laws, seats: this.seats, stats: this.stats,
       vote: this.vote && { ask: this.vote.ask, opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
-      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, s: p.seq })),
+      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, mod: p.mod, s: p.seq })),
       stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow) })),
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
-      followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger) })),
-      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0 })),
+      followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger), mod: f.mod })),
+      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0, mod: v.mod })),
       chickens: this.chickens.map((c) => ({ id: c.id, x: r2(c.x), z: r2(c.z), a: r2(c.a) })),
       ev: this.events,
     };
