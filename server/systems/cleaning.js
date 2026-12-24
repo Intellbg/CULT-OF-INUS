@@ -34,10 +34,15 @@ export const cleaning = {
   },
 
   /** `rate` son los segundos trabajados: si limpian dos a la vez, se suman */
-  scrub(id, rate) {
+  scrub(p, id, rate) {
     const o = this.items.find((i) => i.id === id && i.k === 'stain');
     if (!o) return;
-    o.prog = (o.prog ?? 0) + rate / RECIPES.stain.time;
+    // quieto, mira a la mancha: se entiende qué está limpiando
+    if (Math.hypot(p.vx, p.vz) < 1 && dist(p, o) > 0.1) p.a = Math.atan2(o.x - p.x, o.z - p.z);
+    const before = o.prog ?? 0;
+    o.prog = before + rate / RECIPES.stain.time;
+    // nubecillas mientras se frota: la primera, nada más empezar
+    if (!before || Math.floor(before * STAIN.puffs) !== Math.floor(o.prog * STAIN.puffs)) this.emit('poof', o);
     if (o.prog < 1) return;
     this.items = this.items.filter((i) => i !== o);
     this.emit('done', o);

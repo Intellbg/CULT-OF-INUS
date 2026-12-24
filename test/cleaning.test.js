@@ -1,5 +1,4 @@
 // Pruebas de B1: limpiar la iglesia.
-// Las tres que empiezan por "con A" necesitan los cambios de A en config.js y faith.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
@@ -41,7 +40,7 @@ test('pocas manchas no molestan; al máximo no queda fe pasiva', () => {
   fill(g, STAIN.max - STAIN.free - 1); assert.equal(g.cleanMult(), 0);
 });
 
-test('con A: manteniendo Espacio se limpia, y entre dos se tarda la mitad', () => {
+test('manteniendo Espacio se limpia, y entre dos se tarda la mitad', () => {
   const time = RECIPES.stain.time;
   const [g, p] = setup(); near(p, g.spawn('stain', 0, 2, { prog: 0 }), -0.8);
   hold(g, [p], time - 0.2); assert.equal(g.stains().length, 1); assert.ok(p.busy);
@@ -49,14 +48,20 @@ test('con A: manteniendo Espacio se limpia, y entre dos se tarda la mitad', () =
   const [h, a, b] = setup(2), o = h.spawn('stain', 0, 2, { prog: 0 }); near(a, o, -0.8); near(b, o, 0.8);
   hold(h, [a, b], time / 2 + 0.2); assert.equal(h.stains().length, 0);
 });
-test('con A: una mancha no se puede coger', () => {
+test('una mancha no se puede coger', () => {
   const [g, p] = setup(); near(p, g.spawn('stain', 0, 2, { prog: 0 }), -0.8);
   assert.equal(useTarget(p, g), null);
   g.input(p, { s: 1, x: 0, z: 0, r: false, w: false, a: 'use' }); g.tick();
   assert.equal(p.held, null); assert.equal(g.stains().length, 1);
 });
-test('con A: la iglesia sucia frena la fe pasiva', () => {
+test('la iglesia sucia frena la fe pasiva', () => {
   const gain = (n) => { const [g] = setup(); fill(g, n); const f = g.faith; for (let i = 0; i < 5 / STEP; i++) g.tick(); return g.faith - f; };
   const clean = gain(0); assert.ok(clean > 0);
   assert.ok(gain(5) < clean); assert.equal(gain(STAIN.max), 0);
+});
+test('al limpiar se nota: mira a la mancha y salen nubecillas desde el principio', () => {
+  const [g, p] = setup(), o = g.spawn('stain', 0, 2, { prog: 0 }); near(p, o, -0.8); p.a = Math.PI; g.events = [];
+  hold(g, [p], 0.1); assert.ok(Math.abs(p.a - Math.PI / 2) < 0.01);
+  assert.equal(g.events.filter((e) => e.k === 'poof' && e.x === o.x && e.z === o.z).length, 1);
+  hold(g, [p], RECIPES.stain.time); assert.ok(g.events.filter((e) => e.k === 'poof').length >= STAIN.puffs - 1);
 });

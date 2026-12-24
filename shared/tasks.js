@@ -29,8 +29,8 @@ export const RECIPES = {
   factory: { time: 2, in: 'wax', out: 'candle', verb: 'fabricar vela' },
   stain: { time: 1.5, verb: 'limpiar' }, // no es una estación: es una mancha del suelo
 };
-// manchas: segundos entre una y otra, máximo, cuántas no molestan y hueco libre alrededor
-export const STAIN = { every: 12, max: 8, free: 2, gap: 1.2 };
+// manchas: segundos entre una y otra, máximo, cuántas no molestan, hueco libre alrededor y nubecillas al limpiar una
+export const STAIN = { every: 12, max: 8, free: 2, gap: 1.2, puffs: 5 };
 export const SERMON_TIME = 2.2;
 export const COOKABLE = ['chopped', 'egg'];
 

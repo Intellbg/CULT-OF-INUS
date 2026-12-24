@@ -53,7 +53,7 @@ export const tasks = {
       if (t.kind === 'visitor') {
         t.o.prog += rate / SERMON_TIME;
         if (t.o.prog >= 1) this.convert(t.o);
-      } else if (t.kind === 'stain') this.scrub(t.o.id, rate);
+      } else if (t.kind === 'stain') this.scrub(p, t.o.id, rate);
       else if (t.o.type !== 'altar') {
         const st = t.o, rec = RECIPES[st.type];
         st.prog += rate / rec.time;
