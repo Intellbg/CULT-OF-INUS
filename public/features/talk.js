@@ -1,4 +1,5 @@
 // Convertir con comida y charla: pantalla. El carácter se deja ver a ratos y las frases salen en un menú al acercarse. Tarea B10.
+import { hasPower } from '../../shared/features/soups.js';
 import { TYPES, isFull, lineOf, near } from '../../shared/features/talk.js';
 
 const BLINK = { every: 4, show: 1.2 }; // segundos: cada cuánto se le nota el carácter y cuánto dura
@@ -24,7 +25,7 @@ export default {
   },
 
   draw({ s, me, sign }) {
-    clear = (me.mod?.soups?.mushroom ?? 0) > 0;
+    clear = hasPower(me, 'mushroom');
     const n = near(me, s, true);
     if (n) sign('talk-hungry', '<div class="bub"><small>Con hambre no escucha: dale un plato</small></div>', n.x, 3.3, n.z);
   },

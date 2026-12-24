@@ -7,6 +7,6 @@ export default {
   stations: [
     ['shop', 8.2, -4.2],
   ],
-  // ayuntamiento, tienda que compra y verdulería (STALLS en features/town.js), casa y fuente
-  solids: [[-6.7, 0.9, 4, 2.2], [-3, -4.2, 2.4, 1.2], [3, -4.2, 2.4, 1.2], [7.2, 0.9, 3, 2.2], [0, 1.4, 1.8, 1.8]],
+  // ayuntamiento, tienda que compra y tienda de semillas (STALLS en features/town.js), tres casas (HOUSES, allí también) y fuente
+  solids: [[-6.7, 0.9, 4, 2.2], [-3, -4.2, 2.4, 1.2], [3, -4.2, 2.4, 1.2], [-2.8, 0.9, 1.4, 2.2], [3.3, 0.9, 1.8, 2.2], [7.2, 0.9, 3, 2.2], [0, 1.4, 1.8, 1.8]],
 };
