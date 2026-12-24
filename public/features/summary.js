@@ -1,5 +1,6 @@
 // Resumen del día y sonido: solo pantalla. Tarea C3. Ganchos disponibles: ver index.js.
 // Los sonidos se fabrican en el navegador: no hay archivos de audio.
+import { roomOf } from '../../shared/rooms/index.js';
 
 // ---------- resumen ----------
 let base = null; // cómo empezó el día; null si entraste con el día empezado
@@ -34,6 +35,7 @@ export const SOUNDS = {
   night: [[330, 0, 0.5, 0.2], [262, 0.3, 0.5, 0.2], [220, 0.6, 0.9, 0.2]],
   win: [[523, 0, 0.15, 0.25, 'triangle'], [659, 0.15, 0.15, 0.25, 'triangle'], [784, 0.3, 0.15, 0.25, 'triangle'], [1047, 0.45, 0.8, 0.25, 'triangle'], ...croak(1.2)],
   nope: [[140, 0, 0.09, 0.2, 'square'], [110, 0.1, 0.12, 0.2, 'square']],
+  offend: [[330, 0, 0.12, 0.2, 'triangle', 300], [247, 0.13, 0.25, 0.2, 'triangle', 185]],
   vote: [[587, 0, 0.08, 0.2, 'triangle'], [784, 0.06, 0.14, 0.2, 'triangle']],
   scrub: [[900, 0, 0.09, 0.12, 'triangle', 500], [500, 0.1, 0.09, 0.12, 'triangle', 950]],
   tired: [[300, 0, 0.22, 0.2, 'triangle', 180], [280, 0.3, 0.22, 0.17, 'triangle', 170], [260, 0.6, 0.25, 0.14, 'triangle', 160]],
@@ -48,9 +50,13 @@ const PART_SOUND = { dawn: 'dawn', work: 'work', ritual: 'evening', night: 'nigh
 /** Qué suena con cada cosa que pasa; null = silencio */
 export function soundFor(e) {
   if (e.k === 'part') return PART_SOUND[e.part] ?? null;
-  if (e.k === 'faith') return e.v > 0 ? 'faith' : null; // al perderla ya suena la despedida
+  if (e.k === 'faith') return e.v > 0 ? 'faith' : e.v > -2 ? 'offend' : null; // perder un fiel ya suena con la despedida
   return Object.hasOwn(SOUNDS, e.k) ? e.k : null;
 }
+
+/** Solo se oyen en tu zona; lo demás (alguien se va, la olla se quema, el ritual...) importa estés donde estés */
+const LOCAL = new Set(['put', 'done', 'bump', 'catch', 'emote', 'nope', 'coin', 'faith']);
+export const audible = (e, zone) => !LOCAL.has(e.k) || !zone || roomOf(e).id === zone;
 
 /** Sonidos de lo que no avisa por sí solo: se compara el estado anterior con el nuevo. `me` = id de tu jugador */
 export function changes(a, b, me) {
@@ -81,7 +87,7 @@ export function schedule(ctx, name, t) {
   }
 }
 
-let ctx = null, muted = false, phase = null, before = null, cluckIn = 8;
+let ctx = null, muted = false, phase = null, before = null, cluckIn = 8, zone = null;
 const last = {};
 function play(name) {
   if (!name || muted || ctx?.state !== 'running') return; // en pausa no se programa nada: sonaría todo de golpe al volver
@@ -105,11 +111,12 @@ if (typeof document !== 'undefined') {
 export default {
   event(e, s) {
     if (e.k === 'part' && e.part === 'dawn') base = start(s);
-    play(soundFor(e));
+    if (audible(e, zone)) play(soundFor(e));
   },
   draw({ s, me, dt }) {
-    if (s !== before) { changes(before, s, me.id).forEach(play); before = s; }
-    if (s.part === 'work' && s.chickens.length && (cluckIn -= dt) <= 0) { cluckIn = 8 + Math.random() * 12; play('cluck'); }
+    zone = roomOf(me).id;
+    if (s !== before) { changes(before, s, me.id).filter((n) => n !== 'scrub' || zone === 'temple').forEach(play); before = s; } // las manchas solo salen en el templo
+    if (s.part === 'work' && s.chickens.some((c) => roomOf(c).id === zone) && (cluckIn -= dt) <= 0) { cluckIn = 8 + Math.random() * 12; play('cluck'); }
     if (phase === 'play' && (s.phase === 'win' || s.phase === 'lose')) play(s.phase);
     phase = s.phase;
   },
