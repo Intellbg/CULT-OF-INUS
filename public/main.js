@@ -253,7 +253,7 @@ function hud() {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
-    <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;

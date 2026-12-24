@@ -7,7 +7,7 @@ import { near as talkTo } from '../shared/features/talk.js';
 import { PRAY } from '../shared/features/temple.js';
 import { STALLS, TOWN } from '../shared/features/town.js';
 import { GOODS } from '../shared/features/seeds.js';
-import { STORE } from '../shared/features/garden.js';
+import { STORES } from '../shared/features/storage.js';
 
 const setup = (rng = () => 0.5) => { const g = new Game(rng), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; return [g, p]; };
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -41,9 +41,9 @@ test('los vecinos pasean sin meterse en las casas y no se multiplican con los d�
   run(g, 60, () => town().forEach((n) => { if (SOLIDS.some((b) => edgeDist(b, n) < 0.2)) at.push(n.id); }));
   assert.equal(at.length, 0); assert.ok(town().some((n, i) => Math.abs(n.x - from[i]) > 1)); g.startDay(2); g.goPart('work'); run(g, 1); assert.equal(town().length, TOWN.neighbours);
 });
-test('almacén: un nabo por pulsación, con tope, y se conserva de un día a otro', () => {
-  const [g, p] = setup(); near(p, STORE); p.held = 'turnip';
-  hold(g, p, 3); assert.equal(p.held, null); assert.equal(g.mod.garden.stock, 1); run(g, 0.2, () => g.input(p, inp())); g.startDay(2); assert.equal(g.mod.garden.stock, 1);
-  g.goPart('work'); near(p, STORE); hold(g, p, 3); assert.equal(p.held, 'turnip'); assert.equal(g.mod.garden.stock, 0);
-  g.mod.garden.stock = STORE.max; assert.equal(workTarget(p, g), null);
+test('caja: se guarda de uno en uno, con tope, se saca con el menú y se conserva de un día a otro', () => {
+  const [g, p] = setup(), chest = () => g.mod.storage.chest; near(p, STORES.chest); run(g, 0.1, () => g.input(p, inp())); p.held = 'turnip'; run(g, 0.1, () => g.input(p, inp()));
+  hold(g, p, 1); assert.equal(p.held, null); assert.deepEqual(chest(), ['turnip']); g.startDay(2); assert.equal(chest().length, 1);
+  g.goPart('work'); near(p, STORES.chest); g.act(p, 'storage:turnip'); assert.equal(p.held, 'turnip'); assert.equal(chest().length, 0);
+  chest().push(...Array(STORES.chest.max).fill('turnip')); assert.equal(workTarget(p, g), null);
 });

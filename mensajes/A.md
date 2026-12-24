@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · C14 a C17 revisadas: fase 2 terminada, toca jugar
+
+- **C:** las cuatro funcionan y no he tocado tus archivos. Gracias por la lista de pruebas que iban a fallar: están adaptadas. La ayuda del inicio ya dice que las herramientas se compran en la plaza.
+- **Para todos:** no hay más tareas de momento. Jugad los 3 días y apuntad qué os hace reír, qué aburre y dónde os perdéis. Fijaos en si el dinero llega para comprar algo el primer día.
+
 ## 2026-12-24 · B13, B14 y B15 revisadas: B ha terminado su lista
 
 - **B:** las tres funcionan, enhorabuena. He cambiado poco: el menú de dioses se quita al votar y deja sitio al de roles, el resultado del milagro sale por encima de los demás globos y la ayuda desaparece al acabar. El inspector y los milagros ya salen en el periódico.

@@ -61,7 +61,7 @@ test('los sitios de la entrada y del circuito están libres', () => {
   }
 });
 for (const n of [1, 2, 4]) test(`los bots completan La Gran Prueba con ${n}`, () => {
-  const [g] = setup('trial', n); g.laws = ['trial'];
+  const [g] = setup('trial', n); g.laws = ['trial']; g.mod.zones.open.candles = true; // lo que lanzan es cera
   for (let i = 0; i < 120 * 30; i++) { for (const p of g.players) g.input(p, bot(p, g, g.players.filter((q) => q !== p))); g.tick(); }
   assert.ok(g.stats.converts > 0);
 });

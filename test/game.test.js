@@ -26,7 +26,7 @@ test('cadena de comida completa: huerto, tabla, olla, hambriento, moneda', () =>
 });
 test('la olla olvidada se quema', () => { const [g] = setup(); const o = st(g, 'pot'); o.item = 'chopped'; run(g, BAL.cookTime + BAL.burnTime + 0.3); assert.equal(o.item, 'burnt'); });
 test('velas y ritual: hacen falta todos los jugadores activos', () => {
-  const [g, a, b] = setup(2), altar = st(g, 'altar'), fac = st(g, 'factory');
+  const [g, a, b] = setup(2), altar = st(g, 'altar'), fac = st(g, 'factory'); g.mod.zones.open.candles = true;
   for (let i = 0; i < 3; i++) {
     at(a, st(g, 'wax')); act(g, a, 'use'); assert.equal(a.held, 'wax');
     at(a, fac); act(g, a, 'use'); work(g, [a], 2.2); act(g, a, 'use'); assert.equal(a.held, 'candle');

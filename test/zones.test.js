@@ -9,10 +9,11 @@ const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start();
 const hold = (g, p, sec, o = {}) => { for (let i = 0; i < sec * 30; i++) { g.input(p, { s: i, x: 0, z: 0, r: false, w: true, a: null, ...o }); g.tick(); } };
 // a las dos se llega por delante
 const front = (p, z) => Object.assign(p, { x: z.x - 0.5, z: z.z + z.d / 2 + 0.5, a: Math.PI }, { vx: 0, vz: 0 });
+const PAID = Object.entries(ZONES).filter(([, z]) => !z.bought); // las demás se compran en la tienda
 const inside = (p, z) => Math.abs(p.x - z.x) < z.w / 2 && Math.abs(p.z - z.z) < z.d / 2;
 
 test('cada zona se abre pagando, y solo si llega el dinero', () => {
-  for (const [id, z] of Object.entries(ZONES)) {
+  for (const [id, z] of PAID) {
     const [g, p] = setup(); front(p, z); g.money = z.price - 1;
     hold(g, p, OPEN_TIME + 0.5); assert.ok(!g.mod.zones.open[id]); assert.equal(g.money, z.price - 1);
     g.money = z.price + 3; front(p, z); assert.match(workTarget(p, g).o.verb, /abrir/);
@@ -22,7 +23,7 @@ test('cada zona se abre pagando, y solo si llega el dinero', () => {
   }
 });
 test('cerrada no se entra ni se usa; abierta, sí', () => {
-  for (const [id, z] of Object.entries(ZONES)) {
+  for (const [id, z] of PAID) {
     const [g, p] = setup(), st = g.stations.find((q) => q.zone === id);
     assert.ok(isLocked(st, g)); front(p, z); const go = { z: -1, w: false };
     hold(g, p, 1, go); assert.ok(!inside(p, z)); assert.equal(g.put(st, 'chopped'), false);
