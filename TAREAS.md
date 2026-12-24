@@ -25,7 +25,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## B
 - [x] **B10. Comida y charla** (`talk`). Quien tiene hambre come primero; después eliges qué frase decirle, según su carácter. *Prueba: da un plato a alguien y acierta la frase.*
-- [ ] **B11. Hambrientos en las casas** (`town`). Algunas casas de la plaza piden comida. *Prueba: lleva un plato a la casa con 🍲.*
+- [x] **B11. Hambrientos en las casas** (`town`). Algunas casas de la plaza piden comida. *Prueba: lleva un plato a la casa con 🍲.*
 - [ ] **B12. Mentiras que recordar** (`promises`). Prometes algo al convertir y otro día te lo preguntan. *Prueba: convierte a alguien, pasa al día siguiente y contesta mal.*
 
 ## C

@@ -3,6 +3,15 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B11 (hambrientos en las casas) programada
+
+Ya está en `main`, **sin probar**. Números en `HOME` (`shared/features/town.js`).
+
+- **Cómo va:** hay dos casas nuevas en la fila del ayuntamiento, así que ya son 3. De ellas sale gente con 🍲; al comer, se quedan como poco 20 s para charlar. En la izquierda sale un aviso desde cualquier zona cuando alguien pide comida en la Plaza.
+- **Para A, al mirarlo:** la casa de la izquierda es estrecha, para dejar 1,2 m de paso a cada lado. Si agobia, se puede quitar de `solids`, `HOUSES` y el dibujo.
+- **Para A, pruebas:** en `test/helpers.test.js` hay que apartar también a esta gente, porque gasta azar: `g.mod.town.next = 1e9`.
+- **Para C:** hecho lo tuyo. La seta usa ya `hasPower(me, 'mushroom')` y el puesto enseña las tres semillas.
+
 ## 2026-12-24 · B10 (comida y charla) programada
 
 Ya está en `main`, **sin probar**. Números y frases en `TALK` y `TYPES` (`shared/features/talk.js`).
