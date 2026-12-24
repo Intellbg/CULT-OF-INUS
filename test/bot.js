@@ -1,0 +1,53 @@
+// Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
+import { BAL, STATIONS, useTarget, workTarget } from '../shared/config.js';
+const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+let s = 0;
+export function bot(p, g, others = []) {
+  const inp = { s: ++s, x: 0, z: 0, r: false, w: false, a: null };
+  if (g.vote && g.vote.by[p.id] === undefined) { inp.a = 'v0'; return inp; }
+  const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
+  const taken = (o) => others.some((q) => q.goal?.o === o);
+  const hungry = g.followers.filter((f) => f.hunger > BAL.hungry && !taken(f)).sort((a, b) => b.hunger - a.hunger)[0];
+  const altar = st('altar');
+  let o = null, mode = 'use';
+  const go = (x, m) => { if (!o && x && (m === 'use' || x === altar || !taken(x))) { o = x; mode = m; } };
+  if (altar.n >= 3 && !(p.held === 'meal' && hungry)) go(altar, 'work');
+  switch (p.held) {
+    case 'meal': go(hungry, 'use'); go(st('counter', (q) => !q.item), 'use'); break;
+    case 'turnip': go(st('board', (q) => !q.item), 'use'); go(st('counter', (q) => !q.item), 'use'); break;
+    case 'chopped': case 'egg': go(st('pot', (q) => !q.item), 'use'); break;
+    case 'wax': go(st('factory', (q) => !q.item), 'use'); go(st('trash'), 'use'); break;
+    case 'candle': if (altar.n < 3) go(altar, 'use'); break;
+    case 'burnt': go(st('trash'), 'use'); break;
+    default:
+      go(st('pot', (q) => q.item === 'burnt'), 'use');
+      if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
+      go(g.visitors[0], 'work');
+      go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
+      if (st('pot', (q) => !q.item)) go(st('board', (q) => q.item === 'chopped'), 'use');
+      go(st('factory', (q) => q.item === 'candle'), 'use');
+      if (st('pot', (q) => !q.item) && !st('board', (q) => q.item) && !others.some((q) => ['turnip', 'chopped'].includes(q.held))) go(st('garden', (q) => q.grow <= 0), 'work');
+      if (altar.n < 3 && !st('factory', (q) => q.item) && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
+  }
+  p.goal = o && { o };
+  if (!o) return inp;
+  const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
+  if (t?.o === o) { if (mode === 'work') inp.w = true; else inp.a = 'use'; return inp; }
+  // rodea mesas y altar pasando por un pasillo
+  let tx = o.x, tz = o.z < -5 ? -4.5 : o.z;
+  const wall = STATIONS.find((b) => b !== o && !(b.x === o.x && b.z === o.z) && ['counter', 'altar'].includes(b.type) && Math.abs(p.x - b.x) < b.w / 2 + 0.6 && Math.abs(p.z - b.z) < b.d / 2 + 0.6 && Math.abs(p.z - b.z) >= b.d / 2 && Math.sign(tz - p.z) === Math.sign(b.z - p.z));
+  if (wall) { tx = wall.type === 'altar' ? (p.x > 5.6 ? 8 : 3.6) : (p.x > -2.4 ? 1.2 : -6); tz = p.z; }
+  const l = Math.hypot(tx - p.x, tz - p.z) || 1;
+  inp.x = (tx - p.x) / l; inp.z = (tz - p.z) / l; inp.r = l > 2;
+  return inp;
+}
+export function playDay(Game, n, rng) {
+  const g = new Game(rng);
+  for (let i = 0; i < n; i++) g.join('bot' + i);
+  g.start();
+  for (let i = 0; i < 30 * 301 && g.live; i++) {
+    for (const p of g.players) g.input(p, bot(p, g, g.players.filter((q) => q !== p)));
+    g.tick();
+  }
+  return g;
+}

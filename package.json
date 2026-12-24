@@ -1,0 +1,11 @@
+{
+  "name": "cult-inc-prototipo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "play": "node server/play.js",
+    "test": "node --test"
+  },
+  "dependencies": { "three": "^0.170.0", "ws": "^8.18.0" }
+}

@@ -1,0 +1,344 @@
+import * as THREE from 'three';
+import {
+  STEP, MAP, COLORS, BAL, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
+  stepPlayer, useTarget, workTarget, visitorPos,
+} from '/shared/config.js';
+import * as M from './models.js';
+
+const $ = (q) => document.querySelector(q);
+const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const setHTML = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+const pct = (v) => Math.round(v * 20) * 5;
+const bar = (v, c = '#56D6A0') => `<div class="bar"><b style="width:${pct(v)}%;background:${c}"></b></div>`;
+
+// ---------- escena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#302047');
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+const PITCH = 50 * Math.PI / 180;
+cam.position.set(0, 40 * Math.sin(PITCH), 40 * Math.cos(PITCH)); cam.lookAt(0, 0, 0);
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h, H = Math.max(14.6, 22 / a);
+  renderer.setSize(w, h);
+  cam.left = -H * a / 2; cam.right = H * a / 2; cam.top = H / 2 + 0.6; cam.bottom = -H / 2 + 0.6; cam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+cam.updateMatrixWorld();
+
+scene.add(new THREE.HemisphereLight('#fff1d8', '#6a4d9a', 1.7));
+const sun = new THREE.DirectionalLight('#ffe2b0', 2.3);
+sun.position.set(-7, 15, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+scene.add(sun);
+
+// diorama: base, baldosas, paredes bajas y alfombras
+scene.add(M.box(MAP.x * 2 + 1.4, 1, MAP.z * 2 + 1.4, '#6b432c', 0, -0.62, 0));
+{
+  const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(0.97, 0.1, 0.97), new THREE.MeshStandardMaterial({ roughness: 0.95 }), 260);
+  const m4 = new THREE.Matrix4(), c = new THREE.Color();
+  for (let i = 0; i < 260; i++) {
+    const x = i % 20, z = Math.floor(i / 20);
+    tiles.setMatrixAt(i, m4.makeTranslation(x - 9.5, -0.05, z - 6));
+    tiles.setColorAt(i, c.set((x + z) % 2 ? '#d9a873' : '#cf9a64').multiplyScalar(0.94 + ((i * 37) % 11) / 90));
+  }
+  tiles.receiveShadow = true; scene.add(tiles);
+}
+scene.add(M.box(21.4, 1.5, 0.5, '#8a62c4', 0, 0.6, -6.95), M.box(0.5, 0.9, 13.6, '#8a62c4', -10.35, 0.35, 0), M.box(0.5, 0.9, 9, '#8a62c4', 10.35, 0.35, -2.4), M.box(21.4, 0.3, 0.4, '#8a62c4', 0, 0.05, 6.9));
+scene.add(M.box(13.6, 0.04, 1.7, '#b8433f', 0, 0.02, 5), M.box(4.6, 0.04, 4.4, '#5b3f8f', 5.6, 0.02, -0.4), M.box(1.8, 0.04, 4, '#56D6A0', 9, 0.02, 3.5));
+
+const ring = (c, r) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 8, 32), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = Math.PI / 2; m.position.y = 0.08; scene.add(m); return m; };
+const useRing = ring('#FFC857', 1), workRing = ring('#56D6A0', 1.1);
+
+const world = $('#world'), v3 = new THREE.Vector3();
+function project(e, x, y, z) {
+  v3.set(x, y, z).project(cam);
+  e.style.transform = `translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-50%)`;
+}
+const tag = () => { const e = el('div', 'tag'); world.append(e); return e; };
+
+const stations = STATIONS.map((s) => { const g = M.station(s); scene.add(g); return { g, tag: tag(), item: null, k: null }; });
+
+// ---------- estado ----------
+let ws, me = null, snap = null, prev = null, snapAt = 0, link = '', seq = 0;
+let pending = [], sim = null, actions = [], pops = [], parts = [];
+const ents = new Map(); // id -> objeto visual
+
+function connect(name) {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name }));
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'full') { ws.onclose = null; message('Sala llena', 'Ya hay 4 profetas dentro.'); }
+    else if (m.t === 'hi') { me = m.id; link = m.url || (/^(localhost|127\.)/.test(location.hostname) ? '' : location.origin); }
+    else if (m.t === 's') onSnap(m);
+  };
+  ws.onclose = () => { me = null; message('Conexión perdida', 'El anfitrión cerró el juego o falló internet.'); };
+}
+function message(title, text) {
+  const p = $('#panel'); p.className = ''; p.style.display = 'grid'; panelKey = 'msg';
+  p.firstElementChild.innerHTML = `<h1>${title}</h1><p>${text}</p><button class="go" onclick="location.reload()">Reintentar</button>`;
+}
+
+function onSnap(m) {
+  m.stations = m.stations.map((s, i) => ({ ...STATIONS[i], ...s }));
+  prev = snap; snap = m; snapAt = performance.now();
+  const mine = m.players.find((p) => p.id === me);
+  if (mine) {
+    // reconciliación: estado del servidor + entradas que aún no ha procesado
+    pending = pending.filter((i) => i.s > mine.s);
+    sim = { ...mine };
+    for (const i of pending) stepPlayer(sim, i, m);
+  }
+  if (m.url) link = m.url;
+  m.ev.forEach(onEvent);
+  hud();
+}
+
+const LAW_TOAST = (l) => `${COMMANDMENTS[l].icon} NUEVA LEY DIVINA: ${COMMANDMENTS[l].name}`;
+function onEvent(e) {
+  const at = (t, c) => pop(t, e.x, e.z, c);
+  switch (e.k) {
+    case 'faith': at(`${e.v > 0 ? '+' : ''}${e.v} fe`, e.v > 0 ? '#c99bff' : '#ff8d8a'); if (e.v > 0) burst(e.x, e.z, '#FFC857', 8); break;
+    case 'coin': at(`+${e.v}$`, '#FFC857'); break;
+    case 'emote': at(e.e); break;
+    case 'nope': at('✋'); break;
+    case 'catch': at('¡Atrapado!', '#56D6A0'); break;
+    case 'bump': at('💥'); burst(e.x, e.z, '#ffffff', 6); break;
+    case 'poof': burst(e.x, e.z, '#c9b8dd', 10); break;
+    case 'done': case 'put': burst(e.x, e.z, '#56D6A0', 6, 1.1); break;
+    case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
+    case 'convert': toast(`${e.n} se une al culto`); break;
+    case 'leave': at('👋'); toast(`${e.n} se marcha hambriento...`); break;
+    case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
+    case 'law': toast(LAW_TOAST(e.law), 4500); flash = 1; break;
+  }
+}
+let toastT, flash = 0;
+function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { e.style.opacity = 0; }, ms); }
+function pop(t, x, z, c = '#fff') {
+  const e = el('div', 'pop'); e.textContent = t; e.style.color = c; world.append(e); project(e, x, 2.2, z);
+  requestAnimationFrame(() => requestAnimationFrame(() => { e.style.marginTop = '-60px'; e.style.opacity = 0; }));
+  setTimeout(() => e.remove(), 1200);
+}
+function burst(x, z, c, n, y = 0.6) {
+  for (let i = 0; i < n && parts.length < 200; i++) {
+    const m = M.ball(0.09, c, x, y, z, 0.5); m.castShadow = false; scene.add(m);
+    const a = Math.random() * 6.28, s = 1 + Math.random() * 2.5;
+    parts.push({ m, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 2 + Math.random() * 3, t: 0.7 });
+  }
+}
+
+// ---------- interfaz ----------
+let panelKey = '';
+function hud() {
+  const s = snap;
+  $('#fv').textContent = Math.floor(s.faith); $('#fb b').style.width = `${s.faith}%`;
+  const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.time < 45 ? '#ff8d8a' : '';
+  setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${BAL.seats}`);
+  setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small></div>`; }).join(''));
+  const v = $('#vote'); v.style.display = s.vote ? 'block' : 'none';
+  if (s.vote) {
+    $('#vt').textContent = `📜 VOTAD UN MANDAMIENTO · ${s.vote.t}s`;
+    v.querySelectorAll('button').forEach((b, i) => {
+      const c = COMMANDMENTS[s.vote.opts[i]], n = Object.values(s.vote.by).filter((x) => x === i).length;
+      b.className = s.vote.by[me] === i ? 'me' : '';
+      setHTML(b, `<kbd>${i + 1}</kbd> ${c.icon} ${c.name}<small class="g">＋ ${c.good}</small><small class="r">－ ${c.bad}</small><small>${'🙋'.repeat(n) || '&nbsp;'}</small>`);
+    });
+  }
+  const key = s.phase + link + s.players.length;
+  if (key === panelKey) return;
+  panelKey = key;
+  const p = $('#panel'), c = p.firstElementChild;
+  p.style.display = s.phase === 'play' ? 'none' : 'grid';
+  p.className = s.phase === 'lobby' ? 'side' : '';
+  if (s.phase === 'lobby') {
+    c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica antes de empezar</p>
+    <ul><li>🌱 Huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲</li><li>🧈 Cera → 🕯️ fábrica → 🐸 altar. Con 3 velas, <b>todos</b> mantenéis Espacio junto al altar</li><li>Convence a los visitantes con Espacio</li><li>Llega a <b>100 de fe</b> en 5 minutos</li></ul>
+    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br><kbd>E</kbd> coger/dejar <kbd>Espacio</kbd> trabajar<br><kbd>F</kbd> lanzar <kbd>Q</kbd> gesto</p>
+    ${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button>`;
+  } else if (s.phase !== 'play') {
+    c.innerHTML = `<h1>${s.phase === 'win' ? '🐸 ¡VICTORIA!' : '💀 FIN DEL CULTO'}</h1><p>${s.reason}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p><button class="go" id="start">Otra jornada (Enter)</button>`;
+  }
+  $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
+  $('#copy')?.addEventListener('click', (e) => { navigator.clipboard.writeText(link).then(() => { e.target.textContent = '¡Copiado!'; }, () => { e.target.textContent = link; }); e.target.blur(); });
+}
+{
+  const p = $('#panel').firstElementChild;
+  p.innerHTML = '<h1>CULT INC.</h1><p>Fake it until God exists</p><form><input maxlength="12" placeholder="Tu nombre" autofocus><br><button class="go">Fundar religión</button></form>';
+  const inp = p.querySelector('input');
+  try { inp.value = localStorage.cultName || ''; } catch { /* sin almacenamiento */ }
+  p.querySelector('form').onsubmit = (e) => { e.preventDefault(); try { localStorage.cultName = inp.value; } catch { /* idem */ } p.innerHTML = '<h1>Conectando...</h1>'; connect(inp.value); };
+}
+document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('click', () => { actions.push('v' + i); b.blur(); }));
+
+// ---------- controles ----------
+const keys = new Set();
+const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Numpad1: 'v0', Numpad2: 'v1' };
+addEventListener('keydown', (e) => {
+  if (me === null) return;
+  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (!e.repeat) {
+    if (KEYS[e.code]) actions.push(KEYS[e.code]);
+    if (e.code === 'Enter' && snap && snap.phase !== 'play') { e.preventDefault(); actions.push('start'); }
+  }
+  keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 14: 'v0', 15: 'v1', 9: 'start' };
+let padOld = {};
+function readInput() {
+  const k = (...c) => c.some((q) => keys.has(q));
+  const i = { x: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), z: k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'), r: k('ShiftLeft', 'ShiftRight'), w: k('Space') };
+  const g = document.hasFocus() && [...(navigator.getGamepads?.() ?? [])].find((q) => q?.connected);
+  if (g) {
+    if (Math.hypot(g.axes[0], g.axes[1]) > 0.2) { i.x = g.axes[0]; i.z = g.axes[1]; }
+    const b = (n) => !!g.buttons[n]?.pressed;
+    i.r ||= b(5) || b(7); i.w ||= b(2);
+    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || snap?.phase !== 'play')) actions.push(PAD[n]); padOld[n] = b(n); }
+  }
+  return i;
+}
+function stepInput() {
+  const i = { t: 'i', s: ++seq, ...readInput(), a: actions.shift() ?? null };
+  if (ws.readyState !== 1) return;
+  ws.send(JSON.stringify(i));
+  pending.push(i); if (pending.length > 90) pending.shift();
+  stepPlayer(sim, i, snap);
+}
+
+// ---------- dibujo ----------
+function ent(id, make) {
+  let e = ents.get(id);
+  if (!e) { e = { g: make(), tag: null, x: null, z: 0, walk: 0, hk: null, h: null }; scene.add(e.g); ents.set(id, e); }
+  e.seen = true; return e;
+}
+const label = (e, h, y) => { e.tag ??= tag(); setHTML(e.tag, h); project(e.tag, e.g.position.x, y, e.g.position.z); };
+function animate(e, moved, dt, t, busy, carry) {
+  const u = e.g.userData, sp = Math.min(1.6, moved / Math.max(dt, 0.001) / 4.4);
+  e.walk += moved * 3.2; e.sp = (e.sp ?? 0) + (sp - (e.sp ?? 0)) * Math.min(1, dt * 12);
+  const s = Math.sin(e.walk), k = Math.min(1, e.sp);
+  u.footL.position.z = 0.05 + s * 0.25 * k; u.footR.position.z = 0.05 - s * 0.25 * k;
+  u.footL.position.y = 0.1 + Math.max(0, s) * 0.14 * k; u.footR.position.y = 0.1 + Math.max(0, -s) * 0.14 * k;
+  e.g.position.y = Math.abs(s) * 0.12 * k; e.g.rotation.x = e.sp * 0.1; e.g.rotation.z = Math.cos(e.walk) * 0.09 * k;
+  const br = 1 + Math.sin(t * 3 + e.g.id) * 0.02 + (busy ? Math.sin(t * 22) * 0.05 : 0);
+  u.body.scale.set(1 / br, br, 1 / br); u.head.position.y = (br - 1) * 0.6;
+  const hy = carry ? 1.5 : busy ? 0.75 + Math.sin(t * 22) * 0.16 : 0.55;
+  u.handL.position.y += (hy - u.handL.position.y) * 0.35; u.handR.position.y += (hy - u.handR.position.y) * 0.35;
+}
+const turn = (g, a, k) => { let d = a - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; };
+
+let lastT = performance.now(), acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - lastT) / 1000), t = now / 1000; lastT = now;
+  if (snap && sim && me !== null) {
+    acc = Math.min(acc + dt, 0.15);
+    while (acc >= STEP) { acc -= STEP; stepInput(); }
+    draw(dt, t);
+  }
+  for (const p of parts) { p.t -= dt; p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.m.scale.setScalar(Math.max(0.01, p.t / 0.7)); if (p.t <= 0) scene.remove(p.m); }
+  parts = parts.filter((p) => p.t > 0);
+  flash = Math.max(0, flash - dt); scene.background.set('#302047').lerp(v3c, flash * 0.7);
+  renderer.render(scene, cam);
+}
+const v3c = new THREE.Color('#9254DE');
+
+function draw(dt, t) {
+  const s = snap, k = Math.min(1, dt * 14);
+  const alpha = Math.min(1.3, (performance.now() - snapAt) / 66);
+  const old = (list, o) => prev?.[list].find((q) => q.id === o.id) ?? o;
+  const lerpTo = (e, list, o) => { // entre los dos últimos estados y suavizado extra
+    const p = old(list, o), x = p.x + (o.x - p.x) * alpha, z = p.z + (o.z - p.z) * alpha;
+    if (e.x === null || Math.hypot(x - e.x, z - e.z) > 4) { e.x = x; e.z = z; }
+    e.x += (x - e.x) * Math.min(1, dt * 20); e.z += (z - e.z) * Math.min(1, dt * 20);
+  };
+  for (const e of ents.values()) e.seen = false;
+
+  for (const p of s.players) {
+    const e = ent(p.id, () => M.person(COLORS[p.slot])), ox = e.x ?? p.x, oz = e.z;
+    if (p.id === me) {
+      if (e.x === null || Math.hypot(sim.x - e.x, sim.z - e.z) > 3) { e.x = sim.x; e.z = sim.z; }
+      e.x += (sim.x - e.x) * Math.min(1, dt * 25); e.z += (sim.z - e.z) * Math.min(1, dt * 25);
+    } else lerpTo(e, 'players', p);
+    e.g.position.x = e.x; e.g.position.z = e.z;
+    turn(e.g, p.id === me ? sim.a : p.a, k);
+    animate(e, Math.hypot(e.x - ox, e.z - oz), dt, t, p.busy, p.held);
+    if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
+    e.tag ??= tag();
+    if (!e.nm) { e.nm = el('i', ''); e.nm.textContent = '▼ ' + p.name; e.nm.style.color = COLORS[p.slot]; e.tag.append(e.nm); e.st = el('div', ''); e.tag.append(e.st); }
+    setHTML(e.st, p.slow > 0 ? '💸🐌' : ''); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
+  }
+
+  // los seguidores y visitantes caminan en el cliente hasta su sitio
+  const npc = (o, visitor) => {
+    const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85 }));
+    if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85 }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
+    e.v = visitor;
+    if (e.x === null) { e.x = visitor ? visitorPos(0).x + 2.5 : o.x; e.z = o.z; }
+    const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
+    if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
+    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : Math.PI * 0.12, k);
+    animate(e, m, dt, t, !visitor && o.hunger > 75, false);
+    return e;
+  };
+  for (const f of s.followers) {
+    const e = npc(f, false), h = f.hunger;
+    label(e, h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌', 2);
+  }
+  for (const v of s.visitors) label(npc(v, true), `<div class="bub ${v.wait < 8 ? 'bad' : ''}">🤔</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
+
+  for (const c of s.chickens) {
+    const e = ent(c.id, M.chicken); lerpTo(e, 'chickens', c);
+    e.g.position.set(e.x, Math.abs(Math.sin(t * 9 + c.id)) * 0.08, e.z); turn(e.g, c.a, k);
+    label(e, s.laws.includes('chickens') ? '✨' : '', 1.2);
+  }
+  for (const i of s.items) {
+    const e = ent(i.id, () => M.item(i.k)); lerpTo(e, 'items', i);
+    e.y = (e.y ?? i.y) + (i.y - (e.y ?? i.y)) * Math.min(1, dt * 20);
+    e.g.position.set(e.x, i.air ? e.y : 0.12 + Math.sin(t * 3 + i.id) * 0.04, e.z);
+    if (i.air) e.g.rotation.x += dt * 9; else { e.g.rotation.x = 0; e.g.rotation.y += dt * (i.k === 'coin' ? 3 : 0.4); }
+  }
+  for (const [id, e] of ents) if (!e.seen) { scene.remove(e.g); e.tag?.remove(); ents.delete(id); }
+
+  s.stations.forEach((st, i) => {
+    const v = stations[i], u = v.g.userData, info = STATION_INFO[st.type];
+    if (v.k !== st.item) {
+      if (v.item) v.g.remove(v.item);
+      v.item = st.item ? M.item(st.item) : null; v.k = st.item;
+      if (v.item) { v.item.position.y = st.type === 'pot' ? 1.2 : 0.86; v.g.add(v.item); }
+    }
+    if (u.plant) u.plant.scale.setScalar(Math.max(0.12, 1 - st.grow / BAL.gardenGrow));
+    if (u.glow) u.glow.visible = !!st.item && st.item !== 'burnt';
+    if (u.frog) { const z = 0.55 + s.faith / 100 * 1.1; u.frog.scale.set(z, z * (1 + Math.sin(t * 2.5) * 0.04), z); u.candles.forEach((c, n) => { c.visible = n < st.n; }); }
+    let h = info.icon ? `<i>${info.icon} ${info.name}</i>` : '', y = 1.5;
+    if (st.type === 'pot') {
+      y = 2.1;
+      if (st.item === 'burnt') { h = '<div class="bub bad">💀</div>'; if (Math.random() < dt * 5) burst(st.x, st.z, '#2a2430', 1, 1.5); }
+      else if (st.item === 'meal') h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'}</div>${bar(1 - st.prog, '#EF5350')}`;
+      else if (st.item) h += bar(st.prog, '#FFC857');
+    } else if (st.type === 'altar') { y = 3.3; h = st.n >= BAL.candlesNeeded ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesNeeded}</i>`; }
+    else if (st.type === 'shop') y = 2.4;
+    else if (st.prog > 0) h += bar(st.prog);
+    setHTML(v.tag, h); project(v.tag, st.x, y, st.z);
+  });
+
+  // ayuda contextual
+  const m = { ...sim, held: s.players.find((p) => p.id === me)?.held }, use = useTarget(m, s), work = workTarget(m, s);
+  const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.o.w ? Math.max(tg.o.w, tg.o.d) * 0.72 : 0.5) + Math.sin(t * 6) * 0.03); } };
+  place(useRing, use); place(workRing, work);
+  const hints = [];
+  if (use) {
+    const st = use.kind === 'station' ? use.o : null;
+    const what = m.held ? (st?.type === 'trash' ? 'tirar a la basura' : st ? `poner ${ITEMS[m.held].name}` : `alimentar a ${use.o.name}`)
+      : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
+    hints.push(['E', what]);
+  } else if (m.held) hints.push(['E', 'soltar']);
+  if (work) hints.push(['Espacio', work.kind === 'visitor' ? 'sermón' : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
+  if (m.held) hints.push(['F', 'lanzar']);
+  setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
+}
+requestAnimationFrame(frame);
