@@ -26,7 +26,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## A: la base y el taller
 - [x] **A6. Base del mapa.** Cinco zonas unidas por puertas, cámara que enseña solo la tuya, olla de 4 raciones y archivos de cada zona.
-- [ ] **A7. Taller** (`workshop`). Fabricar amuletos y túnicas para venderlos en el pueblo. *Prueba: fabrica un amuleto.*
+- [x] **A7. Taller** (`workshop`). Fabricar amuletos y túnicas para venderlos en el pueblo. *Prueba: fabrica un amuleto.*
 
 ## B: la gente
 - [ ] **B6. Zona de rezo** (`temple`). Entra gente por la puerta y reza ante la estatua. Al acercarte eliges con 1, 2 o 3: pedir dinero, invitar al culto o pedir comida. *Prueba: pide las tres cosas a tres personas.*

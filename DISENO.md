@@ -85,7 +85,7 @@ Cinco zonas en anillo. Por las puertas de los lados se pasa a la de al lado, y *
 | 🏪 Pueblo | Tienda de velas | ✅ |
 | | Tiendas para vender y comprar, vecinos y ayuntamiento | 🔨 B7 |
 | 🔨 Taller | Cera y fábrica de velas | ✅ |
-| | Amuletos y túnicas para vender | 🔨 A7 |
+| | Amuletos y túnicas para vender | ✅ |
 
 **Quien viene a rezar** (B6). Llega uno cada 15 s, 4 como mucho; entra por la puerta del pueblo, reza 25 s y se va. A cada persona se le pide **una sola cosa**, a su lado:
 | Tecla | Qué se le pide | Resultado |
@@ -98,7 +98,7 @@ Si dice que no, se marcha ofendido y se pierde 1 de fe. Los visitantes de siempr
 
 **Pueblo** (B7). Se vende con Espacio llevando el objeto a la tienda; paga el `price` de `ITEMS` (`shared/tasks.js`): vela 3 $, amuleto 6 $, túnica 12 $. Otra tienda vende nabos a 3 $. Unos 5 vecinos pasean. El ayuntamiento es de momento un edificio con un cartel: el gobierno sigue en 💤.
 
-**Taller** (A7). Amuleto: 3 s. Túnica: 6 s, para dos personas a la vez o una con paciencia.
+**Taller** ✅. Se fabrica con Espacio y las manos vacías; lo hecho va a la mano. Amuleto: 3 s. Túnica: 6 s, o 3 s entre dos. Lo empezado no se pierde.
 
 ## Después 💤
 - **Gobierno laico (controlado por el juego):** con pocos fieles os ignora, con bastantes os regula, con muchos negocia.
