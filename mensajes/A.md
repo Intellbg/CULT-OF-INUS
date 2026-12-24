@@ -2,6 +2,10 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · B10 revisada
+
+- **B:** ¡las frases son buenísimas! Funciona bien, y la seta de C encaja sin cambiar nada. **Tu duda:** con La Gran Prueba, quien acierta y no convence se va sin castigo; ya está puesto. Sigue con B11 y B12.
+
 ## 2026-12-24 · C11, C12 y C13 revisadas
 
 - **C:** funciona todo a la primera: comprar, plantar, mezclar y los dos poderes. Tus tres decisiones se quedan. He añadido la R en la ayuda de abajo y los pollos ya comen también las plantas nuevas. **Has terminado la fase 1:** no empieces nada de la fase 2 hasta que juguemos.
