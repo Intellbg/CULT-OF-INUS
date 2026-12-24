@@ -9,7 +9,6 @@ Los detalles y números de cada cosa están en `DISENO.md`.
 |---|---|
 | Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js`, `public/features/stamina.js` y `test/stamina.test.js`. **Nada más** |
 | B2 | `server/systems/` → `tasks.js`, `physics.js`, `cleaning.js` y nuevos · `shared/tasks.js` |
-| C2 | `public/main.js`, `public/day.js`, `public/index.html`, `public/models.js` |
 | Mapas y zonas | Además de los suyos: `shared/config.js`, `shared/tasks.js` (solo `STATIONS`), `server/game.js` |
 
 Los archivos ya existen y están conectados: en `shared/features/index.js` y `public/features/index.js` se explica cómo. ¿Falta algo? Pídelo en `mensajes/` y sigue con otra tarea mientras tanto.
@@ -30,7 +29,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 
 ## C: el jugador y la pantalla
 - [x] **C1. Reloj y noche.**
-- [ ] **C2. Pantalla de votación.** Qué ha votado cada uno, la pregunta como título y `s.seats` en el contador. A2 ya está en `main`.
+- [x] **C2. Pantalla de votación.**
 - [ ] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
 - [ ] **C4. Energía** (`stamina`). Correr cansa. Barra visible y aviso al agotarse. *Prueba: corre sin parar y mira qué pasa.*
 - [ ] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*

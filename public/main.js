@@ -5,7 +5,7 @@ import {
 } from '/shared/config.js';
 import * as M from './models.js';
 import { view, html, boxes } from './features/index.js';
-import { lightAt, nightInfo, progress, todo } from './day.js';
+import { entry, lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -131,8 +131,8 @@ function onEvent(e) {
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} se marcha hambriento...`); break;
     case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
-    case 'part': if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); break; // la noche tiene su pantalla
-    case 'law': flash = 1; break;
+    case 'part': lastVote = null; if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
+    case 'law': flash = 1; lastVote = e.by && e.opts ? e : null; break;
   }
 }
 let toastT, flash = 0;
@@ -161,26 +161,37 @@ function track(s) {
     d.querySelector('b').style.width = `${i < now ? 100 : i === now ? progress(s) * 100 : 0}%`;
   });
 }
+let lastVote = null; // cómo acabó la votación de esta noche: { opts, by, law }
+// los nombres los escriben los jugadores: solo como texto, nunca como HTML
+function names(box, list, mark = () => '') {
+  const key = JSON.stringify(list.map((p) => [mark(p), p.name, p.slot]));
+  if (box._k === key) return;
+  box._k = key;
+  box.replaceChildren(...list.map((p) => { const e = el('span', ''); e.textContent = mark(p) + p.name; e.style.color = COLORS[p.slot]; return e; }));
+}
 function night(s) {
   const on = s.phase === 'play' && s.part === 'night';
   $('#night').style.display = on ? 'grid' : 'none';
   if (!on) return;
   const n = nightInfo(s), mine = s.players.find((p) => p.id === me);
   $('#nt').textContent = n.title; $('#ng').textContent = n.goal; $('#ng').className = n.ok ? 'g' : 'r';
-  $('#vt').textContent = s.vote ? `📜 Elegid un dogma: pulsa 1 o 2 · ${s.vote.t}s` : n.law ? '📜 Nuevo dogma, para siempre' : '';
+  $('#vq').textContent = s.vote ? n.ask : n.law ? '📜 Nuevo dogma, para siempre' : '';
+  $('#vt').textContent = s.vote ? `Pulsa 1 o 2 · ${s.vote.t}s` : '';
   $('#vote').style.display = s.vote ? 'grid' : 'none';
   if (s.vote) document.querySelectorAll('#vote button').forEach((b, i) => {
-    const c = COMMANDMENTS[s.vote.opts[i]], hands = Object.values(s.vote.by).filter((x) => x === i).length;
+    const c = COMMANDMENTS[s.vote.opts[i]];
     b.className = s.vote.by[me] === i ? 'me' : '';
-    setHTML(b, `<kbd>${i + 1}</kbd><em>${c.icon}</em>${c.name}<small class="g">＋ ${c.good}</small><small class="r">－ ${c.bad}</small><small>${'🙋'.repeat(hands) || '&nbsp;'}</small>`);
+    setHTML(b.firstElementChild, `<kbd>${i + 1}</kbd><em>${c.icon}</em>${c.name}<small class="g">＋ ${c.good}</small><small class="r">－ ${c.bad}</small>`);
+    names(b.lastElementChild, voters(s.players, s.vote.by)[i], () => '🙋 ');
   });
   setHTML($('#newlaw'), n.law ? `<em>${n.law.icon}</em>${n.law.name}<small class="g">＋ ${n.law.good}</small><small class="r">－ ${n.law.bad}</small>` : '');
-  // los nombres los escriben los jugadores: solo como texto, nunca como HTML
-  const key = JSON.stringify(n.players), who = $('#who');
-  if (who._k !== key) {
-    who._k = key;
-    who.replaceChildren(...n.players.map((p) => { const e = el('span', ''); e.textContent = `${p.done ? '✅' : '⏳'} ${p.name}`; e.style.color = COLORS[p.slot]; return e; }));
-  }
+  const res = !s.vote && lastVote; $('#result').style.display = res ? 'grid' : 'none';
+  if (res) [...$('#result').children].forEach((d, i) => {
+    const c = COMMANDMENTS[res.opts[i]]; d.className = res.opts[i] === res.law ? 'won' : '';
+    d.firstElementChild.textContent = `${c.icon} ${c.name}`; names(d.lastElementChild, voters(s.players, res.by)[i], () => '🙋 ');
+  });
+  // votando, solo quien falta: los demás ya salen en su opción
+  names($('#who'), n.players.filter((p) => !s.vote || !p.done), (p) => (p.done ? '✅ ' : '⏳ '));
   const b = $('#next'); b.style.display = s.vote ? 'none' : ''; b.disabled = !!mine?.ready;
   b.textContent = mine?.ready ? 'Esperando a los demás...' : 'Seguir (Enter)';
 }
@@ -194,7 +205,7 @@ function hud() {
   $('#part').textContent = part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
   $('#todo').textContent = part ? todo(s) : ''; track(s); night(s);
   $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
-  setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${BAL.seats}`);
+  setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${s.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small></div>`; }).join(''));
   const key = s.phase + link + s.players.length;
   if (key === panelKey) return;
@@ -343,8 +354,9 @@ function draw(dt, t) {
   for (const f of s.followers) {
     const e = npc(f, false), h = f.hunger;
     label(e, html('follower', f, s) + (h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
+    if (f.z > 5.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
   }
-  for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">🤔</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
+  for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
 
   for (const c of s.chickens) {
     const e = ent(c.id, M.chicken); lerpTo(e, 'chickens', c);
@@ -400,7 +412,7 @@ function draw(dt, t) {
       : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
     hints.push(['E', what]);
   } else if (m.held) hints.push(['E', 'soltar']);
-  if (work) hints.push(['Espacio', work.kind === 'visitor' ? 'sermón' : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
+  if (work) hints.push(['Espacio', work.kind === 'visitor' ? entry(s, work.o).verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
   if (m.held) hints.push(['F', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }

@@ -7,7 +7,8 @@ Aquí solo escribe A. Lo más nuevo, arriba.
 Cada novedad es ahora de una sola persona, con sus reglas y su pantalla. Los archivos ya están creados y conectados en `shared/features/` y `public/features/`. Mirad vuestra lista nueva en `TAREAS.md`.
 
 - **B:** sigue con B2. Crea los visitantes con `this.addVisitor({ x, z, wait })` y no con `visitors.push`. Al convertir, usa `this.convert(v)`: conserva su edad. Tu `f.need` sigue valiendo.
-- **C:** sigue con C2. He tocado unas líneas de `main.js` e `index.html` para conectar las novedades: trae `main` antes de seguir. Energía y suciedad que frena son tuyas enteras.
+- **C:** ¡C2 genial! Elige entre C3, C4 y C5. He tocado unas líneas de `main.js` e `index.html` para conectar las novedades: trae `main` antes de seguir. Energía y suciedad que frena son tuyas enteras.
+- **C, tu petición de C2 está hecha:** el evento `law` lleva ahora `opts` y `by`, y el resultado de la votación ya sale.
 
 ## 2026-12-24 · Ya no usamos pull requests
 

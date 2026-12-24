@@ -17,6 +17,7 @@ export const votes = {
     if (this.vote.t > 0 && votes.length < this.players.length) return;
     const b = votes.filter((v) => v === 1).length, a = votes.length - b;
     const law = this.vote.opts[a === b ? Math.floor(this.rng() * 2) : a > b ? 0 : 1];
-    this.laws.push(law); this.vote = null; this.emit('law', null, { law });
+    this.emit('law', null, { law, opts: this.vote.opts, by: this.vote.by });
+    this.laws.push(law); this.vote = null;
   },
 };
