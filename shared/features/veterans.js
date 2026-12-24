@@ -1,2 +1,36 @@
-// Veteranía de los fieles: reglas. Tarea B5. Ganchos disponibles: ver index.js.
-export default {};
+// Veteranía de los fieles: reglas. Con los días pasan de fervorosos a racionales: menos fe, menos hambre y mejores ayudantes. Tarea B5.
+import { STEP } from '../balance.js';
+
+// faith y hunger multiplican; fail: con qué frecuencia mete la pata como ayudante (helpers.js)
+export const STAGES = {
+  fervent: { faith: 1.5, hunger: 1.2, fail: 2 / 3 },  // el día en que entra
+  faithful: { faith: 1, hunger: 1, fail: 1 / 3 },     // al día siguiente
+  rational: { faith: 0.5, hunger: 0.8, fail: 0 },     // desde el segundo día
+};
+export const ASK_EVERY = 14; // segundos entre preguntas de un ayudante racional
+export const QUESTIONS = ['🤔 ¿Y la Rana paga impuestos?', '🤔 ¿Quién se queda las monedas?', '🤔 ¿Alguien ha visto a la Rana?', '🤔 ¿Esto es un trabajo?', '🤔 ¿Y si solo es una rana?', '🤔 ¿Por qué limpio yo y no tú?'];
+
+/** Etapa de un fiel hoy. `s` es la partida o lo que recibe la pantalla */
+export function stageOf(f, s) {
+  const days = s.day - (f.mod?.veterans?.since ?? s.day);
+  return days <= 0 ? 'fervent' : days === 1 ? 'faithful' : 'rational';
+}
+export const failOf = (f, s) => STAGES[stageOf(f, s)].fail;
+
+export default {
+  // mod.veterans: { since: día en que entró, ask: segundos hasta la próxima pregunta }
+  follower(f, g) { f.mod.veterans ??= { since: g.day, ask: ASK_EVERY / 2 }; },
+  faith: (f, g) => STAGES[stageOf(f, g)].faith,
+  hunger: (f, g) => STAGES[stageOf(f, g)].hunger,
+
+  // solo preguntan los racionales que ayudan
+  tick(g) {
+    for (const f of g.followers) {
+      if (!f.mod.helper || stageOf(f, g) !== 'rational') continue;
+      const v = f.mod.veterans;
+      if ((v.ask -= STEP) > 0) continue;
+      v.ask = ASK_EVERY;
+      g.emit('emote', f, { id: f.id, e: QUESTIONS[Math.floor(g.rng() * QUESTIONS.length)] });
+    }
+  },
+};

@@ -2,11 +2,11 @@
 import { STEP, BAL, MAP } from '../balance.js';
 import { RECIPES, STAIN } from '../tasks.js';
 import { fences } from './zones.js';
+import { failOf } from './veterans.js';
 
 export const HELPERS = {
   price: 20, max: 2, hold: 1,        // precio, ayudantes como mucho y segundos de Espacio para pedirlo
   clean: 4, walk: 4,                 // segundos en limpiar una mancha y velocidad (la misma con que la pantalla mueve a los fieles)
-  fail: 1 / 3,                       // torpezas: una de cada tres manchas
   chase: 5, sleep: 25, wake: 1.8,    // persigue un pollo; duerme como mucho; a qué distancia lo despierta alguien corriendo
 };
 
@@ -86,8 +86,8 @@ function clean(g, f) {
   if (walking(f)) return;
   if (!h.ready) {
     h.ready = true;
-    // al llegar se decide si esta vez va a meter la pata, y cómo
-    if (g.rng() < HELPERS.fail) {
+    // al llegar se decide si esta vez va a meter la pata, y cómo (cuánto falla depende de su veteranía)
+    if (g.rng() < failOf(f, g)) {
       const kind = Math.floor(g.rng() * 3);
       if (kind === 0) { h.st = 'sleep'; h.t = HELPERS.sleep; say(g, f, '💤'); return; }
       if (kind === 1 && g.chickens.length) { h.st = 'chase'; h.t = HELPERS.chase; h.goal = 0; say(g, f, '🐔 ¡Ven aquí!'); return; }
