@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   STEP, MAP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
-  stepPlayer, useTarget, workTarget, visitorPos,
+  isLocked, stepPlayer, useTarget, workTarget, visitorPos,
 } from '/shared/config.js';
 import * as M from './models.js';
 import { view, html, boxes } from './features/index.js';
@@ -312,8 +312,16 @@ function frame(now) {
 }
 const v3c = new THREE.Color('#9254DE');
 
+// carteles de las novedades: el que no se pide en un fotograma desaparece
+const signs = new Map();
+function sign(id, h, x, y, z) {
+  let e = signs.get(id);
+  if (!e) signs.set(id, e = tag());
+  e.on = true; setHTML(e, h); project(e, x, y, z);
+}
 function draw(dt, t) {
-  view('draw', { s: snap, scene, M, dt, t, me: sim });
+  view('draw', { s: snap, scene, M, dt, t, me: sim, sign });
+  for (const [k, e] of signs) { if (e.on) e.on = false; else { e.remove(); signs.delete(k); } }
   const s = snap, k = Math.min(1, dt * 14);
   const alpha = Math.min(1.3, (performance.now() - snapAt) / 66);
   const old = (list, o) => prev?.[list].find((q) => q.id === o.id) ?? o;
@@ -383,6 +391,8 @@ function draw(dt, t) {
 
   s.stations.forEach((st, i) => {
     const v = stations[i], u = v.g.userData, info = STATION_INFO[st.type];
+    v.g.visible = !isLocked(st, s);
+    if (!v.g.visible) { setHTML(v.tag, ''); return; }
     if (v.k !== st.item) {
       if (v.item) v.g.remove(v.item);
       v.item = st.item ? M.item(st.item) : null; v.k = st.item;
@@ -412,7 +422,7 @@ function draw(dt, t) {
       : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
     hints.push(['E', what]);
   } else if (m.held) hints.push(['E', 'soltar']);
-  if (work) hints.push(['Espacio', work.kind === 'visitor' ? entry(s, work.o).verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
+  if (work) hints.push(['Espacio', work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
   if (m.held) hints.push(['F', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }

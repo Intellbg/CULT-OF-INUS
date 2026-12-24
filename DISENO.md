@@ -67,7 +67,7 @@ Números para empezar; se ajustan jugando.
 
 Así, un culto de veteranos funciona solo pero casi no da fe: siempre hacen falta conversos nuevos.
 
-**Zonas cerradas.** Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida. Dentro hay algo que ayuda: otra olla, otro huerto o más sitio.
+**Zonas cerradas** ✅ (en La Choza: el patio, 15 $, con un huerto; la cocina vieja, 25 $, con una olla). Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida. Dentro hay algo que ayuda: otra olla, otro huerto o más sitio.
 
 **Mapas.** Cuatro, uno activo cada día. De noche el grupo elige a cuál ir entre los abiertos; fieles, dinero, fe y dogmas viajan con ellos.
 | Mapa | Se abre con | Qué cambia |

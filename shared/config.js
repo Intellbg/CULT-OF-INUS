@@ -1,23 +1,26 @@
 // Movimiento y selección de objetivos, iguales en servidor y cliente (sin red ni gráficos). Archivo de A.
 // Reúne también los datos: todos importan desde aquí.
 import { STEP, BAL, MAP, isOpen } from './balance.js';
-import { run, mult } from './features/index.js';
+import { run, mult, list } from './features/index.js';
+import { isLocked, fences } from './features/zones.js';
 import { STATIONS, accepts, canTake, canWork } from './tasks.js';
 
 export * from './balance.js';
 export * from './dogmas.js';
 export * from './tasks.js';
 export { run, mult } from './features/index.js';
+export { isLocked } from './features/zones.js';
 
 // 8 sitios delante y, con Puertas abiertas, otra fila detrás
 export const seatPos = (i) => (i < 8 ? { x: -5.6 + i * 1.6, z: 5 } : { x: -4.8 + (i - 8) * 1.6, z: 6.1 });
 export const visitorPos = (i) => ({ x: 9, z: i ? 4.6 : 2.4 });
 
 // ---------- movimiento ----------
-export function collide(o, r) {
+/** `s` es la partida: hace falta para saber qué zonas están cerradas */
+export function collide(o, r, s) {
   o.x = Math.max(-MAP.x + r, Math.min(MAP.x - r, o.x));
   o.z = Math.max(-MAP.z + r, Math.min(MAP.z - r, o.z));
-  for (const b of STATIONS) {
+  for (const b of [...fences(s), ...STATIONS]) {
     const hw = b.w / 2, hd = b.d / 2;
     const nx = Math.max(b.x - hw, Math.min(b.x + hw, o.x)), nz = Math.max(b.z - hd, Math.min(b.z + hd, o.z));
     const dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);
@@ -43,7 +46,7 @@ export function stepPlayer(p, inp, s) {
   p.vx += (x * sp - p.vx) * k; p.vz += (z * sp - p.vz) * k;
   p.x += p.vx * STEP; p.z += p.vz * STEP;
   if (len > 0.15) p.a = Math.atan2(x, z);
-  collide(p, BAL.radius);
+  collide(p, BAL.radius, s);
   run('move', p, inp, s);
 }
 
@@ -64,7 +67,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stationC = (p, list) => list.map((o) => ({ kind: 'station', o, d: edgeDist(o, p), reach: 1 }));
 
 // estaciones utilizables ahora: en el ritual solo queda el altar
-const usable = (s) => s.stations.filter((st) => isOpen(s) || (s.part === 'ritual' && st.type === 'altar'));
+const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && (isOpen(s) || (s.part === 'ritual' && st.type === 'altar')));
 
 export function useTarget(p, s) {
   const open = isOpen(s);
@@ -81,5 +84,6 @@ export function workTarget(p, s) {
   return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))).map((c) => (c.o.type === 'altar' ? { ...c, reach: BAL.ritualRange - 1 } : c)),
     // en el paso 1 de La Gran Prueba se le lanza algo: Espacio no sirve
     ...(isOpen(s) ? s.visitors.filter((v) => v.step !== 1) : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 })),
+    ...(isOpen(s) ? list('targets', p, s) : []).map((o) => ({ kind: 'feature', o, d: edgeDist(o, p), reach: 1 })),
     ...(isOpen(s) ? s.items.filter((i) => i.k === 'stain') : []).map((o) => ({ kind: 'stain', o: { ...o, type: 'stain' }, d: dist(o, p), reach: 1.3 }))]);
 }

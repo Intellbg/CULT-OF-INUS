@@ -1,11 +1,11 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, ENTRY, STATIONS, useTarget, workTarget } from '../shared/config.js';
+import { BAL, ENTRY, isLocked, STATIONS, useTarget, workTarget } from '../shared/config.js';
 const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let s = 0;
 export function bot(p, g, others = []) {
   const inp = { s: ++s, x: 0, z: 0, r: false, w: false, a: null };
   if (g.vote && g.vote.by[p.id] === undefined) { inp.a = 'v0'; return inp; }
-  const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
+  const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && !isLocked(q, g) && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
   const taken = (o) => others.some((q) => q.goal?.o === o);
   const hungry = g.followers.filter((f) => f.hunger > BAL.hungry && !taken(f)).sort((a, b) => b.hunger - a.hunger)[0];
   const altar = st('altar');
