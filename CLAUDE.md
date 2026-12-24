@@ -9,7 +9,7 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - Toca solo los archivos de esa persona. Si hace falta otro, pídelo en `mensajes/` y dilo.
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
 - No programan: explica sencillo, y al acabar di cómo probarlo jugando.
-- Nunca `push --force` ni commits directos en `main`.
+- Sin pull requests: al acabar, trae `origin/main` a tu rama, pasa `npm test` y, si todo va bien y se ha probado jugando, `git push origin HEAD:main`. Nunca `push --force`.
 
 ## Arquitectura
 - `shared/`: datos y movimiento, iguales en servidor y cliente. No meter red ni gráficos. Todo se importa desde `config.js`, que reúne `balance.js` (números y partes del día), `dogmas.js` y `tasks.js` (objetos, estaciones, recetas).

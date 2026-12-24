@@ -2,6 +2,10 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Ya no usamos pull requests
+
+A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQUIPO.bat` (la versión nueva llega al traer `main`): junta lo de todos, pasa las pruebas y sube directo a `main`.
+
 ## 2026-12-24 · A2 (cómo se entra en la fe)
 
 **Hecho de lo que pidió B:** el progreso de las manchas llega en `s.items[].prog` (0 a 1), `CLAUDE.md` avisa de esta carpeta y `prueba.txt` está borrado.

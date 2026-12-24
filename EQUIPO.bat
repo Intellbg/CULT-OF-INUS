@@ -105,14 +105,7 @@ goto :menu
 
 :deliver
 if "!BR!"=="main" ( echo  Estas en main. Primero empieza una tarea con la opcion 2. & goto :menu )
-echo  Pasando las pruebas...
-call npm test > "%TEMP%\culto-pruebas.txt" 2>&1
-if errorlevel 1 (
-  findstr /b /c:"not ok" "%TEMP%\culto-pruebas.txt"
-  echo  Hay pruebas que fallan: no se ha subido nada. Dile a Claude: pasa npm test y arregla lo que falla.
-  goto :menu
-)
-echo  Pruebas correctas. Archivos cambiados:
+echo  Archivos cambiados:
 git status --short
 echo.
 set "D="
@@ -122,10 +115,23 @@ set "D=!D:"=!"
 git add -A
 git diff --cached --quiet
 if errorlevel 1 ( git commit -q -m "!BR!: !D!" || goto :menu )
-git push -u origin HEAD || ( echo  No se pudo subir. Copia el error y pegaselo a Claude. & goto :menu )
+git fetch origin || goto :menu
+git merge --no-edit origin/main
+if errorlevel 1 (
+  echo  Hay un conflicto. Dile a Claude: resuelve el conflicto conservando ambos cambios y explicamelo.
+  goto :menu
+)
+call npm install
+echo  Pasando las pruebas con lo ultimo de todos...
+call npm test > "%TEMP%\culto-pruebas.txt" 2>&1
+if errorlevel 1 (
+  findstr /b /c:"not ok" "%TEMP%\culto-pruebas.txt"
+  echo  Hay pruebas que fallan: no se ha subido nada. Dile a Claude: pasa npm test y arregla lo que falla.
+  goto :menu
+)
+git push origin HEAD:main || ( echo  No se pudo subir. Si alguien subio a la vez, repite la opcion 3. & goto :menu )
 echo.
-echo  SUBIDO. En la pagina que se abre pulsa Create pull request y avisa al grupo.
-if not defined CULTO_TEST start "" "%WEB%/compare/main...!BR!?expand=1"
+echo  ENTREGADO: ya esta en main. Avisa al grupo.
 goto :menu
 
 :update
