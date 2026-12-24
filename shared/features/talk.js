@@ -51,8 +51,10 @@ export default {
     t.on = false;
     const react = (e) => g.emit('emote', n, { id: n.id, e });
     if (line.kind !== t.kind || (g.has('trial') && g.rng() < TALK.trial)) {
-      react(line.kind === t.kind ? '🤷 Casi me convences' : '😤 ¡Qué tontería!');
-      g.addFaith(TALK.offend, n); t.end = '😤';
+      const almost = line.kind === t.kind; // acertó: se va, pero sin castigo
+      react(almost ? '🤷 Casi me convences' : '😤 ¡Qué tontería!');
+      if (!almost) g.addFaith(TALK.offend, n);
+      t.end = almost ? '🤷' : '😤';
     } else if (isFull(g)) {
       const [from, to] = TALK.money, v = from + any(g, to - from + 1);
       g.money += v; g.emit('coin', n, { v }); t.end = '💰';

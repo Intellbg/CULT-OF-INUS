@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
 import { BAL, ITEMS, STATIONS, SOLIDS, edgeDist, stepPlayer, workTarget } from '../shared/config.js';
-import { PRAY, askable } from '../shared/features/temple.js';
+import { near as talkTo } from '../shared/features/talk.js';
+import { PRAY } from '../shared/features/temple.js';
 import { STALLS, TOWN } from '../shared/features/town.js';
 import { GOODS } from '../shared/features/seeds.js';
 import { STORE } from '../shared/features/garden.js';
@@ -15,15 +16,12 @@ const run = (g, sec, each = () => {}) => { for (let i = 0; i < Math.round(sec * 
 const hold = (g, p, sec) => run(g, sec, () => g.input(p, inp({ w: true })));
 const near = (p, o) => Object.assign(p, { x: o.x, z: o.z + 1.2, vx: 0, vz: 0, a: Math.PI });
 /** Alguien rezando y el jugador a su lado */
-const prayer = (rng) => { const [g, p] = setup(rng); let n = null; run(g, 20, () => { n ??= g.npcs.find((q) => q.mod.temple?.st === 'pray') ?? null; }); assert.ok(n, 'nadie reza'); near(p, n); assert.equal(askable(p, g), n); return [g, p, n]; };
+const prayer = (rng) => { const [g, p] = setup(rng); let n = null; run(g, 20, () => { n ??= g.npcs.find((q) => q.mod.temple?.st === 'pray') ?? null; }); assert.ok(n, 'nadie reza'); near(p, n); n.hungry = true; assert.equal(talkTo(p, g), null); n.hungry = false; assert.equal(talkTo(p, g), n); return [g, p, n]; };
 
-test('a quien reza se le pide una sola cosa', () => {
-  { const [g, p, n] = prayer(); g.rng = () => 0.4; g.act(p, 'v0'); assert.ok(g.money >= PRAY.money[0] && g.money <= PRAY.money[1]); const m = g.money; g.act(p, 'v0'); assert.equal(g.money, m); assert.notEqual(askable(p, g), n); }
-  { const [g, p] = prayer(); g.rng = () => 0.4; g.act(p, 'v2'); assert.ok(['turnip', 'egg'].includes(p.held)); }
-  { const [g, p, n] = prayer(), was = g.followers.length; g.rng = () => 0; g.act(p, 'v1'); assert.equal(g.followers.length, was + 1); assert.ok(!g.npcs.includes(n)); }
-  { const [g, p] = prayer(), was = g.followers.length; g.faith = 20; g.rng = () => 0.99; g.act(p, 'v1'); assert.equal(g.followers.length, was); assert.ok(g.faith < 20); }
-  { const [g, p, n] = prayer(); g.faith = 20; g.rng = () => 0; g.act(p, 'v0'); assert.equal(g.money, 0); assert.ok(g.faith < 20); assert.notEqual(askable(p, g), n); }
-  { const [g, p] = prayer(), was = g.followers.length; g.laws = ['trial']; g.rng = () => 0.4; g.act(p, 'v1'); assert.equal(g.followers.length, was, 'con La Gran Prueba cuesta más'); }
+test('a quien ya ha comido se le convence con la frase de su carácter', () => {
+  const tell = (good, laws = []) => { const [g, p, n] = prayer(), t = n.mod.talk, was = g.followers.length; g.laws = laws; g.faith = 20; g.rng = () => 0.1; g.act(p, `talk:${n.id}-${t.lines.findIndex((l) => (l.kind === t.kind) === good)}`); return [g.followers.length - was, g.faith]; };
+  const yes = tell(true), no = tell(false); assert.equal(yes[0], 1); assert.ok(yes[1] > 20); assert.equal(no[0], 0); assert.ok(no[1] < 20);
+  assert.deepEqual(tell(true, ['trial']), [0, 20], 'La Gran Prueba: puede no bastar, pero sin castigo');
 });
 test('rezan, se van solos, no se amontonan y nadie atraviesa la estatua', () => {
   const [g] = setup(seeded(5)), altar = STATIONS.find((s) => s.type === 'altar'), ids = new Set();

@@ -135,7 +135,7 @@ Números para empezar; se ajustan jugando.
 | 🧐 Listillo | 🤓 | que suene a dato científico |
 | 😴 Vago | 💤 | que no haya que hacer nada |
 
-El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijarse. Con el poder de la seta se ve siempre y claro. Las 3 frases incluyen siempre la buena. Unas 4 frases por carácter para que no se repitan. Con La Gran Prueba, quien acierta aún falla 1 de cada 2 veces.
+El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijarse. Con el poder de la seta se ve siempre y claro. Las 3 frases incluyen siempre la buena. Unas 4 frases por carácter para que no se repitan. Con La Gran Prueba, 1 de cada 2 veces ni la frase buena basta: se va, pero sin castigo.
 
 **Hambrientos en las casas** (B11). En la plaza hay 3 casas. Cada 25 s, si hay menos de 2 pidiendo, sale alguien a una puerta con 🍲 y espera 45 s. Al comer, quiere charlar ahí mismo, como en el rezo. Si nadie va, entra en casa sin castigo.
 
