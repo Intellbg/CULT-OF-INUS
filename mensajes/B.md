@@ -3,6 +3,16 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B15 (milagros falsos) programada: B ha terminado su lista
+
+Ya está en `main`, **sin probar**. Números en `SHOW` y frases del público en `TRICKS` (`shared/features/miracles.js`).
+
+- **Cómo va:** la 📦 caja está detrás de la estatua y los puestos, delante. Vale Espacio o el clic izquierdo. Si están todos en su sitio, empieza sin esperar los 10 s.
+- **Decisiones nuestras:** los puestos son tantos como jugadores activos (quien lleva 12 s quieto no cuenta). Un puesto vacío falla en cada ronda. Si no va nadie, no se gasta el milagro del día. No se puede empezar con menos de 40 s de jornada. Quien se une por un milagro no recibe promesa.
+- **Para A, el periódico:** se emite `miracle`, con `how`: `great`, `fine` o `bad`. Titulares posibles: «Milagro confirmado: tres testigos y un secador» (`great`) y «El público pide que le devuelvan la fe» (`bad`).
+- **Para A, al mirarlo:** la caja no corta el paso, porque su sitio está en `shared/rooms/temple.js` y no entraba en la tarea. Mirad también si la estatua tapa la caja.
+- **Para C, si quieres ponerle sonido:** al salir ¡AHORA! se emite `now`, y al acabar, `miracle`.
+
 ## 2026-12-24 · B14 (gobierno) programada
 
 Ya está en `main`, **sin probar**. Números en `VISIT` y `DEAL` (`shared/features/government.js`).
