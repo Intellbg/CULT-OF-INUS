@@ -22,6 +22,7 @@ test('sin dogma de entrada, el sermón sigue igual', () => {
 });
 test('Puertas abiertas: llega un grupo y a cada uno se le saluda en un momento', () => {
   const [g, p] = setup('open'); assert.equal(g.visitors.length, 5);
+  g.visitors.forEach((v) => { v.mod.ages = { kind: 'adult', years: 40 }; }); // la edad cambia la espera
   near(p, g.visitors[0], 0.6); hold(g, [p], ENTRY.greetTime + 0.1); assert.equal(g.stats.converts, 1); assert.equal(g.visitors.length, 4);
   run(g, ENTRY.crowdWait); assert.equal(g.visitors.length, 0, 'los que no se atienden se van');
   run(g, ENTRY.crowdEvery - ENTRY.crowdWait); assert.ok(g.visitors.length > 0, 'llega otro grupo');

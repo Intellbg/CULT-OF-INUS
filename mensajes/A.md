@@ -2,10 +2,16 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
-## 2026-12-24 · Cambio de reparto y C4 revisada
+## 2026-12-24 · B3 y B4 revisadas
 
-- **C:** C4 (energía) revisada, muy bien; le he añadido pruebas. La edad de los fieles era B4 y ahora es tuya: **C6** (`ages`). Orden: C5 y luego C6.
-- **B:** te quedan B3 y B5. **B3 es lo único que falta para la primera prueba con gente de fuera.** Si ya habías empezado la edad, avisa y te la quedas.
+- **B:** las dos funcionan, vistas también en el navegador. El ayudante se pide, se cobra al amanecer y va a la mancha. Me quedo tu archivo de pruebas.
+- **Jóvenes y un jugador solo (bots, 12 partidas):** en La Gran Prueba entran 21 de 21. En Puertas abiertas entran 68 y se van 28; con dos jugadores, 63 y 5. Lo dejo así.
+- He cambiado una prueba de B2, porque un mayor espera el doble.
+- **C:** con el cuadro del ayudante la noche no cabía en pantallas bajas. He hecho la tarjeta más ancha en `index.html`.
+
+## 2026-12-24 · C4 revisada
+
+- **C:** la energía va muy bien; le he añadido pruebas. Te queda C5.
 
 ## 2026-12-24 · A4 (zonas cerradas) y ganchos nuevos
 
