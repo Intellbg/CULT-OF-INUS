@@ -33,6 +33,14 @@ export const SOUNDS = {
   evening: [...bell(196), ...bell(147, 0.5)],
   night: [[330, 0, 0.5, 0.2], [262, 0.3, 0.5, 0.2], [220, 0.6, 0.9, 0.2]],
   win: [[523, 0, 0.15, 0.25, 'triangle'], [659, 0.15, 0.15, 0.25, 'triangle'], [784, 0.3, 0.15, 0.25, 'triangle'], [1047, 0.45, 0.8, 0.25, 'triangle'], ...croak(1.2)],
+  nope: [[140, 0, 0.09, 0.2, 'square'], [110, 0.1, 0.12, 0.2, 'square']],
+  vote: [[587, 0, 0.08, 0.2, 'triangle'], [784, 0.06, 0.14, 0.2, 'triangle']],
+  scrub: [[900, 0, 0.09, 0.12, 'triangle', 500], [500, 0.1, 0.09, 0.12, 'triangle', 950]],
+  tired: [[300, 0, 0.22, 0.2, 'triangle', 180], [280, 0.3, 0.22, 0.17, 'triangle', 170], [260, 0.6, 0.25, 0.14, 'triangle', 160]],
+  hungry: [[95, 0, 0.18, 0.4, 'sawtooth', 65], [80, 0.2, 0.3, 0.4, 'sawtooth', 50]],
+  burning: [[1175, 0, 0.09, 0.14, 'square'], [1175, 0.16, 0.09, 0.14, 'square']],
+  tick: [[1000, 0, 0.04, 0.2, 'triangle']],
+  cluck: [[520, 0, 0.05, 0.07, 'square', 380], [560, 0.11, 0.05, 0.07, 'square', 400], [500, 0.22, 0.14, 0.07, 'square', 820]],
   lose: [[294, 0, 0.35, 0.25, 'triangle'], [262, 0.35, 0.35, 0.25, 'triangle'], [196, 0.7, 1, 0.25, 'triangle', 147]],
 };
 const PART_SOUND = { dawn: 'dawn', work: 'work', ritual: 'evening', night: 'night' };
@@ -42,6 +50,24 @@ export function soundFor(e) {
   if (e.k === 'part') return PART_SOUND[e.part] ?? null;
   if (e.k === 'faith') return e.v > 0 ? 'faith' : null; // al perderla ya suena la despedida
   return Object.hasOwn(SOUNDS, e.k) ? e.k : null;
+}
+
+/** Sonidos de lo que no avisa por sí solo: se compara el estado anterior con el nuevo. `me` = id de tu jugador */
+export function changes(a, b, me) {
+  const out = [];
+  if (!a || a.phase !== b.phase) return out;
+  const rises = (list, value, limit) => b[list].some((o, i) => {
+    const old = list === 'stations' ? a[list][i] : a[list].find((q) => q.id === o.id);
+    return old && value(old) <= limit && value(o) > limit;
+  });
+  const tired = (s) => !!s.players.find((p) => p.id === me)?.mod.stamina?.tired;
+  if (!tired(a) && tired(b)) out.push('tired');
+  if (a.vote && b.vote && JSON.stringify(a.vote.by) !== JSON.stringify(b.vote.by)) out.push('vote');
+  if ([0, 0.2, 0.4, 0.6, 0.8].some((n) => rises('items', (i) => i.prog ?? 0, n))) out.push('scrub');
+  if (rises('followers', (f) => f.hunger, 75)) out.push('hungry'); // cuando su bocadillo se pone rojo
+  if (rises('stations', (q) => (q.item === 'meal' ? q.prog : 0), 0.5)) out.push('burning'); // la olla empieza a quemarse
+  if (b.part === 'work' && b.time <= 10 && b.time > 0 && b.time !== a.time) out.push('tick');
+  return out;
 }
 
 /** Programa un sonido en `ctx`, desde el segundo `t` */
@@ -55,7 +81,7 @@ export function schedule(ctx, name, t) {
   }
 }
 
-let ctx = null, muted = false, phase = null;
+let ctx = null, muted = false, phase = null, before = null, cluckIn = 8;
 const last = {};
 function play(name) {
   if (!name || muted || ctx?.state !== 'running') return; // en pausa no se programa nada: sonaría todo de golpe al volver
@@ -81,7 +107,9 @@ export default {
     if (e.k === 'part' && e.part === 'dawn') base = start(s);
     play(soundFor(e));
   },
-  draw({ s }) {
+  draw({ s, me, dt }) {
+    if (s !== before) { changes(before, s, me.id).forEach(play); before = s; }
+    if (s.part === 'work' && s.chickens.length && (cluckIn -= dt) <= 0) { cluckIn = 8 + Math.random() * 12; play('cluck'); }
     if (phase === 'play' && (s.phase === 'win' || s.phase === 'lose')) play(s.phase);
     phase = s.phase;
   },
