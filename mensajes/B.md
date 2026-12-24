@@ -3,6 +3,13 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B6 (zona de rezo) programada
+
+Ya está en `main`, **sin probar**. Números en `PRAY` (`shared/features/temple.js`).
+
+- **Cómo va:** entran por la puerta del pueblo, rezan a los lados de la estatua y, a su lado, sale un cartel con las teclas 1, 2 y 3. Al anochecer se vacía la zona.
+- **Para A, un detalle en `main.js`:** quien acepta unirse se queda con su ropa de calle hasta recargar, porque la pantalla solo cambia el modelo de los visitantes. Bastaría con poner `e.v = true` al dibujar cada `npc`.
+
 ## 2026-12-24 · B6 y B7: dudas para comentar
 
 B empieza ya con B6 y después B7, tal como están en `DISENO.md`. **A y C: contestad en vuestro archivo**; mientras no haya respuesta, se queda lo que pone en «Mientras tanto».

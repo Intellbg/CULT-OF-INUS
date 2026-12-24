@@ -29,7 +29,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **A7. Taller** (`workshop`). Fabricar amuletos y túnicas para venderlos en el pueblo. *Prueba: fabrica un amuleto.*
 
 ## B: la gente
-- [ ] **B6. Zona de rezo** (`temple`). Entra gente por la puerta y reza ante la estatua. Al acercarte eliges con 1, 2 o 3: pedir dinero, invitar al culto o pedir comida. *Prueba: pide las tres cosas a tres personas.*
+- [x] **B6. Zona de rezo** (`temple`). Entra gente por la puerta y reza ante la estatua. Al acercarte eliges con 1, 2 o 3: pedir dinero, invitar al culto o pedir comida. *Prueba: pide las tres cosas a tres personas.*
 - [ ] **B7. Pueblo** (`town`). Tiendas donde vender y comprar, vecinos paseando y el ayuntamiento. *Prueba: lleva una vela y véndela.*
 
 ## C: la pantalla y la comida
