@@ -6,6 +6,7 @@ export const ITEMS = {
   egg: { name: 'huevo sagrado', icon: '🥚' }, meal: { name: 'guiso', icon: '🍲' },
   burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
   candle: { name: 'vela', icon: '🕯️' }, coin: { name: 'moneda', icon: '🪙' },
+  stain: { name: 'mancha', icon: '🧽' },
 };
 
 const S = (type, x, z, w = 1.3, d = 1.2) => ({ type, x, z, w, d });
@@ -26,7 +27,10 @@ export const RECIPES = {
   garden: { time: 0.9, out: 'turnip', verb: 'cosechar' },
   board: { time: 1.4, in: 'turnip', out: 'chopped', verb: 'picar' },
   factory: { time: 2, in: 'wax', out: 'candle', verb: 'fabricar vela' },
+  stain: { time: 1.5, verb: 'limpiar' }, // no es una estación: es una mancha del suelo
 };
+// manchas: segundos entre una y otra, máximo, cuántas no molestan y hueco libre alrededor
+export const STAIN = { every: 12, max: 8, free: 2, gap: 1.2 };
 export const SERMON_TIME = 2.2;
 export const COOKABLE = ['chopped', 'egg'];
 
