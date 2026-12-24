@@ -49,6 +49,12 @@ export function item(k) {
     case 'wax': return group(box(0.42, 0.26, 0.3, '#ffe9a8', 0, 0.1, 0));
     case 'candle': return group(cyl(0.1, 0.12, 0.42, '#fff7e0', 0, 0.2, 0), ball(0.08, '#FFA53D', 0, 0.49, 0, 1.4));
     case 'coin': { const c = cyl(0.2, 0.2, 0.06, '#FFC857', 0, 0.2, 0, 0.5); c.rotation.x = Math.PI / 2; return group(c); }
+    case 'stain': { // charco plano, pegado al suelo
+      const g = group(...[[0.42, 0, 0], [0.27, 0.36, 0.14], [0.23, -0.35, 0.18], [0.21, 0.08, -0.38], [0.1, -0.52, -0.2], [0.08, 0.5, -0.28]].map(([r, x, z], i) => cyl(r, r, 0.03, '#3d5226', x, i * 0.002, z)),
+        cyl(0.2, 0.2, 0.03, '#6f8f35', -0.08, 0.014, 0.05), cyl(0.09, 0.09, 0.03, '#6f8f35', 0.33, 0.016, 0.13));
+      for (const m of g.children) m.castShadow = false;
+      return g;
+    }
   }
   return group(ball(0.2, '#ffffff'));
 }
