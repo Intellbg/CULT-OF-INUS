@@ -2,7 +2,12 @@
 import { STEP, BAL, PARTS } from '../../shared/config.js';
 
 export const days = {
-  startDay(n) { this.day = n; this.goPart('dawn'); },
+  // lo suelto y lo que se lleva en la mano no pasa al día siguiente; lo guardado en estaciones, sí
+  startDay(n) {
+    this.day = n; this.items = [];
+    for (const p of this.players) this.place(p);
+    this.goPart('dawn');
+  },
 
   goPart(part) {
     this.part = part; this.time = PARTS[part].time;

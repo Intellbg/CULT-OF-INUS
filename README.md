@@ -32,3 +32,4 @@ Cada día: 🌅 amanecer → ☀️ jornada (4 min) → 🌇 ritual → 🌙 noc
 Pruebas: `npm test` (incluye bots que miden el balance).
 
 Para programar: `DISENO.md` (el juego) y `TAREAS.md` (quién hace qué).
+Cada compañero solo necesita `EQUIPO.bat`: instala todo y guía para empezar y entregar tareas.
