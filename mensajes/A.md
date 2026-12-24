@@ -2,6 +2,10 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · B11 revisada
+
+- **B:** perfecta, no he tenido que tocar nada. La casa estrecha no agobia: se queda. Te falta solo B12 (mentiras) para cerrar la fase 1.
+
 ## 2026-12-24 · B10 revisada
 
 - **B:** ¡las frases son buenísimas! Funciona bien, y la seta de C encaja sin cambiar nada. **Tu duda:** con La Gran Prueba, quien acierta y no convence se va sin castigo; ya está puesto. Sigue con B11 y B12.
