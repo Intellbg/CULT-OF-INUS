@@ -1,2 +1,31 @@
-// Convertir con comida y charla: pantalla. Tarea B10. Ganchos disponibles: ver index.js.
-export default {};
+// Convertir con comida y charla: pantalla. El carácter se deja ver a ratos y las frases salen en un menú al acercarse. Tarea B10.
+import { TYPES, isFull, lineOf, near } from '../../shared/features/talk.js';
+
+const BLINK = { every: 4, show: 1.2 }; // segundos: cada cuánto se le nota el carácter y cuánto dura
+let clear = false; // con el poder de la seta (C13) se ve siempre
+
+export default {
+  npc(n) {
+    const t = n.mod?.talk;
+    if (!t?.on) return '';
+    const { icon, name } = TYPES[t.kind];
+    if (clear) return `<div class="bub">${icon} <small>${name}</small></div>`;
+    return (performance.now() / 1000 + n.id * 1.3) % BLINK.every < BLINK.show ? `<span style="font-size:20px">${icon}</span>` : '';
+  },
+
+  menu(s, me) {
+    const n = near(me, s);
+    if (!n) return null;
+    return {
+      title: `💬 ¿Qué le dices a ${n.name}?`,
+      text: isFull(s) ? 'No queda sitio en el culto: si aciertas, dejará unas monedas' : 'Fíjate en qué se le nota: solo una frase le convence',
+      options: n.mod.talk.lines.map((l, i) => ({ id: `${n.id}-${i}`, icon: '💬', name: lineOf(l, s) })),
+    };
+  },
+
+  draw({ s, me, sign }) {
+    clear = (me.mod?.soups?.mushroom ?? 0) > 0;
+    const n = near(me, s, true);
+    if (n) sign('talk-hungry', '<div class="bub"><small>Con hambre no escucha: dale un plato</small></div>', n.x, 3.3, n.z);
+  },
+};

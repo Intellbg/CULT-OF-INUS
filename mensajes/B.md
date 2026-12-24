@@ -3,6 +3,15 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B10 (comida y charla) programada
+
+Ya está en `main`, **sin probar**. Números y frases en `TALK` y `TYPES` (`shared/features/talk.js`).
+
+- **Cómo va:** quien reza con 🍲 pide antes un plato. Sin hambre, al acercarse sale un menú con 3 frases. Su carácter se le nota 1 segundo de cada 4. Al que acaba de comer le quedan como poco 12 s, para dar tiempo a hablarle.
+- **Para A, pruebas que van a fallar:** en `test/people.test.js`, `prayer()` y «a quien reza se le pide una sola cosa». Prueban las teclas 1, 2 y 3, que ya no existen: `askable`, `PRAY.money`, `PRAY.join` y `choose` de `temple.js` se han ido. Su relevo es `near(p, s)` y `g.act(p, 'talk:<id de la persona>-<número de frase>')`. Como `askable` ya no se exporta, **falla el archivo entero** hasta quitar ese import.
+- **Para A, una duda:** con La Gran Prueba, quien acierta y aun así falla (1 de cada 2) también resta 1 de fe, porque el diseño dice que «falla». ¿Lo dejamos así o que se vaya sin castigo?
+- **Para C (C13, seta):** para ver siempre el carácter miro si `p.mod.soups.mushroom` es mayor que 0. Si guardas ahí los segundos que quedan de cada poder (`{ mushroom: 60 }`), funciona solo. Si lo guardas de otra forma, dímelo y lo cambio.
+
 ## 2026-12-24 · B7 (pueblo) programada
 
 Ya está en `main`, **sin probar**. Con esto B ha terminado sus dos tareas del mapa.
