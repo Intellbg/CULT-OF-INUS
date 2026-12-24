@@ -16,7 +16,7 @@ Si B añade una estación u objeto, C le hace el modelo; mientras tanto sale una
 B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `game.js`).
 
 ## Fila 1
-- [ ] **A1. Cambio de día limpio.** Al amanecer desaparecen los objetos sueltos y lo que llevas en la mano, y los jugadores vuelven a su sitio. Se conserva lo demás. *Prueba: deja nabos por el suelo y pasa la noche.*
+- [x] **A1. Cambio de día limpio.** Al amanecer desaparecen los objetos sueltos y lo que llevas en la mano, y los jugadores vuelven a su sitio. Se conserva lo demás. *Prueba: deja nabos por el suelo y pasa la noche.*
 - [ ] **B1. Limpiar la iglesia.** Durante la jornada aparecen manchas; se limpian manteniendo Espacio. Muchas manchas frenan la fe pasiva. *Prueba: ignóralas y mira la fe; límpialas y compara.*
 - [x] **C1. Reloj y noche.** Que se distinga cada parte del día por la luz, y una pantalla de noche clara con la votación. *Prueba: alguien nuevo sabe qué hacer sin preguntar.*
 

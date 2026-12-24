@@ -29,7 +29,8 @@ export const faith = {
 
   // solo durante la jornada: de noche nadie pasa hambre
   community() {
-    this.addFaith((this.followers.length * BAL.passiveFaith + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
+    // cleanMult lo pone B: 1 = iglesia limpia, menos cuanto más sucia
+    this.addFaith((this.followers.length * BAL.passiveFaith * (this.cleanMult?.() ?? 1) + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
 
     const rate = 100 / BAL.hungerTime * (BAL.hungerByPlayers[this.players.length] ?? 1) * (this.has('nowork') ? LAW.workHunger : 1);
     for (const f of [...this.followers]) {
