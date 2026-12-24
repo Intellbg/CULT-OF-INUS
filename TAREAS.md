@@ -33,7 +33,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [ ] **B7. Pueblo** (`town`). Tiendas donde vender y comprar, vecinos paseando y el ayuntamiento. *Prueba: lleva una vela y véndela.*
 
 ## C: la pantalla y la comida
-- [ ] **C6. Panel del equipo** (`team`). A la izquierda: nombre y color de cada jugador y la zona en la que está. *Prueba: abre dos ventanas y cambia de zona con una.*
+- [x] **C6. Panel del equipo** (`team`). A la izquierda: nombre y color de cada jugador y la zona en la que está. *Prueba: abre dos ventanas y cambia de zona con una.*
 - [ ] **C7. Cocina** (`kitchen`). Que se lea de un vistazo: aspecto propio, avisos de olla lista y cuántas raciones quedan. *Prueba: cocina y reparte las 4 raciones.*
 - [ ] **C8. Huerto y almacén** (`garden`). Un almacén para guardar y sacar nabos. *Prueba: guarda tres nabos y saca uno.*
 
