@@ -8,6 +8,7 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - Lee `mensajes/`: avisos entre A, B y C. Escribe solo en el archivo de tu persona.
 - Trabajan 3 personas (A, B, C), cada una con su Claude. Si no sabes con quién hablas, pregúntalo.
 - Cada tarea de `TAREAS.md` dice qué archivos toca. No salgas de ellos. Si hace falta otro, pídelo en `mensajes/` y dilo.
+- Para empezar una tarea: `/siguiente` (o `node scripts/tarea.mjs`), que prepara la rama y enseña tarea, archivos, diseño y mensajes. `/estado` dice qué queda.
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
 - No programan: explica sencillo, y al acabar di cómo verlo jugando. No pares a pedir permiso si la tarea está clara.
 - **B y C: programa y sube directo, sin probar.** No ejecutes `npm test`, no abras el navegador y no escribas pruebas. Al acabar: commit, `git fetch origin`, `git merge --no-edit origin/main` y `git push origin HEAD:main`. Di que no está probado.

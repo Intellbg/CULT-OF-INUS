@@ -48,17 +48,19 @@ echo  === CULT INC. === carpeta: %CULTO_DIR%
 echo  Rama actual: !BR!
 echo.
 echo   1. Jugar / probar
-echo   2. Empezar una tarea
+echo   2. Empezar mi siguiente tarea
 echo   3. Entregar mi tarea
 echo   4. Traer lo ultimo de los demas a mi tarea
-echo   5. Salir
+echo   5. Avisarme cuando alguien suba algo
+echo   6. Salir
 set "OP="
 set /p "OP= Elige un numero: "
 if "!OP!"=="1" goto :play
 if "!OP!"=="2" goto :begin
 if "!OP!"=="3" goto :deliver
 if "!OP!"=="4" goto :update
-if "!OP!"=="5" exit
+if "!OP!"=="5" goto :watch
+if "!OP!"=="6" exit
 if not defined OP exit
 goto :menu
 
@@ -70,39 +72,25 @@ start "" http://localhost:3456
 goto :menu
 
 :begin
-call :clean || goto :menu
-git switch main || goto :menu
-git pull --ff-only || goto :menu
-if not exist TAREAS.md (
-  echo  La base todavia no esta en GitHub. Pide al anfitrion que la suba.
-  goto :menu
-)
-echo.
-echo  Tareas pendientes:
-node -e "for (const l of require('fs').readFileSync('TAREAS.md','utf8').split('\n')) if (l.startsWith('- [ ]')) console.log('   ', l.split('**')[1])"
-set "T="
-set /p "T= Que tarea haces? Ejemplo B1: "
-if not defined T goto :menu
-set "T=!T:"=!"
+git config culto.persona >nul && goto :prepare
 set "P="
-for %%x in (A B C) do if /i "!T:~0,1!"=="%%x" set "P=%%x"
-if not defined P ( echo  Esa tarea no existe. & goto :menu )
-set "T=!P!!T:~1!"
-findstr /l /c:"- [ ] **!T!." TAREAS.md >nul || ( echo  Esa tarea no existe o ya esta hecha. & goto :menu )
+set /p "P= Eres A, B o C? Solo lo pregunto una vez: "
+for %%x in (A B C) do if /i "!P!"=="%%x" git config culto.persona %%x
+git config culto.persona >nul || ( echo  Escribe solo A, B o C. & goto :menu )
+:prepare
+chcp 65001 >nul
+node scripts\tarea.mjs || goto :menu
 call npm install
-git show-ref --verify --quiet "refs/heads/tarea-!T!"
-if errorlevel 1 ( git switch -c "tarea-!T!" || goto :menu ) else ( git switch "tarea-!T!" || goto :menu )
-(
-  echo Soy la persona !P!. Lee CLAUDE.md, GUIA.md, DISENO.md y TAREAS.md.
-  echo Haz solo la tarea !T!, en la rama en la que estoy.
-  echo Toca solo los archivos de esa tarea. Si necesitas otro, para y dimelo.
-  echo Programala entera sin pararte a preguntar. No pruebes: ni npm test, ni navegador, ni escribir pruebas.
-  echo Al acabar, sube directo a main como dice GUIA.md y dime como verlo jugando.
-) > "%TEMP%\culto-mensaje.txt"
-clip < "%TEMP%\culto-mensaje.txt"
+if defined CULTO_TEST goto :menu
+<nul set /p "=/siguiente" | clip
 echo.
-echo  LISTO. En VS Code abre un chat NUEVO de Claude y pulsa Ctrl+V: el mensaje ya esta copiado.
+echo  LISTO. En VS Code abre un chat NUEVO de Claude, pulsa Ctrl+V y Enter.
+echo  Para las siguientes no hace falta este menu: chat nuevo y escribe /siguiente
 call code "%CULTO_DIR%"
+goto :menu
+
+:watch
+start "CULT INC. - avisos de GitHub" cmd /k "chcp 65001 >nul & node scripts\tarea.mjs vigila"
 goto :menu
 
 :deliver

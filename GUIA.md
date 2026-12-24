@@ -5,10 +5,14 @@ Para las personas y para sus Claude. Cinco minutos de lectura.
 ## Cómo trabajamos
 **Claude programa y sube directo a `main`. No prueba por su cuenta:** no ejecuta `npm test`, no abre el navegador y no escribe pruebas. A comprueba que `main` no se rompe. Si es divertido, lo decidís las personas jugando.
 
-1. **Empezar:** `EQUIPO.bat` → 2 → tu tarea. Abre un **chat nuevo** y pulsa Ctrl+V.
-2. **Claude lo programa entero**, sin parar a pedir permiso, y lo sube a `main`.
-3. **Siguiente:** chat nuevo y la siguiente tarea de tu lista.
+1. **Abre un chat nuevo de Claude** en la carpeta del juego y escribe **`/siguiente`**. La primera vez te pregunta si eres A, B o C; después se acuerda.
+2. **Claude lo hace todo:** trae lo último, coge tu siguiente tarea, la programa entera y la sube a `main`.
+3. **Siguiente:** otro chat nuevo y `/siguiente`. Con `/siguiente todas` hace tu lista entera seguida.
 4. **Jugad juntos** cada pocas tareas y apuntad lo que no os guste.
+
+**Avisos:** `EQUIPO.bat` → 5 abre una ventana que pita cuando alguien sube algo o cuando tienes una tarea nueva.
+
+Otras órdenes: `/siguiente B14` hace esa tarea en concreto y `/estado` enseña qué le queda a cada uno. Si no sale `/siguiente`, usa `EQUIPO.bat` → 2: trae lo último y te deja el mensaje copiado.
 
 Podéis tener varios chats a la vez, con **una condición: una carpeta por chat**. En la misma carpeta se pisan.
 
