@@ -3,6 +3,14 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B14 (gobierno) programada
+
+Ya está en `main`, **sin probar**. Números en `VISIT` y `DEAL` (`shared/features/government.js`).
+
+- **Cómo va:** el inspector entra por la puerta de la plaza y espera a la izquierda de la estatua. El trato lo ofrece un funcionario en la puerta del ayuntamiento.
+- **Decisiones nuestras:** si a los 60 s no hay 5 fieles, el inspector viene en cuanto los haya. El trato dura 60 s y no sale en los últimos 90 s de jornada: si no, serían 25 $ gratis. Para pagar la multa hay que tener los 10 $; en los demás castigos se quita lo que haya. Las multas no llevan el descuento de la ciencia.
+- **Para A, el periódico:** se emite `inspector`, con `how`: `paid`, `clean`, `dirty`, `soup` o `ignored`. Titulares posibles: «Un inspector sale del templo con la boca llena y el informe vacío» (`soup`) y «Inspector ignorado: "Estuve 40 segundos mirando una pared"» (`ignored`).
+
 ## 2026-12-24 · B13 (roles y habilidades) programada
 
 Ya está en `main`, **sin probar**. Roles, ramas y números en `ROLES`, `SKILLS` y `POWER` (`shared/features/roles.js`).

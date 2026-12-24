@@ -30,7 +30,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## B
 - [x] **B13. Roles y habilidades** (`roles`). Un rol cada amanecer y una habilidad que dura toda la partida. *Prueba: elige Conserje y limpia una mancha.*
-- [ ] **B14. Gobierno** (`government`). Inspector y tratos según los fieles que haya. *Prueba: llega a 5 fieles y espera al inspector con una sopa en la mano.*
+- [x] **B14. Gobierno** (`government`). Inspector y tratos según los fieles que haya. *Prueba: llega a 5 fieles y espera al inspector con una sopa en la mano.*
 - [ ] **B15. Milagros falsos** (`miracles`). Cuerda, humo y voz, todos a la vez. *Prueba: haz uno bien y otro pulsando antes de tiempo.*
 
 ## C
