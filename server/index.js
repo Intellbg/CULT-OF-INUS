@@ -10,7 +10,7 @@ import { STEP } from '../shared/config.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOUNTS = [['/shared/', 'shared'], ['/vendor/', 'node_modules/three'], ['/', 'public']];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const ACTIONS = new Set(['use', 'throw', 'emote', 'v0', 'v1', 'start', 'dev-next', 'dev-faith', 'dev-money']);
+const ACTIONS = new Set(['use', 'throw', 'emote', 'v0', 'v1', 'v2', 'start', 'dev-next', 'dev-faith', 'dev-money']);
 const num = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 export function parseInput(m) {

@@ -13,6 +13,8 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - **B y C: programa y sube directo, sin probar.** No ejecutes `npm test`, no abras el navegador y no escribas pruebas. Al acabar: commit, `git fetch origin`, `git merge --no-edit origin/main` y `git push origin HEAD:main`. Di que no está probado.
 - **A integra:** revisa lo que llega a `main`, pasa `npm test`, lo mira en el navegador y arregla o avisa.
 - Sin pull requests. Nunca `push --force`.
+- **La rama `QA` está protegida: es la partida pública y ningún Claude la toca.** Ni commits, ni merges, ni push, ni cambiar archivos en una carpeta que esté en `QA`. Solo la actualiza una persona. Para programar o probar, usa otra carpeta y otro puerto.
+- El equipo son A, B y C. Las pruebas las hace A.
 
 ## Arquitectura
 - `shared/`: datos y movimiento, iguales en servidor y cliente. No meter red ni gráficos. Todo se importa desde `config.js`, que reúne `balance.js` (números y partes del día), `dogmas.js` y `tasks.js` (objetos, estaciones, recetas).
@@ -30,6 +32,13 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - Lo que se guarda en `mod` (partida, jugador, fiel o visitante) llega solo a la pantalla: no hay que tocar `snapshot()`.
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
 - Los visitantes se crean con `this.addVisitor({ x, z, wait })`, nunca con `visitors.push`: si no, les falta `mod`.
+
+## Mapa (`shared/rooms/`)
+- Cinco zonas del tamaño de `MAP`, separadas `GAP` metros en el mismo mundo y unidas en anillo. No hay campo «zona»: la dice la posición, con `roomOf(o)`. El templo es la zona del (0, 0): asientos, visitantes y manchas usan sus coordenadas.
+- Cada `rooms/<zona>.js` son solo datos con posiciones locales; `rooms/index.js` las pasa al mundo. No importar ahí `features/` ni `tasks.js`: se formaría un círculo.
+- Las puertas (`crossDoor`) se cruzan en `stepPlayer`, así que el navegador las predice. Los objetos lanzados no las cruzan.
+- La cámara y el sol van en `rig` (`main.js`), que se mueve a la zona del jugador propio. Las demás zonas se dibujan igual, pero quedan fuera de plano.
+- Los bots dan la vuelta por el camino más corto (`steps` en `test/bot.js`).
 
 ## Pantalla (C)
 Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.

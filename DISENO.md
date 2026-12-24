@@ -67,15 +67,38 @@ Números para empezar; se ajustan jugando.
 
 Así, un culto de veteranos funciona solo pero casi no da fe: siempre hacen falta conversos nuevos.
 
-**Zonas cerradas** ✅ (en La Choza: el patio, 15 $, con un huerto; la cocina vieja, 25 $, con una olla). Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida. Dentro hay algo que ayuda: otra olla, otro huerto o más sitio.
+**Zonas cerradas** ✅ (en el huerto, el patio: 15 $, con una parcela más; en la cocina, la cocina vieja: 25 $, con otra olla). Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida.
 
-**Mapas.** Cuatro, uno activo cada día. De noche el grupo elige a cuál ir entre los abiertos; fieles, dinero, fe y dogmas viajan con ellos.
-| Mapa | Se abre con | Qué cambia |
+## El mapa 🔨
+Cinco zonas en anillo. Por las puertas de los lados se pasa a la de al lado, y **la cámara enseña solo la zona de tu jugador**.
+
+`… 🌱 Huerto ⇄ 🍳 Cocina ⇄ 🐸 Rezo ⇄ 🏪 Pueblo ⇄ 🔨 Taller ⇄ 🌱 Huerto …`
+
+| Zona | Qué hay | Estado |
 |---|---|---|
-| 🛖 La Choza | Desde el principio | El actual |
-| 🌾 La Granja | 30 $ | Mucho huerto y muchos pollos; la cocina, lejos |
-| 🏪 La Plaza | 150 de fe | Llega mucha gente; poco sitio y más suciedad |
-| ⛪ El Gran Templo | 60 $ y 8 fieles | Rituales con más fe; enorme, hay que correr |
+| 🌱 Huerto | 4 parcelas para cosechar | ✅ |
+| | Almacén: guarda hasta 12 nabos entre todos; se mete y se saca con Espacio, y se conserva de un día a otro | 🔨 C8 |
+| 🍳 Cocina | Basura, tabla, ollas y mesa. Cada olla da 4 raciones (`potServings` en `shared/balance.js`) | ✅ |
+| | Aspecto propio y avisos claros | 🔨 C7 |
+| 🐸 Rezo | Estatua en el centro, fieles sentados y ritual | ✅ |
+| | Gente que entra a rezar y a la que se le pide algo | 🔨 B6 |
+| 🏪 Pueblo | Tienda de velas | ✅ |
+| | Tiendas para vender y comprar, vecinos y ayuntamiento | 🔨 B7 |
+| 🔨 Taller | Cera y fábrica de velas | ✅ |
+| | Amuletos y túnicas para vender | 🔨 A7 |
+
+**Quien viene a rezar** (B6). Llega uno cada 15 s, 4 como mucho; entra por la puerta del pueblo, reza 25 s y se va. A cada persona se le pide **una sola cosa**, a su lado:
+| Tecla | Qué se le pide | Resultado |
+|---|---|---|
+| 1 | Dinero | Entre 2 y 5 $ |
+| 2 | Que se una | 1 de cada 2 veces se vuelve fiel, si hay sitio |
+| 3 | Comida | Da un nabo o un huevo |
+
+Si dice que no, se marcha ofendido y se pierde 1 de fe. Los visitantes de siempre y los dos dogmas de entrada siguen igual.
+
+**Pueblo** (B7). Se vende con Espacio llevando el objeto a la tienda; paga el `price` de `ITEMS` (`shared/tasks.js`): vela 3 $, amuleto 6 $, túnica 12 $. Otra tienda vende nabos a 3 $. Unos 5 vecinos pasean. El ayuntamiento es de momento un edificio con un cartel: el gobierno sigue en 💤.
+
+**Taller** (A7). Amuleto: 3 s. Túnica: 6 s, para dos personas a la vez o una con paciencia.
 
 ## Después 💤
 - **Gobierno laico (controlado por el juego):** con pocos fieles os ignora, con bastantes os regula, con muchos negocia.

@@ -33,7 +33,7 @@ export class Game {
   reset(phase) {
     this.phase = phase; this.mod = {}; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
     this.laws = []; this.vote = null; this.visitorT = 7; this.breedT = 8;
-    this.items = []; this.visitors = []; this.chickens = []; this.followers = [];
+    this.items = []; this.visitors = []; this.npcs = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0 }));
     for (let i = 0; i < BAL.startFollowers; i++) this.addFollower(this.id(), this.name(), 15 + i * 18);
@@ -46,7 +46,7 @@ export class Game {
 
   name() { return NAMES[Math.floor(this.rng() * NAMES.length)]; }
 
-  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 1, vx: 0, vz: 0, a: 0, held: null, slow: 0, bump: 0, work: false, idle: 0, ready: false }); }
+  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 2, vx: 0, vz: 0, a: 0, held: null, slow: 0, bump: 0, work: false, idle: 0, ready: false }); }
 
   join(name) {
     if (this.players.length >= MAX_PLAYERS) return null;
@@ -73,7 +73,10 @@ export class Game {
     if (a === 'use') this.use(p);
     else if (a === 'throw') this.throwItem(p);
     else if (a === 'emote') this.emit('emote', p, { id: p.id, e: EMOTES[Math.floor(this.rng() * EMOTES.length)] });
-    else if (a === 'v0' || a === 'v1') { if (this.vote) this.vote.by[p.id] = a === 'v0' ? 0 : 1; }
+    else if (['v0', 'v1', 'v2'].includes(a)) {
+      const n = Number(a[1]);
+      if (!this.vote) run('choose', p, n, this); else if (n < 2) this.vote.by[p.id] = n;
+    }
     else if (a?.startsWith('dev-')) this.cheat(a);
     else if (a === 'start') { if (!this.live) this.start(); else if (PARTS[this.part].skip) p.ready = true; }
   }
@@ -117,6 +120,7 @@ export class Game {
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger), mod: f.mod })),
       visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0, mod: v.mod })),
+      npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, x: r2(n.x), z: r2(n.z), color: n.color, mod: n.mod })),
       chickens: this.chickens.map((c) => ({ id: c.id, x: r2(c.x), z: r2(c.z), a: r2(c.a) })),
       ev: this.events,
     };

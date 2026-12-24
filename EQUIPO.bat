@@ -106,6 +106,7 @@ call code "%CULTO_DIR%"
 goto :menu
 
 :deliver
+if /i "!BR!"=="QA" ( echo  QA es la partida publica: no se toca. Empieza una tarea con la opcion 2. & goto :menu )
 if "!BR!"=="main" ( echo  Estas en main. Primero empieza una tarea con la opcion 2. & goto :menu )
 echo  Archivos cambiados:
 git status --short

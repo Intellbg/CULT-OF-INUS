@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {
   STEP, MAP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
-  isLocked, stepPlayer, useTarget, workTarget, visitorPos,
+  ROOMS, DOOR, roomOf, nextRoom, isLocked, stepPlayer, useTarget, workTarget, visitorPos,
 } from '/shared/config.js';
 import * as M from './models.js';
-import { view, html, boxes } from './features/index.js';
+import { VIEWS, view, html, boxes } from './features/index.js';
 import { entry, lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
@@ -20,6 +20,13 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#302047');
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+// la cámara y el sol viajan juntos a la zona de tu jugador: solo se ve esa
+const rig = new THREE.Group(); scene.add(rig); rig.add(cam);
+let here = null;
+function showRoom(r) {
+  if (r === here) return;
+  here = r; rig.position.x = r.x; rig.updateMatrixWorld(true);
+}
 const PITCH = 50 * Math.PI / 180;
 cam.position.set(0, 40 * Math.sin(PITCH), 40 * Math.cos(PITCH)); cam.lookAt(0, 0, 0);
 function resize() {
@@ -34,7 +41,8 @@ const hemi = new THREE.HemisphereLight('#fff1d8', '#6a4d9a', 1.7); scene.add(hem
 const sun = new THREE.DirectionalLight('#ffe2b0', 2.3);
 sun.position.set(-7, 15, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
-scene.add(sun);
+rig.add(sun, sun.target);
+showRoom(ROOMS.find((r) => r.id === 'temple'));
 const altarAt = STATIONS.find((s) => s.type === 'altar');
 const altarLight = new THREE.PointLight('#ffb05c', 0, 9, 1.6); altarLight.position.set(altarAt.x, 2.6, altarAt.z + 1.2); scene.add(altarLight);
 
@@ -49,20 +57,27 @@ function daylight(dt) {
   sun.position.lerp(sunTo.fromArray(from.sun.map((v, i) => v + (to.sun[i] - v) * k)), q);
 }
 
-// diorama: base, baldosas, paredes bajas y alfombras
-scene.add(M.box(MAP.x * 2 + 1.4, 1, MAP.z * 2 + 1.4, '#6b432c', 0, -0.62, 0));
-{
-  const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(0.97, 0.1, 0.97), new THREE.MeshStandardMaterial({ roughness: 0.95 }), 260);
-  const m4 = new THREE.Matrix4(), c = new THREE.Color();
+// un diorama por zona: base, baldosas, paredes bajas con sus dos puertas y los adornos de cada una
+const tileGeo = new THREE.BoxGeometry(0.97, 0.1, 0.97), tileMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+for (const r of ROOMS) {
+  const g = new THREE.Group(); g.position.x = r.x; scene.add(g);
+  g.add(M.box(MAP.x * 2 + 1.4, 1, MAP.z * 2 + 1.4, '#6b432c', 0, -0.62, 0));
+  const tiles = new THREE.InstancedMesh(tileGeo, tileMat, 260), m4 = new THREE.Matrix4(), c = new THREE.Color();
   for (let i = 0; i < 260; i++) {
     const x = i % 20, z = Math.floor(i / 20);
     tiles.setMatrixAt(i, m4.makeTranslation(x - 9.5, -0.05, z - 6));
-    tiles.setColorAt(i, c.set((x + z) % 2 ? '#d9a873' : '#cf9a64').multiplyScalar(0.94 + ((i * 37) % 11) / 90));
+    tiles.setColorAt(i, c.set(r.floor[(x + z) % 2]).multiplyScalar(0.94 + ((i * 37) % 11) / 90));
   }
-  tiles.receiveShadow = true; scene.add(tiles);
+  tiles.receiveShadow = true; g.add(tiles);
+  g.add(M.box(21.4, 1.5, 0.5, r.wall, 0, 0.6, -6.95), M.box(21.4, 0.3, 0.4, r.wall, 0, 0.05, 6.9));
+  const len = 6.8 - DOOR;
+  for (const side of [-1, 1]) {
+    for (const z of [-1, 1]) g.add(M.box(0.5, 0.9, len, r.wall, side * 10.35, 0.35, z * (DOOR + len / 2)), M.box(0.55, 1.9, 0.3, '#FFC857', side * 10.35, 0.85, z * (DOOR + 0.05)));
+    g.add(M.box(1.5, 0.04, DOOR * 2 - 0.2, '#FFE2A0', side * 9.7, 0.03, 0));
+  }
+  if (r.id === 'temple') g.add(M.box(13.6, 0.04, 1.7, '#b8433f', 0, 0.02, 5), M.box(4.6, 0.04, 4.4, '#5b3f8f', 0, 0.02, -1.6), M.box(1.8, 0.04, 3.6, '#56D6A0', 9, 0.02, 3.4));
+  VIEWS[r.id]?.build?.(g, M);
 }
-scene.add(M.box(21.4, 1.5, 0.5, '#8a62c4', 0, 0.6, -6.95), M.box(0.5, 0.9, 13.6, '#8a62c4', -10.35, 0.35, 0), M.box(0.5, 0.9, 9, '#8a62c4', 10.35, 0.35, -2.4), M.box(21.4, 0.3, 0.4, '#8a62c4', 0, 0.05, 6.9));
-scene.add(M.box(13.6, 0.04, 1.7, '#b8433f', 0, 0.02, 5), M.box(4.6, 0.04, 4.4, '#5b3f8f', 5.6, 0.02, -0.4), M.box(1.8, 0.04, 4, '#56D6A0', 9, 0.02, 3.5));
 
 const ring = (c, r) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 8, 32), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = Math.PI / 2; m.position.y = 0.08; scene.add(m); return m; };
 const useRing = ring('#FFC857', 1), workRing = ring('#56D6A0', 1.1);
@@ -215,7 +230,7 @@ function hud() {
   p.className = s.phase === 'lobby' ? 'side' : '';
   if (s.phase === 'lobby') {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica antes de empezar</p>
-    <ul><li>🌱 Huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲</li><li>🧈 Cera → 🕯️ fábrica → 🐸 altar. Al atardecer, <b>todos</b> mantenéis Espacio junto a él: más velas, más fe</li><li>Convence a los visitantes con Espacio</li><li>Dura <b>${s.days} días</b>. Cada día pide más fe</li></ul>
+    <ul><li>🌱 Huerto → 🍳 cocina: tabla y olla (4 raciones) → fieles en la zona de rezo 🐸</li><li>🔨 Taller: cera → vela → 🐸 estatua. Al atardecer, <b>todos</b> mantenéis Espacio junto a él: más velas, más fe</li><li>Convence a los visitantes con Espacio</li><li>Cruza las puertas para cambiar de zona</li><li>Dura <b>${s.days} días</b>. Cada día pide más fe</li></ul>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br><kbd>E</kbd> coger/dejar <kbd>Espacio</kbd> trabajar<br><kbd>F</kbd> lanzar <kbd>Q</kbd> gesto</p>
     ${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button>`;
   } else if (s.phase !== 'play') {
@@ -236,7 +251,7 @@ document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('
 // ---------- controles ----------
 const keys = new Set();
 const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
-const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
+const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
   if (me === null) return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -320,6 +335,8 @@ function sign(id, h, x, y, z) {
   e.on = true; setHTML(e, h); project(e, x, y, z);
 }
 function draw(dt, t) {
+  showRoom(roomOf(sim));
+  for (const side of [-1, 1]) { const to = nextRoom(here, side); sign(`door${side}`, `<i>${side < 0 ? '⬅ ' : ''}${to.icon} ${to.name}${side > 0 ? ' ➡' : ''}</i>`, here.x + side * 9.3, 2.1, 0); }
   view('draw', { s: snap, scene, M, dt, t, me: sim, sign });
   for (const [k, e] of signs) { if (e.on) e.on = false; else { e.remove(); signs.delete(k); } }
   const s = snap, k = Math.min(1, dt * 14);
@@ -352,7 +369,8 @@ function draw(dt, t) {
     const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85 }));
     if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85 }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
     e.v = visitor;
-    if (e.x === null) { e.x = visitor ? visitorPos(0).x + 2.5 : o.x; e.z = o.z; }
+    // los visitantes entran por la puerta del pueblo
+    if (e.x === null) { e.x = visitor ? visitorPos(0).x + 1 : o.x; e.z = visitor ? 0 : o.z; }
     const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
     e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : Math.PI * 0.12, k);
@@ -365,6 +383,15 @@ function draw(dt, t) {
     if (f.z > 5.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
   }
   for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
+
+  for (const n of s.npcs) {
+    const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85 }));
+    if (e.x === null) { e.x = n.x; e.z = n.z; }
+    const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4); // de una zona a otra, de golpe
+    if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
+    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : 0.2, k);
+    animate(e, d > 20 ? 0 : m, dt, t, false, false); label(e, html('npc', n, s), 2);
+  }
 
   for (const c of s.chickens) {
     const e = ent(c.id, M.chicken); lerpTo(e, 'chickens', c);
@@ -405,7 +432,7 @@ function draw(dt, t) {
     if (st.type === 'pot') {
       y = 2.1;
       if (st.item === 'burnt') { h = '<div class="bub bad">💀</div>'; if (Math.random() < dt * 5) burst(st.x, st.z, '#2a2430', 1, 1.5); }
-      else if (st.item === 'meal') h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'}</div>${bar(1 - st.prog, '#EF5350')}`;
+      else if (st.item === 'meal') h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'} <small>×${st.n}</small></div>${bar(1 - st.prog, '#EF5350')}`;
       else if (st.item) h += bar(st.prog, '#FFC857');
     } else if (st.type === 'altar') { y = 3.3; h = st.n && s.part === 'ritual' ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesMax}</i>`; }
     else if (st.type === 'shop') y = 2.4;

@@ -4,10 +4,12 @@
 //   hud(s, me)        texto HTML de tu cuadro, arriba a la izquierda ('' = oculto). me = tu jugador, con me.mod
 //   night(s, me)      texto HTML de tu cuadro en la pantalla de noche
 //   follower(f, s)    texto HTML junto al fiel, por ejemplo un icono        visitor(v, s)   lo mismo con un visitante
+//   npc(n, s)         lo mismo con la gente de g.npcs
+//   build(g, M)       solo zonas del mapa: adornos fijos, una vez. g ya está en el centro de tu zona: g.add(M.box(...))
 //   event(e, s)       algo ha pasado: e.k es 'faith', 'leave', 'part'... (buen sitio para sonidos)
 //   draw(api)         cada fotograma. api: { s, scene, M, dt, t, me, sign } (scene es de Three.js; M, models.js)
 //                     sign(id, html, x, y, z) pone un cartel sobre el mapa mientras lo pidas en cada fotograma
-// Los nombres de los jugadores nunca van en HTML: usa textContent.
+// Los nombres de los jugadores nunca van tal cual en HTML: usa textContent o esc(nombre), de '../text.js'.
 import stamina from './stamina.js';
 import dirt from './dirt.js';
 import ages from './ages.js';
@@ -15,10 +17,15 @@ import veterans from './veterans.js';
 import helpers from './helpers.js';
 import doubt from './doubt.js';
 import zones from './zones.js';
-import maps from './maps.js';
+import temple from './temple.js';
+import town from './town.js';
+import kitchen from './kitchen.js';
+import garden from './garden.js';
+import workshop from './workshop.js';
+import team from './team.js';
 import summary from './summary.js';
 
-export const VIEWS = { stamina, dirt, ages, veterans, helpers, doubt, zones, maps, summary };
+export const VIEWS = { team, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, summary };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

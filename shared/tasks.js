@@ -1,24 +1,19 @@
 // Objetos, estaciones y recetas. Archivo de B.
 import { BAL } from './balance.js';
+import { ROOM_STATIONS } from './rooms/index.js';
 
+// price: lo que pagan en el pueblo por ello. Sin price, no se vende
 export const ITEMS = {
   turnip: { name: 'nabo', icon: '🥕' }, chopped: { name: 'nabo picado', icon: '🥗' },
   egg: { name: 'huevo sagrado', icon: '🥚' }, meal: { name: 'guiso', icon: '🍲' },
   burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
-  candle: { name: 'vela', icon: '🕯️' }, coin: { name: 'moneda', icon: '🪙' },
+  candle: { name: 'vela', icon: '🕯️', price: 3 }, coin: { name: 'moneda', icon: '🪙' },
+  amulet: { name: 'amuleto', icon: '📿', price: 6 }, robe: { name: 'túnica', icon: '👘', price: 12 },
   stain: { name: 'mancha', icon: '🧽' },
 };
 
-const S = (type, x, z, w = 1.3, d = 1.2) => ({ type, x, z, w, d });
-export const STATIONS = [
-  S('garden', -9, -3, 1.6, 1.6), S('garden', -9, 0, 1.6, 1.6), S('garden', -9, 3, 1.6, 1.6),
-  S('trash', -7, -5.8), S('board', -4.6, -5.8), S('pot', -1.8, -5.8), S('pot', 0, -5.8),
-  S('wax', 3.4, -5.8), S('factory', 6, -5.8), S('shop', 9.2, -3.6),
-  S('altar', 5.6, -0.4, 2, 2),
-  S('counter', -4.4, -1.4), S('counter', -3.1, -1.4), S('counter', -1.8, -1.4), S('counter', -0.5, -1.4),
-  // dentro de zonas cerradas (features/zones.js)
-  { ...S('garden', -9.1, -5.6, 1.6, 1.6), zone: 'yard' }, { ...S('pot', 8.6, -5.8), zone: 'kitchen' },
-];
+// los muebles de cada zona están en rooms/<zona>.js
+export const STATIONS = ROOM_STATIONS;
 export const STATION_INFO = {
   garden: { icon: '🌱', name: 'Huerto' }, trash: { icon: '🗑️', name: 'Basura' }, board: { icon: '🔪', name: 'Tabla' },
   pot: { icon: '🍳', name: 'Olla' }, wax: { icon: '🧈', name: 'Cera' }, factory: { icon: '🕯️', name: 'Velas' },
@@ -43,8 +38,8 @@ export const ENTRY = {
   // pruebas en orden; la que no tiene `time` se pasa acertándole con un objeto lanzado
   trials: [
     { at: [9, 3.3], time: 3 }, // marearlo
-    { at: [2.4, 2.2] }, // lanzarle algo
-    { at: [5.6, 1.8], time: 3 }, // jurar ante el altar
+    { at: [4.4, 2.6] }, // lanzarle algo
+    { at: [2.2, 1], time: 3 }, // jurar ante el altar
   ],
 };
 export const COOKABLE = ['chopped', 'egg'];

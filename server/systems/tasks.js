@@ -33,6 +33,8 @@ export const tasks = {
     if (!canTake(st, this)) return null;
     if (st.type === 'wax') return 'wax';
     if (st.type === 'shop') { this.money -= BAL.candlePrice; return 'candle'; }
+    // la olla da varias raciones; mientras quede alguna, se puede quemar
+    if (st.type === 'pot' && st.item === 'meal' && --st.n > 0) return 'meal';
     const k = st.item; st.item = null; st.prog = 0;
     return k;
   },
@@ -91,7 +93,7 @@ export const tasks = {
       const cooking = st.item !== 'meal';
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime);
       if (st.prog < 1) continue;
-      st.prog = 0; st.item = cooking ? 'meal' : 'burnt';
+      st.prog = 0; st.item = cooking ? 'meal' : 'burnt'; st.n = cooking ? BAL.potServings : 0;
       this.emit(cooking ? 'done' : 'burnt', st);
     }
   },

@@ -14,8 +14,10 @@ Sobrevivir 3 días y llegar a la fe que se pide el último. Pierdes si se van to
 
 Cada día: 🌅 amanecer → ☀️ jornada (4 min) → 🌇 ritual → 🌙 noche. En amanecer y noche, **Enter** cuando estéis listos.
 
-- 🌱 huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲. La olla se quema si la olvidas.
-- 🧈 cera → 🕯️ fábrica → 🐸 altar. Al atardecer, todos mantenéis Espacio junto al altar: más velas, más fe.
+El mapa tiene 5 zonas en anillo: huerto, cocina, rezo, pueblo y taller. Se pasa de una a otra por las puertas de los lados, y cada uno ve solo la suya.
+
+- 🌱 huerto → 🔪 tabla y 🍳 olla en la cocina (4 raciones) → seguidor con 🍲 en la zona de rezo. La olla se quema si la olvidas.
+- 🧈 cera → 🕯️ fábrica en el taller → 🐸 estatua. Al atardecer, todos mantenéis Espacio junto al altar: más velas, más fe.
 - Sermón (Espacio) a los visitantes. Si un seguidor se marcha hambriento, pierdes mucha fe.
 - Cada noche se vota un dogma que cambia las reglas.
 - Correr contra un compañero le tira lo que lleva. Los pollos se comen la comida del suelo.

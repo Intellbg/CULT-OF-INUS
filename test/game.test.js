@@ -16,7 +16,7 @@ const run = (g, sec) => { for (let i = 0; i < sec * 30; i++) g.tick(); };
 
 test('cadena de comida completa: huerto, tabla, olla, seguidor, moneda', () => {
   const [g, p] = setup();
-  Object.assign(p, { x: -7.6, z: -3, a: -Math.PI / 2 }); work(g, [p], 1.1); assert.equal(p.held, 'turnip');
+  at(p, st(g, 'garden'), 1.4); work(g, [p], 1.1); assert.equal(p.held, 'turnip');
   at(p, st(g, 'board')); act(g, p, 'use'); assert.equal(p.held, null);
   work(g, [p], 1.6); act(g, p, 'use'); assert.equal(p.held, 'chopped');
   at(p, st(g, 'pot')); act(g, p, 'use'); run(g, BAL.cookTime + 0.2); act(g, p, 'use'); assert.equal(p.held, 'meal');

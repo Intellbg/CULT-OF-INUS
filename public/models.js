@@ -48,6 +48,8 @@ export function item(k) {
     case 'burnt': return group(cyl(0.34, 0.2, 0.22, '#55505c', 0, 0.1, 0), ball(0.18, '#17131c', 0, 0.22, 0));
     case 'wax': return group(box(0.42, 0.26, 0.3, '#ffe9a8', 0, 0.1, 0));
     case 'candle': return group(cyl(0.1, 0.12, 0.42, '#fff7e0', 0, 0.2, 0), ball(0.08, '#FFA53D', 0, 0.49, 0, 1.4));
+    case 'amulet': { const r = new THREE.Mesh(geo('amulet', () => new THREE.TorusGeometry(0.2, 0.05, 8, 20)), mat('#FFC857')); r.position.y = 0.3; r.castShadow = true; return group(r, ball(0.1, '#56D6A0', 0, 0.1, 0.02, 0.4)); }
+    case 'robe': return group(cyl(0.14, 0.32, 0.5, '#9254DE', 0, 0.26, 0), cyl(0.25, 0.27, 0.07, '#FFC857', 0, 0.22, 0));
     case 'coin': { const c = cyl(0.2, 0.2, 0.06, '#FFC857', 0, 0.2, 0, 0.5); c.rotation.x = Math.PI / 2; return group(c); }
     case 'stain': { // charco plano, pegado al suelo
       const g = group(...[[0.42, 0, 0], [0.27, 0.36, 0.14], [0.23, -0.35, 0.18], [0.21, 0.08, -0.38], [0.1, -0.52, -0.2], [0.08, 0.5, -0.28]].map(([r, x, z], i) => cyl(r, r, 0.03, '#3d5226', x, i * 0.002, z)),

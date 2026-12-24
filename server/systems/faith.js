@@ -24,6 +24,13 @@ export const faith = {
     return v;
   },
 
+  /** Gente que no es fiel ni visitante. `data`: { x, z, color } y lo que haga falta en `mod` */
+  addNpc(data) {
+    const n = { id: this.id(), name: this.name(), color: '#8fa3b8', mod: {}, ...data };
+    this.npcs.push(n);
+    return n;
+  },
+
   addFaith(v, o) {
     if (!this.live) return;
     if (v > 0) v *= BAL.faithByPlayers[this.players.length] ?? 1;

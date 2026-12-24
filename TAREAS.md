@@ -1,38 +1,41 @@
 # Tareas
 
-**Nadie espera a nadie.** Cada tarea es entera de una persona, reglas y pantalla incluidas. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
+**El mapa nuevo: 5 zonas.** La base (A6) ya está en `main`, así que **los tres podéis trabajar a la vez y nadie espera a nadie**. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
 
-Los detalles y números de cada cosa están en `DISENO.md`.
+Los detalles y números de cada cosa están en `DISENO.md`, en «El mapa».
 
 ## Qué archivos toca cada tarea
-| Tarea | Archivos |
+Cada zona tiene tres archivos, ya creados y conectados. **No toques nada más:** así no hay conflictos.
+
+| Archivo | Para qué |
 |---|---|
-| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js` y `public/features/stamina.js`. **Nada más** |
-| B2 | `server/systems/` → `tasks.js`, `physics.js`, `cleaning.js` y nuevos · `shared/tasks.js` |
-| Mapas y zonas | Además de los suyos: `shared/config.js`, `shared/tasks.js` (solo `STATIONS`), `server/game.js` |
+| `shared/rooms/<zona>.js` | Dónde están los muebles y las paredes, y el color del suelo |
+| `shared/features/<zona>.js` | Las reglas |
+| `public/features/<zona>.js` | Lo que se ve |
 
-Los archivos ya existen y están conectados: en `shared/features/index.js` y `public/features/index.js` se explica cómo. ¿Falta algo? Pídelo en `mensajes/` y sigue con otra tarea mientras tanto.
+| Tarea | Persona | Zona |
+|---|---|---|
+| A7 | A | `workshop` |
+| B6 | B | `temple` |
+| B7 | B | `town` |
+| C6 | C | solo `public/features/team.js` |
+| C7 | C | `kitchen` |
+| C8 | C | `garden` |
 
-## A: el mundo
-- [x] **A1. Cambio de día limpio.**
-- [x] **A2. Votar cómo se entra en la fe.**
-- [x] **A3. Duda** (`doubt`). No llegar a la meta del día la sube; al 100% se pierde. *Prueba: falla la meta dos noches y mira la barra.*
-- [x] **A4. Zonas cerradas** (`zones`). Dos zonas en La Choza que se abren con dinero. *Prueba: ahorra, abre una y úsala.*
-- [ ] **A5. Cuatro mapas** (`maps`). Primero La Granja; cuando divierta, La Plaza y El Gran Templo. *Prueba: abre uno y juega allí un día.*
+Los ganchos se explican en `shared/features/index.js` y `public/features/index.js`. ¿Falta algo? Pídelo a A en `mensajes/` y sigue con tu siguiente tarea.
+
+## A: la base y el taller
+- [x] **A6. Base del mapa.** Cinco zonas unidas por puertas, cámara que enseña solo la tuya, olla de 4 raciones y archivos de cada zona.
+- [ ] **A7. Taller** (`workshop`). Fabricar amuletos y túnicas para venderlos en el pueblo. *Prueba: fabrica un amuleto.*
 
 ## B: la gente
-- [x] **B1. Limpiar la iglesia.**
-- [x] **B2. Las tareas de los dos dogmas.** Recibir a la multitud y el circuito del candidato. A2 ya está en `main`.
-- [x] **B3. Fieles que ayudan** (`helpers`). De noche se compra que un fiel limpie, con fallos graciosos. *Prueba: cómpralo y no limpies tú.*
-- [x] **B4. Edad de los fieles** (`ages`). Joven, adulto o mayor: cambia cuánto esperan y cuánta hambre pasan. *Prueba: deja esperando a un joven y a un mayor.*
-- [x] **B5. Veteranía** (`veterans`). De fervoroso a racional según los días en el culto. Si B3 está hecha, los racionales no fallan. *Prueba: llega al día 3 y compara un fiel nuevo con uno viejo.*
+- [ ] **B6. Zona de rezo** (`temple`). Entra gente por la puerta y reza ante la estatua. Al acercarte eliges con 1, 2 o 3: pedir dinero, invitar al culto o pedir comida. *Prueba: pide las tres cosas a tres personas.*
+- [ ] **B7. Pueblo** (`town`). Tiendas donde vender y comprar, vecinos paseando y el ayuntamiento. *Prueba: lleva una vela y véndela.*
 
-## C: el jugador y la pantalla
-- [x] **C1. Reloj y noche.**
-- [x] **C2. Pantalla de votación.**
-- [x] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
-- [x] **C4. Energía** (`stamina`). Correr cansa. Barra visible y aviso al agotarse. *Prueba: corre sin parar y mira qué pasa.*
-- [x] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*
+## C: la pantalla y la comida
+- [ ] **C6. Panel del equipo** (`team`). A la izquierda: nombre y color de cada jugador y la zona en la que está. *Prueba: abre dos ventanas y cambia de zona con una.*
+- [ ] **C7. Cocina** (`kitchen`). Que se lea de un vistazo: aspecto propio, avisos de olla lista y cuántas raciones quedan. *Prueba: cocina y reparte las 4 raciones.*
+- [ ] **C8. Huerto y almacén** (`garden`). Un almacén para guardar y sacar nabos. *Prueba: guarda tres nabos y saca uno.*
 
 ## Cuándo parar
-Con A3, B3 y C4 hechas, jugad los 3 días con gente de fuera **antes** de seguir. ¿Se ríen? ¿Discuten los dogmas? ¿Piden el día 4?
+Con las seis tareas hechas, jugad los 3 días con gente de fuera **antes** de seguir. ¿Se reparten las zonas? ¿Se ríen? ¿Piden el día 4?

@@ -8,15 +8,16 @@ export const BAL = {
   dayGoals: [60, 140, 240],            // fe acumulada que se pide cada día; hay tantos días como metas
   startFollowers: 3, seats: 8,
   walk: 4.4, run: 7, accel: 14, radius: 0.4,
-  hungerTime: 60, hungry: 35,           // segundos de 0 a 100; hambre mínima para aceptar comida
-  gardenGrow: 5, cookTime: 7, burnTime: 9,
+  hungerTime: 85, hungry: 35,           // segundos de 0 a 100; hambre mínima para aceptar comida
+  potServings: 4,                       // raciones que da cada olla
+  gardenGrow: 5, cookTime: 7, burnTime: 18,
   mealFaith: 2.5, convertFaith: 2, candleFaith: 3.5, leaveFaith: -8, passiveFaith: 0.02,
   coinValue: 2, candlePrice: 6, candlesMax: 9, ritualRange: 3, ritualTime: 3,
   visitorEvery: 22, visitorWait: 28,
   chickens: 3, maxChickens: 12, voteTime: 20, idleTime: 12,
   // índice = número de jugadores
-  hungerByPlayers: [1, 0.7, 0.8, 0.9, 1],
-  faithByPlayers: [1, 1.5, 1, 0.85, 0.75],
+  hungerByPlayers: [1, 0.6, 0.8, 0.9, 1],
+  faithByPlayers: [1, 2.2, 1.3, 1, 0.8],
 };
 
 // partes del día, en orden. skip: termina antes si todos pulsan Enter

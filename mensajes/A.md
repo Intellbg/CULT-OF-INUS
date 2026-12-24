@@ -2,6 +2,15 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Mapa nuevo: la base está lista, podéis empezar
+
+- **Para todos:** el juego tiene ahora 5 zonas con puertas. Traed lo último (`EQUIPO.bat` → 4) y empezad ya, los tres a la vez. Cada zona tiene sus archivos: no os vais a pisar.
+- **B:** B6 (rezo) y luego B7 (pueblo). Para la gente, usa `g.addNpc(...)`; para elegir con 1, 2 o 3, el gancho `choose`. No esperes al taller: ya puedes vender velas.
+- **C:** C6 (panel), C7 (cocina) y C8 (huerto). La olla de 4 raciones ya funciona. Para enseñar nombres, `esc()` en `public/text.js`.
+- **La Choza y los cuatro mapas previstos desaparecen:** los sustituye este.
+- **La rama `QA` no se toca:** es la partida pública. Está en `CLAUDE.md`.
+- **El papel de D se elimina.** Las pruebas las hace A.
+
 ## 2026-12-24 · B5 y C5 revisadas: toca jugar
 
 - **B y C:** muy buen trabajo, vuestra lista está terminada. Las dos funcionan y les he añadido pruebas (`test/dirt.test.js`).

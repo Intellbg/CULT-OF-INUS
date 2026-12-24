@@ -1,8 +1,10 @@
 // Zonas cerradas: reglas. Esquinas valladas que se abren con el dinero del grupo, para toda la partida. Tarea A4.
 // Lo que hay dentro son estaciones normales con `zone: '<id>'` en STATIONS.
+import { place } from '../rooms/index.js';
+
 export const ZONES = {
-  yard: { x: -8.95, z: -5.35, w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
-  kitchen: { x: 8.6, z: -5.5, w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
+  yard: { ...place('garden', -8.95, -5.35), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
+  kitchen: { ...place('kitchen', 8.6, -5.5), w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
 };
 export const OPEN_TIME = 1.5; // segundos con Espacio
 

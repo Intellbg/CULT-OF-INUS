@@ -3,11 +3,13 @@
 import { STEP, BAL, MAP, isOpen } from './balance.js';
 import { run, mult, list } from './features/index.js';
 import { isLocked, fences } from './features/zones.js';
+import { ROOMS, SOLIDS, crossDoor, roomOf } from './rooms/index.js';
 import { STATIONS, accepts, canTake, canWork } from './tasks.js';
 
 export * from './balance.js';
 export * from './dogmas.js';
 export * from './tasks.js';
+export * from './rooms/index.js';
 export { run, mult } from './features/index.js';
 export { isLocked } from './features/zones.js';
 
@@ -16,11 +18,14 @@ export const seatPos = (i) => (i < 8 ? { x: -5.6 + i * 1.6, z: 5 } : { x: -4.8 +
 export const visitorPos = (i) => ({ x: 9, z: i ? 4.6 : 2.4 });
 
 // ---------- movimiento ----------
+// lo que corta el paso en cada zona, para no mirar lo de las demás
+const BLOCKS = ROOMS.map((r) => [...STATIONS, ...SOLIDS].filter((b) => roomOf(b) === r));
 /** `s` es la partida: hace falta para saber qué zonas están cerradas */
 export function collide(o, r, s) {
-  o.x = Math.max(-MAP.x + r, Math.min(MAP.x - r, o.x));
+  const here = roomOf(o), cx = here.x;
+  o.x = Math.max(cx - MAP.x + r, Math.min(cx + MAP.x - r, o.x));
   o.z = Math.max(-MAP.z + r, Math.min(MAP.z - r, o.z));
-  for (const b of [...fences(s), ...STATIONS]) {
+  for (const b of [...fences(s), ...BLOCKS[here.i]]) {
     const hw = b.w / 2, hd = b.d / 2;
     const nx = Math.max(b.x - hw, Math.min(b.x + hw, o.x)), nz = Math.max(b.z - hd, Math.min(b.z + hd, o.z));
     const dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);
@@ -28,7 +33,7 @@ export function collide(o, r, s) {
     if (d > 1e-6) { o.x = nx + dx / d * r; o.z = nz + dz / d * r; continue; }
     // centro dentro de la caja: salir por el lado más cercano que siga dentro del mapa
     const outs = [[b.x - hw - r, o.z], [b.x + hw + r, o.z], [o.x, b.z - hd - r], [o.x, b.z + hd + r]]
-      .filter(([x, z]) => Math.abs(x) <= MAP.x - r && Math.abs(z) <= MAP.z - r)
+      .filter(([x, z]) => Math.abs(x - cx) <= MAP.x - r && Math.abs(z) <= MAP.z - r)
       .sort((p, q) => Math.hypot(p[0] - o.x, p[1] - o.z) - Math.hypot(q[0] - o.x, q[1] - o.z));
     if (outs[0]) [o.x, o.z] = outs[0];
   }
@@ -47,6 +52,7 @@ export function stepPlayer(p, inp, s) {
   p.x += p.vx * STEP; p.z += p.vz * STEP;
   if (len > 0.15) p.a = Math.atan2(x, z);
   collide(p, BAL.radius, s);
+  crossDoor(p, BAL.radius, x);
   run('move', p, inp, s);
 }
 

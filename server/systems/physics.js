@@ -1,5 +1,5 @@
 // Objetos sueltos, lanzamientos y choques. Archivo de B.
-import { STEP, BAL, LAW, MAP, collide, edgeDist } from '../../shared/config.js';
+import { STEP, BAL, LAW, MAP, collide, edgeDist, roomOf } from '../../shared/config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -56,7 +56,8 @@ export const physics = {
       if (!i.air) continue;
       i.t += STEP; i.vy -= 18 * STEP;
       i.x += i.vx * STEP; i.y += i.vy * STEP; i.z += i.vz * STEP;
-      if (Math.abs(i.x) > MAP.x - 0.2) { i.x = Math.sign(i.x) * (MAP.x - 0.2); i.vx *= -0.5; }
+      const cx = roomOf(i).x, ix = i.x - cx;
+      if (Math.abs(ix) > MAP.x - 0.2) { i.x = cx + Math.sign(ix) * (MAP.x - 0.2); i.vx *= -0.5; }
       if (Math.abs(i.z) > MAP.z - 0.2) { i.z = Math.sign(i.z) * (MAP.z - 0.2); i.vz *= -0.5; }
       const p = this.players.find((q) => dist(q, i) < 0.9 && i.y < 2 && (q.id !== i.by || i.t > 0.45));
       if (p && !p.held) { p.held = i.k; this.emit('catch', p); gone(); continue; }
