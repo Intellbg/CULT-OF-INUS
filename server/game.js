@@ -2,6 +2,7 @@
 // No sabe nada de la red: recibe entradas y expone estado.
 import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf } from '../shared/config.js';
 import { religion } from './systems/religion.js';
+import { ritual } from './systems/ritual.js';
 import { days } from './systems/days.js';
 import { faith } from './systems/faith.js';
 import { votes } from './systems/votes.js';
@@ -137,4 +138,4 @@ export class Game {
 }
 
 // cada sistema añade sus métodos a Game: dentro de ellos, `this` es la partida
-for (const system of [religion, days, faith, votes, tasks, physics, chickens]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(system));
+for (const system of [religion, ritual, days, faith, votes, tasks, physics, chickens]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(system));

@@ -74,8 +74,8 @@ function best(p, list) {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stationC = (p, list) => list.map((o) => ({ kind: 'station', o, d: edgeDist(o, p), reach: 1 }));
 
-// estaciones utilizables ahora: en el ritual solo queda el altar
-const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && (isOpen(s) || (s.part === 'ritual' && st.type === 'altar')));
+// estaciones utilizables ahora: ninguna fuera de la jornada
+const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && isOpen(s));
 
 export function useTarget(p, s) {
   const open = isOpen(s);
@@ -89,7 +89,7 @@ export function useTarget(p, s) {
 }
 // ojo: el objetivo de una mancha es una copia; para cambiarla, búscala por id en s.items
 export function workTarget(p, s) {
-  return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))).map((c) => (c.o.type === 'altar' ? { ...c, reach: BAL.ritualRange - 1 } : c)),
+  return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))),
     // en el paso 1 de La Gran Prueba se le lanza algo: Espacio no sirve
     ...(isOpen(s) ? s.visitors.filter((v) => v.step !== 1) : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 })),
     ...(isOpen(s) ? list('targets', p, s) : []).map((o) => ({ kind: 'feature', o, d: edgeDist(o, p), reach: 1 })),

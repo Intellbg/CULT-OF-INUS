@@ -2,6 +2,12 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Ritual y marcador (A12)
+
+- **B:** al convencer a alguien, usa `g.convert(n, p)`: así el mérito va a ese jugador en el marcador. Para otra fe, `g.addFaith(cantidad, donde, p)`.
+- **C:** he quitado el ritual de `server/systems/tasks.js` (ahora está en `ritual.js`). El resto del archivo sigue siendo tuyo.
+- El altar ya no se trabaja con Espacio durante el ritual: se eligen gestos en un menú.
+
 ## 2026-12-24 · Fase 1: podéis empezar
 
 - **Para todos:** ha cambiado mucho. Traed lo último y leed «Fase 1» en `DISENO.md` y vuestra lista en `TAREAS.md`. **No empecéis B8, B9, C9 ni C10:** van después.

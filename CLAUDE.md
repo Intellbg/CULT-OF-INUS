@@ -56,7 +56,7 @@ Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y p
 
 ## Decisiones y datos
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
-- El ritual exige a todos los jugadores activos; quien lleva 12 s quieto no cuenta. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
+- El ritual espera a todos los jugadores activos (quien lleva 12 s quieto no cuenta); a 15 s del final empieza con los que haya. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
 - Las metas de fe (`dayGoals`) son provisionales y fáciles: los bots las superan siempre. Ajustar con personas.
 - Con Puertas abiertas, perder a un fiel resta 2 y no 8: con 8, los bots perdían siempre, porque entra y sale mucha gente.
 

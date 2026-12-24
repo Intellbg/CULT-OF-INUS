@@ -1,4 +1,5 @@
 // Fe, seguidores y visitantes. Archivo de A.
+import { credit } from '../../shared/features/score.js';
 import { STEP, BAL, LAW, seatPos, visitorPos, run, mult } from '../../shared/config.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -31,17 +32,21 @@ export const faith = {
     return n;
   },
 
-  addFaith(v, o) {
+  /** `p`, si se pone, es el jugador que la ha conseguido: sale en el marcador */
+  addFaith(v, o, p) {
     if (!this.live) return;
     if (v > 0) v *= BAL.faithByPlayers[this.players.length] ?? 1;
-    this.faith = Math.max(0, this.faith + v);
+    this.faith = Math.max(0, this.faith + v); this.credit(p, v);
     if (o) this.emit('faith', o, { v: r2(v) });
   },
 
-  convert(v) {
+  credit(p, v) { credit(this, p, v); },
+
+  /** `p`: quién le ha convencido, para el marcador */
+  convert(v, p = this.players.find((q) => q.id === v.by)) {
     this.visitors = this.visitors.filter((q) => q !== v);
     if (!this.addFollower(v.id, v.name, 90, v.mod)) return;
-    this.stats.converts++; this.addFaith(BAL.convertFaith, v);
+    this.stats.converts++; this.addFaith(BAL.convertFaith, v, p);
     this.emit('convert', v, { n: v.name });
   },
 

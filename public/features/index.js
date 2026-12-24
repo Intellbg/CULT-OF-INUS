@@ -3,6 +3,7 @@
 // Ganchos (todos opcionales):
 //   hud(s, me)        texto HTML de tu cuadro, arriba a la izquierda ('' = oculto). me = tu jugador, con me.mod
 //   night(s, me)      texto HTML de tu cuadro en la pantalla de noche
+//   end(s, me)        texto HTML de tu cuadro en la pantalla final, al ganar o perder
 //   follower(f, s)    texto HTML junto al fiel, por ejemplo un icono        visitor(v, s)   lo mismo con un visitante
 //   npc(n, s)         lo mismo con la gente de g.npcs
 //   build(g, M)       solo zonas del mapa: adornos fijos, una vez. g ya está en el centro de tu zona: g.add(M.box(...))
@@ -25,6 +26,8 @@ import town from './town.js';
 import kitchen from './kitchen.js';
 import garden from './garden.js';
 import gods from './gods.js';
+import score from './score.js';
+import ritual from './ritual.js';
 import talk from './talk.js';
 import promises from './promises.js';
 import seeds from './seeds.js';
@@ -38,7 +41,7 @@ import upgrades from './upgrades.js';
 import guide from './guide.js';
 import summary from './summary.js';
 
-export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, talk, promises, seeds, soups, government, upgrades, summary };
+export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, score, ritual, talk, promises, seeds, soups, government, upgrades, summary };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

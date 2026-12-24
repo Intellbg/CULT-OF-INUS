@@ -140,7 +140,7 @@ function onSnap(m) {
 
 const PART_TOAST = {
   dawn: '🌅 Amanece. Repartíos las tareas', work: '☀️ ¡A trabajar!',
-  ritual: '🌇 ¡Ritual! Todos junto al altar, mantened Espacio',
+  ritual: '🌇 ¡Ritual! Todos junto a la estatua',
 };
 function onEvent(e) {
   const at = (t, c) => pop(t, e.x, e.z, c);
@@ -255,7 +255,7 @@ function hud() {
     <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
-    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p><button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
+    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
   }
   $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
   $('#lobby')?.addEventListener('click', (e) => { e.target.blur(); actions.push('lobby'); });
@@ -473,7 +473,7 @@ function draw(dt, t) {
       if (st.item === 'burnt') { h = '<div class="bub bad">💀</div>'; if (Math.random() < dt * 5) burst(st.x, st.z, '#2a2430', 1, 1.5); }
       else if (isMeal(st.item)) h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'} <small>×${st.n}</small></div>${bar(1 - st.prog, '#EF5350')}`;
       else if (st.item) h += bar(st.prog, '#FFC857');
-    } else if (st.type === 'altar') { y = 3.3; h = st.n && s.part === 'ritual' ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesMax}</i>`; }
+    } else if (st.type === 'altar') { y = 3.3; h = `<i>🕯️ ${st.n}/${BAL.candlesMax}</i>`; }
     else if (st.type === 'shop') y = 2.4;
     else if (st.prog > 0) h += bar(st.prog);
     setHTML(v.tag, h); project(v.tag, st.x, y, st.z);
@@ -488,7 +488,7 @@ function draw(dt, t) {
       : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
     hints.push([key('use', 'E'), what]);
   } else if (m.held) hints.push(['E', 'soltar']);
-  if (work) hints.push([key('work', 'Espacio'), work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
+  if (work) hints.push([key('work', 'Espacio'), work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : RECIPES[work.o.type].verb]);
   if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }

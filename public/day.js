@@ -25,7 +25,7 @@ export function todo(s) {
   switch (s.part) {
     case 'dawn': return 'Repartíos las tareas';
     case 'work': return 'Dad de comer a quien tenga hambre, captad fieles y rezad con ellos';
-    case 'ritual': return 'Todos a la zona de rezo 🙏 y mantened Espacio';
+    case 'ritual': return 'Todos junto a la estatua: haced los gestos que pide';
     case 'night': return s.vote ? 'Votad un dogma' : 'Leed el dogma y seguid';
   }
   return '';

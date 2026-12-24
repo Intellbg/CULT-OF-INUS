@@ -47,6 +47,8 @@ import kitchen from './kitchen.js';
 import garden from './garden.js';
 import pray from './pray.js';
 import gods from './gods.js';
+import score from './score.js';
+import ritual from './ritual.js';
 import talk from './talk.js';
 import promises from './promises.js';
 import seeds from './seeds.js';
@@ -57,7 +59,7 @@ import government from './government.js';
 import roles from './roles.js';
 import upgrades from './upgrades.js';
 
-export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, talk, promises, seeds, soups, events, government, roles, upgrades };
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, talk, promises, seeds, soups, events, government, roles, upgrades };
 export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };

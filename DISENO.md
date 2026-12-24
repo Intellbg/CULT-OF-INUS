@@ -12,7 +12,7 @@ Todos los números son provisionales hasta probarlos con personas.
 |---|---|---|---|
 | 🌅 Amanecer | 45 s | Noticias y reparto de tareas | ✅ vacío |
 | ☀️ Jornada | 4 min | Tareas, captar fieles, imprevistos | ✅ |
-| 🌇 Ritual | 45 s | Todos juntos en el altar: las velas del día se vuelven fe | ✅ |
+| 🌇 Ritual | 35 s | Gestos absurdos todos a la vez: las velas del día se vuelven fe | ✅ |
 | 🌙 Noche | 90 s | Resultados, compras y votación | ✅ solo votación |
 
 Amanecer y noche acaban antes si todos pulsan Enter. Los fieles solo pierden la fe en la jornada.
@@ -121,7 +121,7 @@ Clic izquierdo: lo que toque (coger, dejar o trabajar manteniendo). Clic derecho
 ## Fase 1: el corazón 🔨
 Números para empezar; se ajustan jugando.
 
-**Ritual con marcador** (A12). Dura menos y tiene un gesto absurdo que hacer a la vez. Al acabar, una lista dice quién ha dado más fe ese día.
+**Ritual con marcador** (A12) ✅. Con velas en la estatua y todos cerca, empieza solo. Tres rondas de 6 s con un menú de gestos: el que pide la estatua, cualquiera **menos** ese, y todos **el mismo** sin que se diga cuál. Según los aciertos, las velas dan entre el 50% y el 125% de su fe. Por la noche y al final sale cuánta fe ha dado cada uno.
 
 **Comida y charla** (B10). Sustituye a pedir con 1, 2 y 3 en la zona de rezo. A cada persona se le habla **una vez**:
 1. Si tiene hambre (🍲), primero hay que darle un plato. Sin eso no escucha.
