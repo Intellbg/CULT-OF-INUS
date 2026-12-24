@@ -32,7 +32,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 - [x] **C2. Pantalla de votación.**
 - [x] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
 - [x] **C4. Energía** (`stamina`). Correr cansa. Barra visible y aviso al agotarse. *Prueba: corre sin parar y mira qué pasa.*
-- [ ] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*
+- [x] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*
 
 ## Cuándo parar
 Con A3, B3 y C4 hechas, jugad los 3 días con gente de fuera **antes** de seguir. ¿Se ríen? ¿Discuten los dogmas? ¿Piden el día 4?
