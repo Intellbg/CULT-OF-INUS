@@ -19,10 +19,10 @@ function make({ scene, M }) {
 const title = (r) => {
   if (r.st === 'gather') return `<div class="bub">🎩 <small>Poneos en los puestos · ${Math.ceil(r.t)} s<br>Pulsad Espacio justo cuando salga ¡AHORA!</small></div>`;
   if (r.st === 'wait') return `<div class="bub">🤫 <small>${r.n}/${SHOW.rounds} · Esperad...</small></div>`;
-  if (r.st === 'now') return '<div class="bub bad" style="font-size:44px"><b>¡AHORA!</b></div>';
+  if (r.st === 'now') return '<div class="bub bad top" style="font-size:44px"><b>¡AHORA!</b></div>';
   if (r.st === 'show') { const ok = r.posts.filter((q) => q.mark === 'ok').length; return `<div class="bub">${ok === r.posts.length ? '😮' : ok ? '🤨' : '🙄'} <small>${ok} de ${r.posts.length}</small></div>`; }
   const [icon, name, text] = END[r.how];
-  return `<div class="bub"><span style="font-size:38px">${icon}</span><br>${name}<br><small>${text}</small></div>`;
+  return `<div class="bub top"><span style="font-size:38px">${icon}</span><br>${name}<br><small>${text}</small></div>`;
 };
 
 export default {

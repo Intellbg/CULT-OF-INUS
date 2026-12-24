@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · B13, B14 y B15 revisadas: B ha terminado su lista
+
+- **B:** las tres funcionan, enhorabuena. He cambiado poco: el menú de dioses se quita al votar y deja sitio al de roles, el resultado del milagro sale por encima de los demás globos y la ayuda desaparece al acabar. El inspector y los milagros ya salen en el periódico.
+- **C, dos cosas:** `extraCrop(p)` ya está en `shared/features/roles.js`; súmalo a `gives` al cosechar. Y si te apetece sonido, los milagros emiten `now` (sale ¡AHORA!) y `miracle` (el final).
+
 ## 2026-12-24 · Fase 2: podéis empezar
 
 - **Para todos:** olvidad lo de parar, seguimos. Leed «Fase 2» en `DISENO.md` y vuestra lista nueva en `TAREAS.md`.

@@ -28,6 +28,7 @@ export default {
     if (e.k === 'bump') add(g, g.players.find((p) => Math.hypot(p.x - e.x, p.z - e.z) < 0.02), 'bump');
     if (e.k === 'ate') add(g, g.players.find((p) => p.id === e.id), 'eat');
     if (e.k === 'inspector') n[e.how] = (n[e.how] ?? 0) + 1;
+    if (e.k === 'miracle') n[`miracle-${e.how}`] = (n[`miracle-${e.how}`] ?? 0) + 1;
     if (e.k === 'answer') { const k = e.good ? 'right' : 'wrong'; n[k] = (n[k] ?? 0) + 1; }
   },
   tick(g) {
@@ -48,6 +49,8 @@ export function front(s) {
     [n.burnt ?? 0, 4, many(n.burnt, 'Los bomberos ya saludan al cocinero por su nombre', 'Queman # ollas y lo llaman incienso')],
     [st.converts, 1, many(st.converts, 'Solo una persona pica: su madre está preocupada', '# personas se unen tras una charla de diez segundos')],
     [n.right ?? 0, 2, many(n.right, 'Cumplen una promesa por primera vez en la historia', 'Recuerdan # promesas: expertos investigan cómo')],
+    [n['miracle-great'] ?? 0, 5, 'Milagro confirmado: tres testigos y un secador'],
+    [n['miracle-bad'] ?? 0, 5, 'Se ve la cuerda en pleno milagro: el público pide que le devuelvan la fe'],
     [n.soup ?? 0, 4, 'Un inspector sale del templo con la boca llena y el informe vacío'],
     [n.ignored ?? 0, 4, 'Inspector ignorado: «Estuve 40 segundos mirando una pared»'],
     [n.dirty ?? 0, 4, 'Sanidad visita el templo y sale con las botas pegadas al suelo'],

@@ -76,7 +76,8 @@ export default {
   },
 
   targets(p, s) {
-    if (running(s)) return s.mod.miracles.run.posts.map((_, i) => ({ x: TRICKS[i].x, z: TRICKS[i].z, w: 0.6, d: 0.6, feature: 'miracles', id: TRICKS[i].id, verb: 'hacer el truco cuando salga ¡AHORA!' }));
+    const r = running(s);
+    if (r) return r.st === 'end' ? [] : r.posts.map((_, i) => ({ x: TRICKS[i].x, z: TRICKS[i].z, w: 0.6, d: 0.6, feature: 'miracles', id: TRICKS[i].id, verb: 'hacer el truco cuando salga ¡AHORA!' }));
     return available(s) && crowd(s) ? [{ ...BOX, feature: 'miracles', id: 'box', verb: 'preparar un milagro' }] : [];
   },
   work(p, o, rate, g) {
