@@ -1,7 +1,7 @@
 // Pollos. Archivo de B.
-import { STEP, BAL, collide, isMeal } from '../../shared/config.js';
+import { STEP, BAL, collide, isMeal, ITEMS } from '../../shared/config.js';
 
-const FOOD = { has: (k) => ['turnip', 'chopped'].includes(k) || isMeal(k) };
+const FOOD = { has: (k) => !!ITEMS[k]?.cropOf || !!ITEMS[k]?.cutOf || isMeal(k) };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const chickens = {

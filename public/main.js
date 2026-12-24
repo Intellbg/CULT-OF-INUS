@@ -8,6 +8,7 @@ import { VIEWS, view, html, boxes } from './features/index.js';
 import { initMenu, updateMenu, choose, closeMenu } from './menu.js';
 import { religionCard } from './religion.js';
 import { esc } from './text.js';
+import { canEat } from '/shared/features/soups.js';
 import { entry, lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
@@ -489,6 +490,7 @@ function draw(dt, t) {
     hints.push([key('use', 'E'), what]);
   } else if (m.held) hints.push(['E', 'soltar']);
   if (work) hints.push([key('work', 'Espacio'), work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : RECIPES[work.o.type].verb]);
+  if (canEat(m, s)) hints.push(['R', 'comértela']);
   if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }
