@@ -1,8 +1,9 @@
-// Tienda de la plaza: reglas. De momento solo vende nabos, en un menú; aquí irán las semillas. Tarea C11.
+// Tienda de la plaza: reglas. Vende, en un menú, las semillas de PLANTS (shared/tasks.js). Tarea C11.
 import { costOf } from '../religion.js';
+import { PLANTS } from '../tasks.js';
 import { STALLS } from './town.js';
 
-export const GOODS = { turnip: { price: 3 } }; // lo que se vende y su precio, sin descuentos
+export const GOODS = Object.fromEntries(Object.entries(PLANTS).map(([id, p]) => [id, { price: p.seed }])); // planta -> precio de su semilla, sin descuentos
 export const REACH = 1; // metros hasta el borde del puesto
 
 /** ¿Está en el puesto y puede comprar? Vale para la partida y para la pantalla */
@@ -14,6 +15,6 @@ export default {
     if (!Object.hasOwn(GOODS, id) || !atShop(p, g)) return;
     const price = costOf(g, GOODS[id].price);
     if (g.money < price) { g.emit('nope', p); return; }
-    g.money -= price; p.held = id; g.emit('done', STALLS.buy);
+    g.money -= price; p.held = 'seed_' + id; g.emit('done', STALLS.buy);
   },
 };

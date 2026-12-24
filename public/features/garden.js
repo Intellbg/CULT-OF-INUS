@@ -1,8 +1,28 @@
-// El huerto: pantalla. Almacén con los nabos a la vista, camino y adornos. Tarea C8.
+// El huerto: pantalla. Lo que crece en cada parcela, almacén con los nabos a la vista, camino y adornos. Tareas C8 y C12.
+import { PLANTS, STATIONS, plantOf } from '../../shared/tasks.js';
+import { isLocked } from '../../shared/features/zones.js';
 import { STORE } from '../../shared/features/garden.js';
 import { room } from '../../shared/rooms/index.js';
 
 let turnips = null; // los 12 huecos del almacén
+const PLOTS = STATIONS.map((st, i) => ({ st, i, key: '', g: null })).filter(({ st }) => st.type === 'garden');
+
+/** Una parcela: planta en su tamaño de ahora, que brilla al estar lista, y cartel */
+function plot(o, { s, scene, M, t, sign }) {
+  const { st, i } = o, q = s.stations[i], id = isLocked(st, s) ? '' : plantOf(q), p = PLANTS[id];
+  const done = p ? Math.max(0, Math.min(1, 1 - q.grow / (q.mod?.time ?? p.grow))) : 0, stage = done >= 1 ? 2 : done >= 0.5 ? 1 : 0, key = p ? id + stage : '';
+  if (o.key !== key) {
+    if (o.g) scene.remove(o.g);
+    o.key = key; o.g = p ? M.crop(id, stage) : null;
+    if (o.g) {
+      o.g.position.set(st.x, 0, st.z); scene.add(o.g);
+      if (stage === 2) for (const x of [-1, 1]) for (const z of [-1, 1]) o.g.add(M.ball(0.07, '#FFE680', x * 0.68, 0.62, z * 0.68, 1.5));
+    }
+  }
+  if (o.g && stage === 2) o.g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.07;
+  if (id === '') return; // zona cerrada
+  sign('plot' + i, !p ? '<i>Vacía: planta una semilla 🌰</i>' : stage === 2 ? `<i>✨ ${p.icon}</i>` : `<i>${p.icon}</i><div class="bar"><b style="width:${Math.round(done * 100)}%"></b></div>`, st.x, 0, st.z + st.d / 2 + 0.3);
+}
 
 export default {
   build(g, M) {
@@ -18,7 +38,9 @@ export default {
     }
   },
 
-  draw({ s, scene, M, me, sign }) {
+  draw(api) {
+    const { s, scene, M, me, sign } = api;
+    for (const o of PLOTS) plot(o, api);
     const stock = s.mod.garden?.stock ?? 0;
     turnips ??= Array.from({ length: STORE.max }, (_, i) => {
       const n = M.item('turnip'); n.scale.setScalar(0.75);
