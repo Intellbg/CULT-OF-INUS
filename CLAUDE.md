@@ -4,11 +4,12 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 
 ## Antes de programar
 - Lee `DISENO.md` (qué es el juego) y `TAREAS.md` (qué toca y **de quién es cada archivo**).
+- Lee `mensajes/`: avisos entre A, B y C. Escribe solo en el archivo de tu persona.
 - Trabajan 3 personas (A, B, C), cada una con su Claude. Si no sabes con quién hablas, pregúntalo.
-- Toca solo los archivos de esa persona. Si hace falta otro, para y dilo.
+- Toca solo los archivos de esa persona. Si hace falta otro, pídelo en `mensajes/` y dilo.
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
 - No programan: explica sencillo, y al acabar di cómo probarlo jugando.
-- Nunca `push --force` ni commits directos en `main`.
+- Sin pull requests: al acabar, trae `origin/main` a tu rama, pasa `npm test` y, si todo va bien y se ha probado jugando, `git push origin HEAD:main`. Nunca `push --force`.
 
 ## Arquitectura
 - `shared/`: datos y movimiento, iguales en servidor y cliente. No meter red ni gráficos. Todo se importa desde `config.js`, que reúne `balance.js` (números y partes del día), `dogmas.js` y `tasks.js` (objetos, estaciones, recetas).
@@ -32,6 +33,7 @@ Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y p
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
 - El ritual exige a todos los jugadores activos; quien lleva 12 s quieto no cuenta. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
 - Las metas de fe (`dayGoals`) son provisionales y fáciles: los bots las superan siempre. Ajustar con personas.
+- Con Puertas abiertas, perder a un fiel resta 2 y no 8: con 8, los bots perdían siempre, porque entra y sale mucha gente.
 
 ## Paso a Godot (si divierte)
 Conservar reglas y números de `shared/` como Resources, y el esquema host autoritativo + entradas. Rehacer escenas y red.
