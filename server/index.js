@@ -10,15 +10,16 @@ import { STEP } from '../shared/config.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOUNTS = [['/shared/', 'shared'], ['/vendor/', 'node_modules/three'], ['/', 'public']];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const ACTIONS = new Set(['use', 'throw', 'emote', 'v0', 'v1', 'start']);
+const ACTIONS = new Set(['use', 'throw', 'emote', 'v0', 'v1', 'start', 'dev-next', 'dev-faith', 'dev-money']);
 const num = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 export function parseInput(m) {
   return { s: Number.isSafeInteger(m.s) ? m.s : 0, x: num(m.x), z: num(m.z), r: !!m.r, w: !!m.w, a: ACTIONS.has(m.a) ? m.a : null };
 }
 
-export function createServer() {
+export function createServer({ dev = false } = {}) {
   const game = new Game();
+  game.dev = dev;
   const info = { url: '' };
 
   const server = http.createServer(async (req, res) => {
@@ -78,6 +79,7 @@ export function createServer() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const port = await createServer().listen(Number(process.env.PORT) || 3456);
-  console.log(`CULT INC. en http://localhost:${port}`);
+  const dev = process.argv.includes('--dev');
+  const port = await createServer({ dev }).listen(Number(process.env.PORT) || 3456);
+  console.log(`CULT INC. en http://localhost:${port}${dev ? '  (modo de pruebas: 7 pasar de parte, 8 +50 de fe, 9 +20 $)' : ''}`);
 }

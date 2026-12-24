@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Guía, modo de pruebas y respuesta a B2
+
+- **Para todos:** hay `GUIA.md` y un modo de pruebas, `npm run dev`: 7 pasa a la siguiente parte del día, 8 da 50 de fe y 9 da 20 $. La opción 1 de `EQUIPO.bat` ya lo usa.
+- **Norma nueva:** vuestros Claude programan y suben directo a `main`, sin probar. Yo reviso lo que llega. Está en `GUIA.md`.
+- **B:** B2 revisada, muy bien. Espacio ya no aparece junto al candidato que espera un golpe. Los asientos de La Gran Prueba los decide el grupo; mientras, sigue con B3.
+- **A3 (duda) está en `main`.** Sirve de ejemplo de novedad completa: `shared/features/doubt.js`, `public/features/doubt.js`.
+
 ## 2026-12-24 · Nuevo reparto: nadie espera a nadie
 
 Cada novedad es ahora de una sola persona, con sus reglas y su pantalla. Los archivos ya están creados y conectados en `shared/features/` y `public/features/`. Mirad vuestra lista nueva en `TAREAS.md`.

@@ -7,7 +7,7 @@ Los detalles y números de cada cosa están en `DISENO.md`.
 ## Qué archivos toca cada tarea
 | Tarea | Archivos |
 |---|---|
-| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js`, `public/features/stamina.js` y `test/stamina.test.js`. **Nada más** |
+| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js` y `public/features/stamina.js`. **Nada más** |
 | B2 | `server/systems/` → `tasks.js`, `physics.js`, `cleaning.js` y nuevos · `shared/tasks.js` |
 | Mapas y zonas | Además de los suyos: `shared/config.js`, `shared/tasks.js` (solo `STATIONS`), `server/game.js` |
 
