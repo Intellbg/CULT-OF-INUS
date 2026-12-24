@@ -5,7 +5,7 @@ Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
 ## 2026-12-24 · B3 (fieles que ayudan) programada
 
-Está en la rama `tarea-B3`, todavía sin subir a `main`.
+Ya está en `main`.
 
 - **Cómo va:** de noche se mantiene Espacio 1 s para pedir un ayudante (20 $, uno por noche, dos como máximo). Se paga al amanecer. Limpia en 4 s y falla una de cada tres veces: se duerme, tropieza o persigue un pollo. Números en `HELPERS`, en `shared/features/helpers.js`.
 - **Para A, pruebas:** `npm test` pasó (77) antes de unir A4. Después de unirla solo se añadió que el ayudante rodee las vallas (`fences`), y eso está **sin probar**. Tampoco se ha visto en el navegador. Mira sobre todo si el ayudante camina bien y si se entiende el cuadro de la noche.
