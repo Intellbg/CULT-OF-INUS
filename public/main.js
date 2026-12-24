@@ -4,7 +4,8 @@ import {
   ROOMS, DOOR, roomOf, room, isLocked, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
 } from '/shared/config.js';
 import * as M from './models.js';
-import { VIEWS, view, html, boxes } from './features/index.js';
+import { running } from '/shared/features/miracles.js';
+import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { initMenu, updateMenu, choose, closeMenu } from './menu.js';
 import { religionCard } from './religion.js';
 import { esc } from './text.js';
@@ -158,10 +159,20 @@ function onEvent(e) {
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
     case 'ritual': toast(say(`${symbolOf(snap).icon} «${symbolOf(snap).sound}» {Dios} os escucha`, snap)); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
-    case 'part': lastVote = null; if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
-    case 'law': flash = 1; lastVote = e.by && e.opts ? e : null; break;
+    case 'part': lastVote = null; if (e.part === 'night') { resultUntil = performance.now() + 7000; lawUntil = 0; } if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
+    case 'law': flash = 1; lawUntil = performance.now() + 5000; lastVote = e.by && e.opts ? e : null; break;
   }
 }
+// la noche va por pasos: 'result' (cómo ha ido) -> 'law' (votar y ver qué ha salido) -> 'ready' (preparar mañana)
+let resultUntil = 0, lawUntil = 0;
+const nightStep = () => (snap?.phase !== 'play' || snap.part !== 'night' ? '' : performance.now() < resultUntil ? 'result' : snap.vote || performance.now() < lawUntil ? 'law' : 'ready');
+/** Enter o el botón: pasa al paso siguiente o, si ya no hay más, avisa de que está listo */
+function advance() {
+  const step = nightStep();
+  if (step === 'result') resultUntil = 0; else if (step === 'law') { if (!snap.vote) lawUntil = 0; } else actions.push('start');
+}
+const NOTICES = ['government', 'promises', 'miracles', 'kitchen', 'temple', 'town', 'events', 'gods']; // a la derecha, lo más urgente primero
+const STATUS = Object.keys(VIEWS).filter((id) => !NOTICES.includes(id));
 let toastT, flash = 0;
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { e.style.opacity = 0; }, ms); }
 function pop(t, x, z, c = '#fff') {
@@ -207,10 +218,11 @@ function night(s) {
   const on = s.phase === 'play' && s.part === 'night';
   $('#night').style.display = on ? 'grid' : 'none';
   if (!on) return;
+  const step = nightStep(); $('#night').dataset.step = step;
   const n = nightInfo(s), mine = s.players.find((p) => p.id === me);
   $('#nt').textContent = n.title; $('#ng').textContent = n.goal; $('#ng').className = n.ok ? 'g' : 'r';
   $('#vq').textContent = s.vote ? n.ask : n.law ? '📜 Nuevo dogma, para siempre' : '';
-  $('#vt').textContent = s.vote ? `Pulsa 1 o 2 · ${s.vote.t}s` : '';
+  $('#vt').textContent = s.vote ? `Paso 2 de 3 · Pulsa 1 o 2 · ${s.vote.t}s` : '';
   $('#vote').style.display = s.vote ? 'grid' : 'none';
   if (s.vote) document.querySelectorAll('#vote button').forEach((b, i) => {
     const c = COMMANDMENTS[s.vote.opts[i]];
@@ -226,14 +238,14 @@ function night(s) {
   });
   // votando, solo quien falta: los demás ya salen en su opción
   names($('#who'), n.players.filter((p) => !s.vote || !p.done), (p) => (p.done ? '✅ ' : '⏳ '));
-  const b = $('#next'); b.style.display = s.vote ? 'none' : ''; b.disabled = !!mine?.ready;
-  b.textContent = mine?.ready ? 'Esperando a los demás...' : 'Seguir (Enter)';
+  const b = $('#next'); b.style.display = step === 'law' && s.vote ? 'none' : ''; b.disabled = step === 'ready' && !!mine?.ready;
+  b.textContent = step === 'ready' && mine?.ready ? 'Esperando a los demás...' : 'Seguir (Enter)';
 }
-$('#next').addEventListener('click', (e) => { actions.push('start'); e.target.blur(); });
+$('#next').addEventListener('click', (e) => { advance(); e.target.blur(); });
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
-  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxes('hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#nightmods'), s.part === 'night' ? boxes('night', s, mine) : ''); }
-  if (mine) { updateMenu(s, mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
+  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
+  if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
   $('#fn').textContent = `${symbolOf(s).icon} ${s.religion.name}`;
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
@@ -242,7 +254,7 @@ function hud() {
   $('#todo').textContent = part ? todo(s) : ''; track(s); night(s);
   $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${s.seats}`);
-  setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small></div>`; }).join(''));
+  setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}${s.part === 'dawn' ? `<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small>` : ''}</div>`; }).join(''));
   const key = s.phase + link + s.players.length;
   if (key === panelKey) return;
   panelKey = key;
@@ -253,7 +265,7 @@ function hud() {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
-    <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua calma a quien espera</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
@@ -280,9 +292,9 @@ addEventListener('keydown', (e) => {
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (!e.repeat) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-    if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code]) actions.push(KEYS[e.code]);
+    if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code] && !(nightStep() === 'result' && KEYS[e.code][0] === 'v')) actions.push(KEYS[e.code]);
     if (e.code === 'Escape') closeMenu();
-    if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); actions.push('start'); }
+    if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); advance(); }
   }
   keys.add(e.code);
 });
@@ -305,13 +317,13 @@ const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 12: 'v2', 14: 'v0', 15: 'v1', 9:
 let padOld = {};
 function readInput() {
   const k = (...c) => c.some((q) => keys.has(q));
-  const i = { x: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), z: k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'), r: k('ShiftLeft', 'ShiftRight'), w: k('Space') || mouseWork };
+  const i = { x: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), z: k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'), r: k('ShiftLeft', 'ShiftRight'), w: (k('Space') || mouseWork) && !['result', 'law'].includes(nightStep()) };
   const g = document.hasFocus() && [...(navigator.getGamepads?.() ?? [])].find((q) => q?.connected);
   if (g) {
     if (Math.hypot(g.axes[0], g.axes[1]) > 0.2) { i.x = g.axes[0]; i.z = g.axes[1]; }
     const b = (n) => !!g.buttons[n]?.pressed;
     i.r ||= b(5) || b(7); i.w ||= b(2);
-    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || canStart()) && !(PAD[n][0] === 'v' && choose(Number(PAD[n][1])))) actions.push(PAD[n]); padOld[n] = b(n); }
+    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || canStart()) && !(PAD[n][0] === 'v' && choose(Number(PAD[n][1])))) { if (PAD[n] === 'start') advance(); else if (!(nightStep() === 'result' && PAD[n][0] === 'v')) actions.push(PAD[n]); } padOld[n] = b(n); }
   }
   return i;
 }
@@ -407,32 +419,34 @@ function draw(dt, t) {
 
   // los seguidores y visitantes caminan en el cliente hasta su sitio
   const npc = (o, visitor) => {
-    const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85 }));
-    if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85 }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
+    const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85, age: o.mod?.ages?.kind }));
+    if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85, age: o.mod?.ages?.kind }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
     e.v = visitor;
     // los visitantes entran por la puerta de la plaza
     if (e.x === null) { e.x = visitor ? 0 : o.x; e.z = visitor ? 7.4 : o.z; }
+    if (Math.abs(o.x - e.x) > 20) { e.x = o.x; e.z = o.z; } // viene de otra zona
     const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
-    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : Math.PI * 0.12, k);
-    animate(e, m, dt, t, !visitor && o.zeal < 30, false);
+    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : o.z < 0.6 ? Math.PI : 0.2, k);
+    animate(e, m, dt, t, false, false);
     return e;
   };
+  // de cada fiel solo se cuenta algo si lo tienes al lado; en un milagro, nada
+  const show = !!running(s), close = s.followers.map((f) => [Math.hypot(f.x - sim.x, f.z - sim.z), f]).sort((a, b) => a[0] - b[0])[0];
   for (const f of s.followers) {
-    const e = npc(f, false), h = f.zeal;
-    label(e, html('follower', f, s) + (h < BAL.zealLow ? `<div class="bub ${h < 30 ? 'bad' : ''}">${h < 30 ? '😠' : '😕'}</div>${bar(h / 100, h < 30 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
-    if (f.z > 4.5) project(e.tag, e.x, 0, e.z + 0.75); // segunda fila: debajo, para no tapar a la primera
+    const e = npc(f, false), by = close[1] === f && close[0] < 1.4;
+    label(e, show ? '' : html('follower', f, s, by), 2);
   }
   for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
 
   for (const n of s.npcs) {
-    const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85 }));
+    const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85, age: n.mod?.ages?.kind }));
     e.v = true; // si se une al culto, cambia de ropa
     if (e.x === null) { e.x = n.x; e.z = n.z; }
     const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4); // de una zona a otra, de golpe
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
     e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : 0.2, k);
-    animate(e, d > 20 ? 0 : m, dt, t, false, false); label(e, html('npc', n, s), 2);
+    animate(e, d > 20 ? 0 : m, dt, t, false, false); label(e, show && roomOf(n).id === 'temple' ? '' : html('npc', n, s), 2);
   }
 
   for (const c of s.chickens) {

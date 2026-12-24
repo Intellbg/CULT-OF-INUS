@@ -1,6 +1,7 @@
 // La cocina: pantalla. Raciones a la vista junto a cada olla, luz en el suelo según cómo esté y aviso desde cualquier zona. Tarea C7.
 import { ITEMS, PLANTS, STATIONS, isMeal } from '../../shared/tasks.js';
 import { BAL } from '../../shared/balance.js';
+import { CHAIRS } from '../../shared/features/temple.js';
 import { isLocked } from '../../shared/features/zones.js';
 
 const POTS = STATIONS.map((st, i) => ({ st, i })).filter(({ st }) => st.type === 'pot');
@@ -26,13 +27,14 @@ function make(scene, M, st) {
 
 export default {
   build(g, M) {
-    g.add(M.box(6.4, 0.04, 1.9, '#a8433a', 0, 0.02, 0.3)); // alfombra bajo la mesa
-    for (const x of [-4.2, 2.9]) { // estantes con tarros en la pared del fondo
+    g.add(M.box(6.4, 0.04, 1.9, '#a8433a', -2.5, 0.02, 0.3), M.box(7, 0.04, 4.6, '#5b7a6a', 4.9, 0.02, 1.2)); // alfombra bajo la mesa
+    for (const x of [-6.7, 0.4]) { // estantes con tarros en la pared del fondo
       g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -4.1));
       ['#56D6A0', '#EF5350', '#FFC857', '#c99bff'].forEach((c, i) => g.add(M.cyl(0.18, 0.18, 0.36, c, x - 0.81 + i * 0.54, 1.68, -4.1), M.cyl(0.12, 0.12, 0.08, '#6b432c', x - 0.81 + i * 0.54, 1.9, -4.1)));
     }
+    for (const [x, z] of CHAIRS) g.add(M.cyl(0.3, 0.26, 0.12, '#a8693f', x, 0.3, z), M.cyl(0.08, 0.1, 0.3, '#8a5a35', x, 0.12, z));
     // barriles: cortan el paso en rooms/kitchen.js. En la otra esquina va la nevera (storage.js)
-    for (const x of [5.1, 5.9]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 3.4), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 3.4));
+    for (const x of [7.6, 8.4]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 3.4), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 3.4));
   },
 
   hud(s) {

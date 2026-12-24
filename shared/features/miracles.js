@@ -14,16 +14,16 @@ export const SHOW = {
 };
 // los puestos y lo que dice el público cuando se pulsa antes de tiempo o no se pulsa
 export const TRICKS = [
-  { id: 'rope', icon: '🪢', name: 'Cuerda', ...place('temple', -1.5, 1.6), early: '🙈 «¡He visto una cuerda!»', miss: '😶 «La estatua ni se mueve»' },
-  { id: 'smoke', icon: '💨', name: 'Humo', ...place('temple', 1.5, 1.6), early: '🙈 «¿Eso es un secador?»', miss: '😶 «¿Y el humo?»' },
-  { id: 'voice', icon: '🎺', name: 'Voz', ...place('temple', 0, 2.1), early: '🙈 «¡Hay alguien con un embudo!»', miss: '😶 «Se ha quedado sin voz»' },
+  { id: 'rope', icon: '🪢', name: 'Cuerda', ...place('temple', -2.3, -4.5), early: '🙈 «¡He visto una cuerda!»', miss: '😶 «La estatua ni se mueve»' },
+  { id: 'smoke', icon: '💨', name: 'Humo', ...place('temple', 2.3, -4.5), early: '🙈 «¿Eso es un secador?»', miss: '😶 «¿Y el humo?»' },
+  { id: 'voice', icon: '🎺', name: 'Voz', ...place('temple', 0, -4.2), early: '🙈 «¡Hay alguien con un embudo!»', miss: '😶 «Se ha quedado sin voz»' },
 ];
-export const BOX = { ...place('temple', 0, -3.6), w: 0.9, d: 0.7 };
+export const BOX = { ...place('temple', 3.9, -6), w: 0.9, d: 0.7 };
 const ALTAR = STATIONS.find((s) => s.type === 'altar');
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const working = (s) => s.phase === 'play' && s.part === 'work';
-const praying = (s) => s.npcs.filter((n) => n.mod?.temple?.st === 'pray');
+const praying = (s) => s.npcs.filter((n) => n.mod?.temple?.st === 'wait');
 export const crowd = (s) => praying(s).length >= SHOW.prayers || s.followers.length >= SHOW.followers;
 /** El milagro en marcha, o null */
 export const running = (s) => (working(s) && s.mod.miracles?.run) || null;
@@ -52,7 +52,7 @@ function finish(g, r) {
     for (const f of g.followers) f.zeal = 100;
     for (const n of praying(g)) {
       if (g.followers.length >= g.seats) break;
-      g.npcs = g.npcs.filter((q) => q !== n); n.mod = {}; g.convert(n);
+      g.npcs = g.npcs.filter((q) => q !== n); n.mod = { ages: n.mod.ages }; g.convert(n);
     }
   }
   if (r.how === 'bad') g.mod.doubt.now = Math.min(100, g.mod.doubt.now + SHOW.doubt);

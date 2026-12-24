@@ -11,7 +11,7 @@ export const tasks = {
   use(p) {
     const t = useTarget(p, this);
     if (p.held) {
-      if (t?.kind === 'station') { if (this.put(t.o, p.held)) this.spend(p); }
+      if (t?.kind === 'station') { if (this.put(t.o, p.held, p)) this.spend(p); }
       else if (t?.kind === 'person') { this.feed(t.o, p); this.spend(p); }
       // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer
       else if (this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
@@ -29,9 +29,10 @@ export const tasks = {
   /** Se acaba lo que lleva en la mano; si le quedan platos en la bandeja, solo uno */
   spend(p) { if (p.more > 0) p.more--; else p.held = null; },
 
-  put(st, k) {
+  put(st, k, p) {
     if (!accepts(st, k) || isLocked(st, this)) return false;
     if (st.type === 'altar') st.n++;
+    else if (st.type === 'table') (st.mod.dishes ??= []).push({ k, by: p?.id });
     else if (st.type === 'garden') {
       if (plantOf(st) && st.grow <= 0) this.spawn(plantOf(st), st.x, st.z + st.d / 2 + 0.4); // lo que ya estaba listo no se pierde
       this.plant(st, ITEMS[k].seedOf); st.prog = 0;

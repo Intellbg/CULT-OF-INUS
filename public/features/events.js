@@ -11,6 +11,6 @@ export default {
   draw({ s, sign, me, dt }) {
     trip -= dt;
     const e = s.part === 'dawn' && EVENTS[s.mod.events?.now];
-    if (e && roomOf(me).id === 'temple') sign('event', `<div class="bub"><span style="font-size:38px">${e.icon}</span><br>${e.name}<br><small>${e.text}</small></div>`, altar.x, 4.2, altar.z);
+    if (e && roomOf(me).id === 'temple') sign('event', `<div class="bub"><span style="font-size:38px">${e.icon}</span><br>${e.name}<br><small>${e.text}</small></div>`, altar.x, 0.5, 5.4);
   },
 };

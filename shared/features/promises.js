@@ -16,7 +16,7 @@ export const PROMISE = {
   reach: 2,                       // a qué distancia se les contesta
   faith: 4, zeal: 20, doubt: 5,   // fe por acertar; al fallar, en cuánto se queda su fe y cuánto sube la duda
 };
-const STAND = place('temple', 0, 2.6); // donde se levanta a preguntar: el pasillo
+const STAND = place('temple', 0, 1.4); // donde se levanta a preguntar: el pasillo
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function shuffle(g, list) {

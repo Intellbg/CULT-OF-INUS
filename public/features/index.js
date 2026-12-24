@@ -51,5 +51,7 @@ export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');
 /** Menús que tocan ahora, uno por novedad como mucho. Los enseña ../menu.js, de uno en uno */
 export const menu = (...args) => Object.entries(VIEWS).flatMap(([id, v]) => { const m = v.menu?.(...args); return m ? [{ ...m, id }] : []; });
+/** Los cuadros de las novedades de `ids`, en ese orden y como mucho `max` */
+export const boxesOf = (ids, max, hook, ...args) => ids.map((id) => VIEWS[id][hook]?.(...args)).filter(Boolean).slice(0, max).map((h) => `<div class="card">${h}</div>`).join('');
 /** Un cuadro por novedad, para que ninguna pise a otra */
 export const boxes = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args)).filter(Boolean).map((h) => `<div class="card">${h}</div>`).join('');

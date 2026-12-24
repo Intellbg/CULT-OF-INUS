@@ -15,7 +15,7 @@ export const days = {
     this.mod.ritual = null;
     // sin velas, siempre aparece una medio gastada en un cajón: así nunca falta el ritual
     if (part === 'ritual') { const altar = this.stations.find((s) => s.type === 'altar'); altar.n = Math.max(1, altar.n); }
-    if (part === 'ritual') this.visitors = [];
+    if (part === 'ritual') { this.visitors = []; run('evening', this); }
     if (part === 'night') this.openVote();
     this.emit('part', null, { part });
     if (part === 'dawn' || part === 'night') run(part, this);

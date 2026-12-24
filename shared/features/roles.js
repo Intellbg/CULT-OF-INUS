@@ -6,7 +6,7 @@ import { EFFECT, hasPower } from './soups.js';
 export const ROLES = {
   leader: { icon: '👑', name: 'Líder', text: 'Rezas el doble de fuerte' },
   logistics: { icon: '📦', name: 'Logística', text: 'Corres un 15% más' },
-  marketing: { icon: '📣', name: 'Marketing', text: 'Ves siempre el carácter de la gente' },
+  marketing: { icon: '📣', name: 'Marketing', text: 'Ves el carácter de la gente y descartas una zona' },
   janitor: { icon: '🧹', name: 'Conserje', text: 'Limpias las manchas el triple de rápido' },
 };
 // levels: lo que da cada nivel; para el segundo hace falta el primero

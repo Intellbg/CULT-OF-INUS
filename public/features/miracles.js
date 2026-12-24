@@ -32,7 +32,7 @@ export default {
     discs.forEach((m, i) => { m.visible = !!r && r.st !== 'end' && i < r.posts.length; });
     if (roomOf(me).id !== 'temple') return;
     if (!r) {
-      if (available(s)) sign('miracle-box', `<i>📦 Caja de trucos${crowd(s) ? '' : `<br><small>Falta público: ${SHOW.prayers} rezando o ${SHOW.followers} fieles</small>`}</i>`, BOX.x, 1.2, BOX.z);
+      if (available(s)) sign('miracle-box', `<i>📦 Caja de trucos${crowd(s) ? '' : `<br><small>Falta público: ${SHOW.prayers} en la entrada o ${SHOW.followers} fieles</small>`}</i>`, BOX.x, 1.2, BOX.z);
       return;
     }
     sign('miracle', title(r), ALTAR.x, 4.2, ALTAR.z);

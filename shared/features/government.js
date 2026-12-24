@@ -13,7 +13,7 @@ export const VISIT = {
 // last: no ofrece nada en los últimos segundos de la jornada; si no, el trato saldría gratis
 export const DEAL = { followers: 8, at: 30, last: 90, wait: 60, money: 25, faith: 0.5 };
 
-const DOOR = place('temple', 0, 7.1), SPOT = place('temple', -5, -0.8); // por donde entra el inspector y donde espera
+const DOOR = place('temple', 0, 7.1), SPOT = place('temple', -5.2, 1.2); // por donde entra el inspector y donde espera
 const HALL = place('town', -6.7, 2.7); // la puerta del ayuntamiento
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

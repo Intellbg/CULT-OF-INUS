@@ -5,7 +5,7 @@ export default {
   id: 'temple', icon: '🙏', name: 'Rezo', floor: ['#d9a873', '#cf9a64'], wall: '#8a62c4',
   size: [13, 15],
   stations: [
-    ['altar', 0, -1, 2, 2],
+    ['altar', 0, -5.9, 2, 2],
   ],
   solids: [],
 };

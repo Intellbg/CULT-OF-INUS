@@ -47,7 +47,8 @@ export function texture(k, put) {
 }
 const group = (...m) => { const g = new THREE.Group(); g.add(...m); return g; };
 
-export function person(color, { hood = true, scale = 1 } = {}) {
+export function person(color, { hood = true, scale = 1, age = 'adult' } = {}) {
+  if (age === 'young') scale *= 0.8;
   const skin = '#ffd9b0';
   const footL = ball(0.13, '#4a3427', -0.15, 0.1, 0.05), footR = ball(0.13, '#4a3427', 0.15, 0.1, 0.05);
   const handL = ball(0.14, skin, -0.42, 0.55, 0.12), handR = ball(0.14, skin, 0.42, 0.55, 0.12);
@@ -56,6 +57,12 @@ export function person(color, { hood = true, scale = 1 } = {}) {
   if (hood) { const h = ball(0.44, color, 0, 1.14, -0.08); const tip = cyl(0.02, 0.2, 0.34, color, 0, 1.55, -0.24); tip.rotation.x = -0.6; head.add(h, tip); }
   else head.add(ball(0.2, '#6b4a35', 0, 1.42, -0.02));
   for (const s of [-1, 1]) head.add(ball(0.1, '#ffffff', s * 0.14, 1.12, 0.38), ball(0.055, '#20142f', s * 0.14, 1.12, 0.47));
+  if (age === 'young') head.scale.setScalar(1.12);
+  if (age === 'old') { // barba blanca, cejas y bastón
+    const beard = ball(0.24, '#f4f1ea', 0, 0.86, 0.3); beard.scale.set(1, 1.25, 0.6); head.add(beard);
+    for (const s of [-1, 1]) head.add(box(0.18, 0.06, 0.08, '#f4f1ea', s * 0.15, 1.27, 0.4));
+    body.add(cyl(0.04, 0.04, 0.95, '#6b432c', 0.55, 0.48, 0.2));
+  }
   const g = group(body, head, footL, footR, handL, handR);
   g.scale.setScalar(scale);
   g.userData = { body, head, footL, footR, handL, handR };

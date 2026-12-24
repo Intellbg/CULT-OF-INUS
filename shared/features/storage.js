@@ -7,7 +7,7 @@ import { owns } from './upgrades.js';
 const REACH = 0.8; // metros hasta el borde para que salga el menú
 // fits: qué se puede guardar; needs: qué hay que comprar antes
 export const STORES = {
-  fridge: { ...place('kitchen', -5.6, 3.2), w: 1.3, d: 1.1, max: 8, icon: '🧊', name: 'Nevera', needs: 'fridge', fits: (k) => COOKABLE.includes(k) || isMeal(k) },
+  fridge: { ...place('kitchen', -8.1, 3.2), w: 1.3, d: 1.1, max: 8, icon: '🧊', name: 'Nevera', needs: 'fridge', fits: (k) => COOKABLE.includes(k) || isMeal(k) },
   chest: { ...place('garden', 4.9, -3), w: 2.6, d: 1.6, max: 12, icon: '📦', name: 'Caja', fits: (k) => !!(ITEMS[k]?.cropOf || ITEMS[k]?.seedOf) },
 };
 export const isThere = (id, s) => !STORES[id].needs || owns(s, STORES[id].needs);

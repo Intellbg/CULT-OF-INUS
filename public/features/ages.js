@@ -2,6 +2,6 @@
 const ICON = { young: '🧒', adult: '🧑', old: '🧓' };
 
 export default {
-  follower(f) { const a = f.mod?.ages; return a ? ICON[a.kind] : ''; },
+  follower(f, s, close) { const a = close && f.mod?.ages; return a ? `<i>${a.years} años</i> ` : ''; },
   visitor(v) { const a = v.mod?.ages; return a ? `<div class="bub">${ICON[a.kind]} <small>${a.years}</small></div> ` : ''; },
 };

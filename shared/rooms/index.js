@@ -20,7 +20,7 @@ export const place = (id, x, z) => ({ x: room(id).x + x, z });
 
 // puertas: [zona, pared, dónde, zona, pared, dónde]. «Dónde» es la z en las paredes de los lados y la x en las del fondo y delante
 const LINKS = [
-  ['kitchen', 'right', 0, 'temple', 'left', -3], ['temple', 'right', -3, 'workshop', 'left', 0],
+  ['kitchen', 'right', 0, 'temple', 'left', 3.2], ['temple', 'right', 3.2, 'workshop', 'left', 0],
   ['kitchen', 'front', -3, 'garden', 'back', -3], ['garden', 'front', 2, 'town', 'back', -6],
   ['temple', 'front', 0, 'town', 'back', 0], ['workshop', 'front', 0, 'town', 'back', 6],
 ];

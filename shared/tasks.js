@@ -60,7 +60,7 @@ export const STATIONS = ROOM_STATIONS;
 export const STATION_INFO = {
   garden: { icon: '🌱', name: 'Huerto' }, trash: { icon: '🗑️', name: 'Basura' }, board: { icon: '🔪', name: 'Tabla' },
   pot: { icon: '🍳', name: 'Olla' }, wax: { icon: '🧈', name: 'Cera' }, factory: { icon: '🕯️', name: 'Velas' },
-  shop: { icon: '🏪', name: 'Vela' }, altar: { icon: '🕯️', name: 'Altar' }, counter: { icon: '', name: 'Mesa' },
+  shop: { icon: '🏪', name: 'Vela' }, altar: { icon: '🕯️', name: 'Altar' }, counter: { icon: '', name: 'Mesa' }, table: { icon: '🍽️', name: 'Comedor' },
 };
 // estaciones que se trabajan con Espacio: entrada -> salida
 export const RECIPES = {
@@ -93,6 +93,7 @@ export function accepts(st, k) {
   switch (st.type) {
     case 'trash': return true;
     case 'counter': return !st.item;
+    case 'table': return isMeal(k) && (st.mod?.dishes?.length ?? 0) < 8;
     case 'board': return !st.item && !!cutOf(k);
     case 'factory': return !st.item && RECIPES.factory.in === k;
     // el segundo ingrediente se añade mientras cuece el primero

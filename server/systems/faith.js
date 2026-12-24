@@ -1,6 +1,6 @@
 // Fe, seguidores y visitantes. Archivo de A.
 import { credit } from '../../shared/features/score.js';
-import { STEP, BAL, LAW, seatPos, visitorPos, run, mult } from '../../shared/config.js';
+import { STEP, BAL, LAW, seatPos, run, mult } from '../../shared/config.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -46,7 +46,7 @@ export const faith = {
   convert(v, p = this.players.find((q) => q.id === v.by)) {
     this.visitors = this.visitors.filter((q) => q !== v);
     if (!this.addFollower(v.id, v.name, 90, v.mod)) return;
-    this.stats.converts++; this.addFaith(BAL.convertFaith, v, p);
+    this.stats.converts++; this.addFaith(BAL.convertFaith + (this.has('trial') ? 8 : 0), v, p);
     this.emit('convert', v, { n: v.name });
   },
 
@@ -55,25 +55,6 @@ export const faith = {
     // cleanMult lo pone B: 1 = iglesia limpia, menos cuanto más sucia
     this.addFaith((this.followers.reduce((n, f) => n + mult('faith', f, this), 0) * BAL.passiveFaith * (this.cleanMult?.() ?? 1) + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
 
-    const rate = 100 / BAL.zealTime * (BAL.zealByPlayers[this.players.length] ?? 1) * (this.has('nowork') ? LAW.workFade : 1);
-    // B puede dar a cada fiel su propio aguante (`need`); si no, manda el dogma
-    const need = this.has('open') ? LAW.openFade : this.has('trial') ? LAW.trialFade : 1;
-    for (const f of [...this.followers]) {
-      f.zeal -= rate * (f.need ?? need) * mult('fade', f, this) * STEP;
-      if (f.zeal > 0) continue;
-      this.followers = this.followers.filter((q) => q !== f); this.stats.lost++;
-      this.addFaith(BAL.leaveFaith * (this.has('open') ? LAW.openLeave : 1), f); this.emit('leave', f, { n: f.name });
-    }
-
-    // si arrivals() (de B) devuelve true, él decide quién llega
-    if (!this.arrivals?.() && (this.visitorT -= STEP) <= 0) {
-      this.visitorT = BAL.visitorEvery * (this.has('open') ? LAW.openVisitors : 1) * (this.has('trial') ? LAW.trialVisitors : 1);
-      const spot = [0, 1].find((i) => !this.visitors.some((v) => v.spot === i));
-      if (spot !== undefined && this.followers.length + this.visitors.length < this.seats) {
-        this.addVisitor({ spot, ...visitorPos(spot), wait: BAL.visitorWait });
-      }
-    }
-    for (const v of this.visitors) v.wait -= STEP * mult('wait', v, this);
-    this.visitors = this.visitors.filter((v) => v.wait > 0);
+    // PRUEBA: los fieles ya no pierden la fe solos, y toda la gente nueva entra por el anfitrión (features/temple.js)
   },
 };

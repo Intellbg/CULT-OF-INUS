@@ -1,59 +1,202 @@
-// La zona de rezo: reglas. Entra gente de la plaza, reza ante la estatua y se le puede hablar una vez (talk.js). Tareas B6 y B10.
+// PRUEBA DEL ANFITRIÓN (copia local de B). La gente entra con una pregunta, un jugador adivina qué quiere y la manda a una zona.
+// Si acierta y la atienden allí, vuelve al templo y se une. Si falla, protesta y vuelve a la entrada: solo se pierde tiempo.
 import { STEP } from '../balance.js';
-import { place } from '../rooms/index.js';
+import { place, room, roomOf } from '../rooms/index.js';
+import ages, { ageOf } from './ages.js';
 import { route } from './helpers.js';
-import { meet } from './talk.js';
+import { extraFaith } from './roles.js';
+import { TALK, isFull, meet } from './talk.js';
 
-export const PRAY = {
-  every: 12, first: 4, hungry: 0.75, max: 4, time: 25, // segundos entre personas y hasta la primera del día, con qué frecuencia llegan con hambre, cuántas a la vez y cuánto rezan
-  walk: 3, digest: 12,                   // velocidad andando y segundos que se queda, como poco, después de comer
+export const HOST = {
+  first: 3, every: [16, 22, 16, 13, 11],  // segundos hasta la primera persona y entre una y otra, según los jugadores
+  queue: 3, max: 9,                       // cuántas esperan en la entrada y cuántas hay a la vez en todo el mapa
+  wait: 60, serve: 70,                    // paciencia en la entrada y en la zona a la que van
+  reach: 1.9, walk: 3.6, oops: 2.6,       // distancia para hablarle, velocidad y segundos que protesta
+  faith: 5, gift: 4,                      // fe por atender en el huerto y el taller, y donativo por el recuerdo
 };
-const DOOR = place('temple', 0, 7.1); // la puerta de la plaza
-const SPOTS = [[-2.4, -0.1], [2.4, -0.1], [-2.4, -2.3], [2.4, -2.3]].map(([x, z]) => place('temple', x, z)); // a los lados de la estatua
+// easy: el día 1 solo salen estas; hard: se mezclan desde el día 2, y el último día salen casi siempre
+export const WANTS = {
+  kitchen: { easy: ['Qué bien huele aquí...', '¿A qué hora se cena en esta religión?', 'Llevo desde ayer con una galleta', 'Me ruge algo, y no es la fe'],
+    hard: ['Mi médico dice que me falta algo dentro', 'Siento un vacío, justo aquí, debajo de las costillas', 'Busco algo caliente en esta vida'] },
+  workshop: { easy: ['Mi abuela tenía un collar igualito', '¿Vendéis imanes de nevera?', 'Si no me llevo un recuerdo, nadie me cree', 'Quiero algo que brille'],
+    hard: ['Necesito algo a lo que agarrarme', 'Quiero llevar la fe siempre encima', 'He venido con las manos vacías, y así no me voy'] },
+  town: { easy: ['Mi cuñado dice que esto es una secta', 'No sé yo si me creo todo esto...', '¿Y esto quién lo ha demostrado?', 'A ver, convénceme'],
+    hard: ['No duermo desde que vi la factura de la luz', 'He leído los comentarios de internet', 'Antes de firmar nada, necesito que me dé el aire'] },
+  garden: { easy: ['Necesito sentirme útil', 'Me aburro. Dadme algo que hacer', 'Tengo buena mano con las plantas', 'En casa no me dejan ni regar'],
+    hard: ['Quiero echar raíces en algún sitio', 'Siento que no crezco como persona', 'Vengo a ensuciarme las manos por la causa'] },
+};
+export const DESTINY = Object.keys(WANTS);
+// lo que dicen al llegar a una zona que no era
+const WRONG = {
+  kitchen: ['¿Una olla? ¿Me vais a cocer?', 'Yo no he pedido el menú del día', 'Huele a trampa. Y a cebolla'],
+  workshop: ['¿Y cuánto cuesta esto en la fábrica?', '¿Aquí se trabaja? Me voy', 'He tocado algo y se ha caído'],
+  town: ['¡Si acabo de venir de aquí!', 'Me habéis echado a la calle', 'Esto es la plaza. Ya la conocía'],
+  garden: ['Me he comido un nabo crudo. Fatal', 'Tengo tierra hasta en las ideas', 'Una lombriz me ha mirado mal'],
+};
+// lo que se hace con Espacio junto a la persona, donde no hay sopa ni charla
+const JOBS = { garden: { time: 2.5, verb: 'enseñarle a cosechar' }, workshop: { time: 3, verb: 'hacerle un recuerdo' } };
+
+const DOOR = place('temple', 0, 7.1), ALTAR = place('temple', 0, 1.6);
+const QUEUE = [[0, 4], [-2.2, 4.8], [2.2, 4.8], [-3.6, 5.8], [3.6, 5.8]].map(([x, z]) => place('temple', x, z));
+export const CHAIRS = [2.9, 4.2, 5.5, 6.8].flatMap((x) => [[x, 2.6], [x, -0.2]]);
+const SPOTS = {
+  kitchen: CHAIRS.map(([x, z]) => place('kitchen', x, z)),
+  garden: [[-1, -0.3], [1.2, -0.2], [3.6, 0.6]].map(([x, z]) => place('garden', x, z)),
+  workshop: [[-2.4, 0.6], [0, 0.6], [2.4, 0.6]].map(([x, z]) => place('workshop', x, z)),
+  town: [[-1.6, -1.7], [1.6, -1.7], [0, -0.9]].map(([x, z]) => place('town', x, z)),
+};
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b'];
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const any = (g, list) => list[Math.floor(g.rng() * list.length)];
+const mine = (s) => s.npcs.filter((n) => n.mod?.temple);
+const waiting = (s) => mine(s).filter((n) => ['wait', 'there'].includes(n.mod.temple.st));
+const inQueue = (s) => mine(s).filter((n) => ['come', 'wait'].includes(n.mod.temple.st));
+const free = (s, id) => SPOTS[id].findIndex((_, i) => !mine(s).some((n) => ['go', 'there', 'oops'].includes(n.mod.temple.st) && n.mod.temple.dest === id && n.mod.temple.seat === i));
+const working = (s) => s.phase === 'play' && s.part === 'work';
 
-// g.mod.temple: { next: segundos hasta el siguiente, extra: turistas que faltan por llegar, casi seguidos (events.js) }
-// n.mod.temple: { st: 'come' | 'pray' | 'leave', spot, t: segundos que le quedan rezando, path, icon: cómo se va }
-function arrive(g, spot) {
-  const n = g.addNpc({ ...DOOR, color: COLORS[Math.floor(g.rng() * COLORS.length)] });
-  n.hungry = g.rng() < PRAY.hungry;
-  meet(g, n);
-  n.mod.temple = { st: 'come', spot, t: PRAY.time, path: route(g, n, SPOTS[spot]) };
+/** Quien está en la entrada con una pregunta, lo bastante cerca. Vale para la partida y para la pantalla */
+export const guest = (p, s, extra = 0) => (working(s) ? inQueue(s).filter((n) => n.mod.temple.st === 'wait' && dist(n, p) < HOST.reach + extra).sort((a, b) => dist(a, p) - dist(b, p))[0] ?? null : null);
+/** Por qué no se le puede mandar ahí; '' = sí se puede */
+export const noRoom = (s, n, id) => (n.mod.temple.tried.includes(id) ? 'Ya ha estado y no era' : free(s, id) < 0 ? 'Ahora no cabe nadie más' : '');
+/** Con el rol de Marketing: una zona que seguro que no es */
+export const ruledOut = (n) => DESTINY.filter((id) => id !== n.mod.temple.want)[n.id % 3];
+/** Cuántas personas esperan en cada zona */
+export const crowds = (s) => Object.fromEntries(['temple', ...DESTINY].map((id) => [id, mine(s).filter((n) => (id === 'temple' ? n.mod.temple.st === 'wait' : n.mod.temple.st === 'there' && n.mod.temple.dest === id)).length]));
+
+// ---------- andar de una zona a otra ----------
+const NEXT = {}; // 'de>a' -> zona por la que se empieza
+function towards(a, b) {
+  const key = `${a}>${b}`;
+  if (NEXT[key]) return NEXT[key];
+  const first = { [a]: a }, queue = [a];
+  for (const id of queue) for (const d of room(id).doors) if (!first[d.to]) { first[d.to] = id === a ? d.to : first[id]; queue.push(d.to); }
+  return (NEXT[key] = first[b]);
 }
-function leave(g, n, icon) { n.mod.talk.on = false; Object.assign(n.mod.temple, { st: 'leave', icon, path: route(g, n, DOOR) }); }
+function plan(g, n) {
+  const t = n.mod.temple, here = roomOf(n), goal = roomOf(t.to);
+  t.leg = here === goal ? '' : towards(here.id, goal.id);
+  const d = here.doors.find((q) => q.to === t.leg);
+  t.path = route(g, n, d ? { x: here.x + d.x - d.dx * 0.45, z: d.z - d.dz * 0.45 } : t.to);
+}
+function go(g, n, st, to) { Object.assign(n.mod.temple, { st, to: { x: to.x, z: to.z } }); plan(g, n); }
 /** Da un paso; false si ya ha llegado */
-function walk(n) {
-  const [to] = n.mod.temple.path;
-  if (!to) return false;
-  const d = dist(n, to), step = PRAY.walk * STEP;
-  if (d <= step) { n.x = to.x; n.z = to.z; n.mod.temple.path.shift(); } else { n.x += (to.x - n.x) / d * step; n.z += (to.z - n.z) / d * step; }
+function walk(g, n) {
+  const t = n.mod.temple, [to] = t.path;
+  if (to) {
+    const d = dist(n, to), step = HOST.walk * STEP;
+    if (d <= step) { n.x = to.x; n.z = to.z; t.path.shift(); } else { n.x += (to.x - n.x) / d * step; n.z += (to.z - n.z) / d * step; }
+    return true;
+  }
+  if (!t.leg) return false;
+  const { twin } = roomOf(n).doors.find((q) => q.to === t.leg), r = room(t.leg);
+  n.x = r.x + twin.x - twin.dx * 0.9; n.z = twin.z - twin.dz * 0.9;
+  plan(g, n);
   return true;
 }
-const mine = (g) => g.npcs.filter((n) => n.mod.temple);
-const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: PRAY.first, extra: 0 }; };
+
+// ---------- lo que le pasa a cada persona ----------
+// n.mod.temple: { st: 'come' | 'wait' | 'go' | 'there' | 'oops' | 'join' | 'leave', want: zona buena, line, tried: zonas falladas, dest, seat, spot, t: paciencia, max, prog, say, by }
+function patience(n, seconds) { const t = n.mod.temple; t.max = t.t = seconds * ageOf(n).patience ** 0.5; }
+function queueUp(g, n) {
+  const t = n.mod.temple, used = inQueue(g).filter((q) => q !== n).map((q) => q.mod.temple.spot);
+  t.spot = Math.max(0, QUEUE.findIndex((_, i) => !used.includes(i)));
+  go(g, n, 'come', QUEUE[t.spot]);
+}
+function arrive(g) {
+  const n = g.addNpc({ ...DOOR, color: any(g, COLORS) }), want = any(g, DESTINY), { easy, hard } = WANTS[want];
+  ages.visitor(n, g);
+  const line = any(g, g.rng() < [0, 0.5, 0.85][Math.min(2, g.day - 1)] ? hard : easy);
+  n.mod.temple = { st: 'come', want, line, tried: [], dest: '', seat: 0, spot: 0, t: 0, max: 1, prog: 0, say: '', by: 0, path: [], leg: '', to: null };
+  patience(n, HOST.wait); queueUp(g, n);
+}
+function leave(g, n, icon) { n.hungry = false; if (n.mod.talk) n.mod.talk.on = false; n.mod.temple.say = icon; go(g, n, 'leave', DOOR); }
+function pay(g, n) { const [from, to] = TALK.money, v = from + Math.floor(g.rng() * (to - from + 1)); g.money += v; g.emit('coin', n, { v }); leave(g, n, '💰'); }
+/** Bien atendido: vuelve contento al templo. `p`: quién le ha atendido */
+function happy(g, n, p) {
+  n.hungry = false; n.mod.temple.by = p?.id ?? 0; n.mod.temple.say = '😊';
+  go(g, n, 'join', ALTAR);
+}
+function join(g, n) {
+  if (isFull(g)) { pay(g, n); return; }
+  const p = g.players.find((q) => q.id === n.mod.temple.by);
+  g.npcs = g.npcs.filter((q) => q !== n); n.mod = { ages: n.mod.ages }; g.convert(n, p);
+  if (p && extraFaith(p)) g.addFaith(extraFaith(p), n, p);
+}
+function reached(g, n) {
+  const t = n.mod.temple;
+  if (t.st === 'come') t.st = 'wait';
+  else if (t.st === 'leave') g.npcs = g.npcs.filter((q) => q !== n);
+  else if (t.st === 'join') join(g, n);
+  else if (t.dest !== t.want) { t.st = 'oops'; t.say = any(g, WRONG[t.dest]); t.oops = HOST.oops; t.tried.push(t.dest); }
+  else {
+    t.st = 'there'; t.prog = 0; patience(n, HOST.serve);
+    if (t.want === 'kitchen') n.hungry = true;
+    if (t.want === 'town') { meet(g, n); n.mod.talk.on = true; }
+  }
+}
+/** La mesa grande: quien está sentado coge su plato */
+function table(g) {
+  const st = g.stations.find((q) => q.type === 'table'), dishes = st.mod.dishes ??= [];
+  if (!dishes.length) return;
+  const n = mine(g).filter((q) => q.hungry).sort((a, b) => a.mod.temple.t - b.mod.temple.t)[0];
+  if (n) g.feed(n, g.players.find((p) => p.id === dishes.shift().by));
+}
+
+const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0 }; };
 
 export default {
   start: clear,
-  night: clear,
   dawn: clear,
+  // al atardecer, quien ya volvía contento se une y los demás se van a casa
+  evening(g) { for (const n of mine(g)) if (n.mod.temple.st === 'join' && !isFull(g)) join(g, n); clear(g); },
 
+  // extra: turistas que faltan por llegar (events.js)
   tick(g) {
-    const m = g.mod.temple, busy = mine(g).filter((n) => n.mod.temple.st !== 'leave').map((n) => n.mod.temple.spot);
+    const m = g.mod.temple;
     if ((m.next -= STEP) <= 0) {
-      const free = SPOTS.map((_, i) => i).filter((i) => !busy.includes(i));
-      if (free.length && mine(g).length < PRAY.max) { m.next = m.extra > 0 ? 1.5 : PRAY.every; if (m.extra > 0) m.extra--; arrive(g, free[Math.floor(g.rng() * free.length)]); }
-      else m.next = 1; // no cabe nadie más: se vuelve a mirar enseguida
+      if (inQueue(g).length < HOST.queue && mine(g).length < HOST.max) {
+        m.next = m.extra > 0 ? 1.5 : (HOST.every[g.players.length] ?? 16) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
+        if (m.extra > 0) m.extra--;
+        arrive(g);
+      } else m.next = 1;
     }
+    table(g);
+    const rate = STEP * (g.has('open') ? 1.6 : 1) * (g.has('nowork') ? 0.5 : 1);
     for (const n of mine(g)) {
       const t = n.mod.temple;
-      if (t.st === 'pray') { if (n.mod.talk.end) leave(g, n, n.mod.talk.end); else if ((t.t -= STEP) <= 0) leave(g, n, '🙏'); continue; }
-      if (walk(n)) continue;
-      if (t.st === 'come') { t.st = 'pray'; n.mod.talk.on = true; } else g.npcs = g.npcs.filter((q) => q !== n);
+      if (t.st === 'oops') { if ((t.oops -= STEP) <= 0) { t.say = '🙄'; patience(n, HOST.wait * 0.7); queueUp(g, n); } continue; }
+      if (t.st !== 'wait' && t.st !== 'there') { if (!walk(g, n)) reached(g, n); continue; }
+      if (n.mod.talk?.end) { leave(g, n, n.mod.talk.end); continue; }
+      if ((t.t -= rate) <= 0) leave(g, n, '😒');
     }
   },
 
-  // recién comido, se queda lo justo para charlar
-  fed(p, n) { const t = n.mod.temple; if (t?.st === 'pray') t.t = Math.max(t.t, PRAY.digest); },
+  // id: '<persona>-<zona>'
+  pick(p, id, g) {
+    const [who, dest] = id.split('-'), n = g.npcs.find((q) => q.id === Number(who)), t = n?.mod.temple;
+    if (!t || t.st !== 'wait' || !working(g) || !DESTINY.includes(dest) || dist(n, p) > HOST.reach + 0.6 || noRoom(g, n, dest)) return;
+    t.dest = dest; t.seat = free(g, dest); t.say = '';
+    go(g, n, 'go', SPOTS[dest][t.seat]); g.emit('done', n);
+  },
+
+  targets(p, s) {
+    if (!working(s)) return [];
+    return mine(s).filter((n) => n.mod.temple.st === 'there' && JOBS[n.mod.temple.want])
+      .map((n) => ({ x: n.x, z: n.z, w: 0.5, d: 0.5, feature: 'temple', id: n.id, verb: JOBS[n.mod.temple.want].verb }));
+  },
+  work(p, o, rate, g) {
+    if (o.feature !== 'temple') return;
+    const n = g.npcs.find((q) => q.id === o.id), t = n?.mod.temple;
+    if (t?.st !== 'there' || (t.prog += rate / JOBS[t.want].time) < 1) return;
+    g.addFaith(HOST.faith, n, p);
+    // en el huerto arranca lo que pilla; en el taller deja un donativo
+    if (t.want === 'garden') { g.spawn('turnip', n.x + 0.8, n.z); g.spawn('turnip', n.x - 0.8, n.z); } else { g.money += HOST.gift; g.emit('coin', n, { v: HOST.gift }); }
+    happy(g, n, p);
+  },
+
+  fed(p, n, g) { if (n.mod.temple?.st === 'there') happy(g, n, p); },
 };
+/** Rezar calma a quien espera: les devuelve paciencia */
+export const calm = (s, v) => { for (const n of waiting(s)) { const t = n.mod.temple; t.t = Math.min(t.max, t.t + v); } };
+export const nervous = (s) => waiting(s).some((n) => n.mod.temple.t < n.mod.temple.max - 2);

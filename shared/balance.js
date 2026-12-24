@@ -6,7 +6,7 @@ export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
 
 export const BAL = {
   dayGoals: [60, 140, 240],            // fe acumulada que se pide cada día; hay tantos días como metas
-  startFollowers: 3, seats: 8,
+  startFollowers: 3, seats: 12,
   walk: 4.4, run: 7, accel: 14, radius: 0.4,
   zealTime: 100, zealLow: 65,           // fe de cada fiel, de 100 a 0: segundos en vaciarse y desde cuándo avisa
   potServings: 4,                       // raciones que da cada olla
@@ -14,7 +14,7 @@ export const BAL = {
   mealFaith: 6, convertFaith: 2, candleFaith: 3.5, leaveFaith: -8, passiveFaith: 0.02,
   coinValue: 2, candlePrice: 6, candlesMax: 9, ritualRange: 3,
   visitorEvery: 22, visitorWait: 28,
-  chickens: 3, maxChickens: 12, voteTime: 20, idleTime: 12,
+  chickens: 3, maxChickens: 12, voteTime: 30, idleTime: 12,
   // índice = número de jugadores
   zealByPlayers: [1, 0.6, 0.8, 0.9, 1],
   faithByPlayers: [1, 1.4, 0.75, 0.65, 0.6],

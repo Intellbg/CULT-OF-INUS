@@ -15,8 +15,8 @@ export { run, mult, BY_NAME } from './features/index.js';
 export { isLocked } from './features/zones.js';
 
 // bancos a los dos lados del pasillo: dos filas de 6, y se llenan desde el centro
-const SEATS = [-2.4, 2.4, -4, 4, -5.6, 5.6];
-export const seatPos = (i) => ({ x: SEATS[i % 6], z: i < 6 ? 3.4 : 5.2 });
+const SEATS = [-0.9, 0.9, -2.5, 2.5, -4.1, 4.1];
+export const seatPos = (i) => ({ x: SEATS[i % 6], z: -2.9 + Math.floor(i / 6) * 1.35 });
 export const visitorPos = (i) => ({ x: i ? 5.4 : 3.8, z: 1 });
 
 // ---------- movimiento ----------

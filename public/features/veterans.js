@@ -1,10 +1,8 @@
 // Veteranía de los fieles: pantalla. Icono en los fervorosos y los racionales, y recuento por la noche. Tarea B5.
 import { stageOf } from '../../shared/features/veterans.js';
 
-const ICON = { fervent: '🔥', faithful: '', rational: '🤓' };
-
 export default {
-  follower: (f, s) => (f.mod?.veterans ? ICON[stageOf(f, s)] : ''),
+  follower: (f, s, close) => (close && f.mod?.veterans ? `<i>${{ fervent: '🔥 Recién llegado', faithful: '🙏 Fiel', rational: '🤓 Veterano' }[stageOf(f, s)]}</i>` : ''),
 
   night(s) {
     const n = { fervent: 0, faithful: 0, rational: 0 };

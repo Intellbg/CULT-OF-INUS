@@ -7,7 +7,7 @@ import { extraFaith, levelOf } from './roles.js';
 export const TALK = {
   reach: 1.7,        // a qué distancia se le puede hablar
   offend: -1,        // fe que se pierde al fallar
-  trial: 0.5,        // con La Gran Prueba, con qué frecuencia no le vale ni la frase buena
+  trial: 0,        // con La Gran Prueba, con qué frecuencia no le vale ni la frase buena
   money: [2, 5],     // lo que deja si el culto está lleno
 };
 // carácter: en qué se nota y qué frases le convencen. Para añadir frases, una línea más y ya sale
@@ -62,7 +62,7 @@ export default {
       const [from, to] = TALK.money, v = from + any(g, to - from + 1);
       g.money += v; g.emit('coin', n, { v }); t.end = '💰';
     } else {
-      g.npcs = g.npcs.filter((q) => q !== n); n.mod = {}; // lo que era por la calle ya no cuenta
+      g.npcs = g.npcs.filter((q) => q !== n); n.mod = { ages: n.mod.ages }; // lo que era por la calle ya no cuenta
       g.convert(n, p);
       const f = g.followers.find((q) => q.id === n.id);
       if (!f) return;
