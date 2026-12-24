@@ -1,5 +1,6 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
 import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { extraCrop } from '../../shared/features/roles.js';
 import { cleaning } from './cleaning.js';
 import { entry } from './entry.js';
 
@@ -83,7 +84,7 @@ export const tasks = {
         const id = plantOf(st), { gives, again } = PLANTS[id];
         this.plant(st, again ? id : null);
         // uno a la mano, si está libre; el resto, al suelo
-        for (let i = 0; i < gives; i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
+        for (let i = 0; i < gives + extraCrop(p); i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
       }
     }
   },

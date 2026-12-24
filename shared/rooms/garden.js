@@ -8,6 +8,6 @@ export default {
     ['garden', 0.2, -2.6, 1.6, 1.6], ['garden', 2.2, -2.6, 1.6, 1.6], ['garden', -4.6, 2.2, 1.6, 1.6], ['garden', -1.6, 2.2, 1.6, 1.6],
     ['garden', -5.6, -3.1, 1.6, 1.6, 'yard'], // zona cerrada: features/zones.js
   ],
-  // almacén: STORE, en features/garden.js
+  // caja: STORES, en features/storage.js
   solids: [[4.9, -3, 2.6, 1.6]],
 };

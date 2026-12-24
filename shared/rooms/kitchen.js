@@ -9,6 +9,6 @@ export default {
     ['counter', -2, 0.2], ['counter', -0.7, 0.2], ['counter', 0.6, 0.2], ['counter', 1.9, 0.2],
     ['pot', 5.1, -3.3, 1.3, 1.2, 'kitchen'], // zona cerrada: features/zones.js
   ],
-  // caja de nabos y barriles
+  // nevera (STORES, en features/storage.js) y barriles
   solids: [[-5.6, 3.2, 1.3, 1.1], [5.5, 3.4, 1.6, 0.8]],
 };

@@ -6,6 +6,7 @@ import { costOf } from '../religion.js';
 export const ZONES = {
   yard: { ...place('garden', -5.45, -2.85), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
   kitchen: { ...place('kitchen', 5.1, -3), w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
+  candles: { ...place('workshop', -4.4, -3.3), w: 3.3, d: 1.2, icon: '🕯️', name: 'Mesa de velas', bought: true }, // se abre al comprarla: upgrades.js
 };
 // `bought: true` en una zona = sin valla ni cartel: sus muebles no están hasta que alguien pone g.mod.zones.open[id] = true (por ejemplo, al comprarlos)
 export const OPEN_TIME = 1.5; // segundos con Espacio

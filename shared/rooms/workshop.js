@@ -5,7 +5,7 @@ export default {
   id: 'workshop', icon: '🔨', name: 'Taller', floor: ['#b98a6a', '#ad7d5d'], wall: '#7a4fb0',
   size: [13, 8],
   stations: [
-    ['wax', -5.4, -3.3], ['factory', -3.4, -3.3],
+    ['wax', -5.4, -3.3, 1.3, 1.2, 'candles'], ['factory', -3.4, -3.3, 1.3, 1.2, 'candles'], // se compran: features/upgrades.js
   ],
   // bancos de amuletos y de túnicas: BENCHES en features/workshop.js
   solids: [[-0.2, -3.3, 1.8, 1.2], [3.6, -3.3, 2.2, 1.2]],

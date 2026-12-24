@@ -1,7 +1,8 @@
-// El taller: reglas. Dos bancos donde se fabrica, con Espacio, lo que se vende en el pueblo. Tarea A7.
+// El taller: reglas. Dos bancos, que hay que comprar antes (upgrades.js), donde se fabrica, con Espacio, lo que se vende en el pueblo. Tareas A7 y C17.
 // Los bancos cortan el paso: sus medidas están también en `solids`, en shared/rooms/workshop.js.
 import { ITEMS } from '../tasks.js';
 import { place } from '../rooms/index.js';
+import { owns } from './upgrades.js';
 
 // time: segundos de una persona; entre dos, la mitad
 export const BENCHES = {
@@ -14,8 +15,8 @@ export default {
   start(g) { g.mod.workshop = { prog: { amulet: 0, robe: 0 } }; },
 
   // con las manos llenas no se puede: no habría dónde poner lo fabricado
-  targets(p) {
-    return p.held ? [] : Object.entries(BENCHES).map(([id, b]) => ({ ...b, feature: 'workshop', id, verb: `fabricar ${ITEMS[id].name}` }));
+  targets(p, s) {
+    return p.held ? [] : Object.entries(BENCHES).filter(([id]) => owns(s, id)).map(([id, b]) => ({ ...b, feature: 'workshop', id, verb: `fabricar ${ITEMS[id].name}` }));
   },
 
   work(p, o, rate, g) {

@@ -13,9 +13,9 @@ const looks = new Map(); // nº de estación -> { bowls, lights }
 const part = (k) => PLANTS[ITEMS[k]?.cutOf]?.icon ?? ITEMS[k]?.icon ?? '';
 const powers = (k) => Object.keys(ITEMS[k]?.powers ?? {}).map((id) => PLANTS[id].power.icon).join('');
 
-// los platos, del color de la sopa
-const serve = (scene, M, st, k) => Array.from({ length: BAL.potServings }, (_, n) => {
-  const b = M.item(k); b.scale.setScalar(0.42); b.position.set(st.x + (n - (BAL.potServings - 1) / 2) * 0.32, 0.8, st.z + 0.48); scene.add(b); return b;
+// los platos, del color de la sopa; con la olla grande hay más y van más juntos
+const serve = (scene, M, st, k, size) => Array.from({ length: size }, (_, n) => {
+  const b = M.item(k); b.scale.setScalar(0.42); b.position.set(st.x + (n - (size - 1) / 2) * Math.min(0.32, 1.28 / size), 0.8, st.z + 0.48); scene.add(b); return b;
 });
 function make(scene, M, st) {
   const lights = Object.entries(LIGHTS).map(([k, c]) => {
@@ -31,9 +31,7 @@ export default {
       g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -4.1));
       ['#56D6A0', '#EF5350', '#FFC857', '#c99bff'].forEach((c, i) => g.add(M.cyl(0.18, 0.18, 0.36, c, x - 0.81 + i * 0.54, 1.68, -4.1), M.cyl(0.12, 0.12, 0.08, '#6b432c', x - 0.81 + i * 0.54, 1.9, -4.1)));
     }
-    // cajas y barriles de las esquinas: cortan el paso en rooms/kitchen.js
-    g.add(M.box(1.3, 0.8, 1.1, '#a8693f', -5.6, 0.4, 3.2), M.box(1.05, 0.1, 0.85, '#5a3a2b', -5.6, 0.8, 3.2));
-    for (const [x, z] of [[-0.3, -0.15], [0.25, 0.15], [0.05, -0.2]]) g.add(M.ball(0.2, '#e27bd0', -5.6 + x, 0.92, 3.2 + z));
+    // barriles: cortan el paso en rooms/kitchen.js. En la otra esquina va la nevera (storage.js)
     for (const x of [5.1, 5.9]) g.add(M.cyl(0.38, 0.38, 0.9, '#8a5a35', x, 0.45, 3.4), M.cyl(0.4, 0.4, 0.1, '#5b5470', x, 0.6, 3.4));
   },
 
@@ -55,7 +53,7 @@ export default {
     for (const { st, i } of POTS) {
       if (!looks.has(i)) looks.set(i, make(scene, M, st));
       const look = looks.get(i), { lights } = look, q = s.stations[i], state = isLocked(st, s) ? null : stateOf(q);
-      if (isMeal(q.item) && look.soup !== q.item) { look.bowls.forEach((b) => scene.remove(b)); look.bowls = serve(scene, M, st, q.item); look.soup = q.item; }
+      if (isMeal(q.item) && (look.soup !== q.item || q.n > look.bowls.length)) { look.bowls.forEach((b) => scene.remove(b)); look.bowls = serve(scene, M, st, q.item, Math.max(BAL.potServings, q.n)); look.soup = q.item; }
       look.bowls.forEach((b, n) => { b.visible = !!state && isMeal(q.item) && n < q.n; });
       for (const [k, m] of lights) {
         m.visible = k === state;

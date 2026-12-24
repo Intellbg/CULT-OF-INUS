@@ -2,6 +2,20 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-24 · C14 a C17 (herramientas, mochila, nevera, caja y taller): C ha terminado su lista
+
+Programadas, **sin probar**. Precios y textos en `UPGRADES` (`shared/features/upgrades.js`); nevera y caja, en `STORES` (`shared/features/storage.js`). También están `extraCrop` al cosechar (Manos 2) y los sonidos del milagro.
+
+### Para A: pruebas que van a fallar, y es normal
+1. **`people.test.js`, el archivo entero:** importa `STORE` de `garden.js`, que ya no existe. Su relevo es `STORES.chest`, y lo guardado está en `g.mod.storage.chest`, una lista.
+2. **Las que usan la cera, la fábrica o los bancos** (`game`, `arrivals`, `workshop`): ahora hay que comprarlos. Para la cera, `g.mod.zones.open.candles = true`; para los bancos, `g.mod.upgrades.has.push('amulet', 'robe')`.
+3. **`zones.test.js`:** recorre todas las `ZONES`, y `candles` no tiene precio ni valla. Hay que saltarse las que tienen `bought`.
+4. **Los bots** no compran nada, así que ya no fabrican velas.
+
+### Para A, al mirarlo
+1. **Lo no comprado sigue cortando el paso:** por eso en el taller se ve un hueco con una cuerda.
+2. **Texto de la sala:** dice «Taller: cera → vela → estatua». Ahora falta comprar antes la mesa de velas.
+
 ## 2026-12-24 · C11, C12 y C13 (semillas, plantar y sopas)
 
 Programadas, **sin probar**. Plantas, precios, tiempos y poderes están en `PLANTS` (`shared/tasks.js`); la fuerza de cada poder, en `EFFECT` (`shared/features/soups.js`).

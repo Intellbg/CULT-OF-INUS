@@ -39,6 +39,9 @@ export const SOUNDS = {
   nope: [[140, 0, 0.09, 0.2, 'square'], [110, 0.1, 0.12, 0.2, 'square']],
   offend: [[330, 0, 0.12, 0.2, 'triangle', 300], [247, 0.13, 0.25, 0.2, 'triangle', 185]],
   vote: [[587, 0, 0.08, 0.2, 'triangle'], [784, 0.06, 0.14, 0.2, 'triangle']],
+  now: [[1319, 0, 0.09, 0.2, 'square'], [1760, 0.08, 0.16, 0.2, 'square']],
+  miracle: [[523, 0, 0.5, 0.2, 'triangle'], [659, 0.1, 0.5, 0.2, 'triangle'], [784, 0.2, 0.5, 0.2, 'triangle'], [1047, 0.3, 0.9, 0.2, 'triangle']],
+  flop: [[311, 0, 0.25, 0.25, 'triangle', 294], [294, 0.27, 0.25, 0.25, 'triangle', 277], [277, 0.54, 0.7, 0.25, 'triangle', 185]],
   scrub: [[900, 0, 0.09, 0.12, 'triangle', 500], [500, 0.1, 0.09, 0.12, 'triangle', 950]],
   tired: [[300, 0, 0.22, 0.2, 'triangle', 180], [280, 0.3, 0.22, 0.17, 'triangle', 170], [260, 0.6, 0.25, 0.14, 'triangle', 160]],
   hungry: [[95, 0, 0.18, 0.4, 'sawtooth', 65], [80, 0.2, 0.3, 0.4, 'sawtooth', 50]],
@@ -52,12 +55,13 @@ const PART_SOUND = { dawn: 'dawn', work: 'work', ritual: 'evening', night: 'nigh
 /** Qué suena con cada cosa que pasa; null = silencio */
 export function soundFor(e) {
   if (e.k === 'part') return PART_SOUND[e.part] ?? null;
+  if (e.k === 'miracle') return e.how === 'bad' ? 'flop' : 'miracle';
   if (e.k === 'faith') return e.v > 0 ? 'faith' : e.v > -2 ? 'offend' : null; // perder un fiel ya suena con la despedida
   return Object.hasOwn(SOUNDS, e.k) ? e.k : null;
 }
 
 /** Solo se oyen en tu zona; lo demás (alguien se va, la olla se quema, el ritual...) importa estés donde estés */
-const LOCAL = new Set(['put', 'done', 'bump', 'catch', 'emote', 'nope', 'coin', 'faith']);
+const LOCAL = new Set(['put', 'done', 'bump', 'catch', 'emote', 'nope', 'coin', 'faith', 'now']);
 export const audible = (e, zone) => !LOCAL.has(e.k) || !zone || roomOf(e).id === zone;
 
 /** Sonidos de lo que no avisa por sí solo: se compara el estado anterior con el nuevo. `me` = id de tu jugador */

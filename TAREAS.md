@@ -34,10 +34,10 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **B15. Milagros falsos** (`miracles`). Cuerda, humo y voz, todos a la vez. *Prueba: haz uno bien y otro pulsando antes de tiempo.*
 
 ## C
-- [ ] **C14. Tienda de herramientas** (`upgrades`). Un puesto nuevo en la plaza con ocho cosas. *Prueba: compra la olla grande y cuenta las raciones.*
-- [ ] **C15. Mochila** (`bag`). Llevar dos cosas y cambiarlas con C o la rueda. *Prueba: guarda un nabo y coge otro.*
-- [ ] **C16. Nevera y cajas** (`storage`). Guardar y sacar con un menú. *Prueba: guarda dos cosas distintas y saca la segunda.*
-- [ ] **C17. El taller se compra** (`workshop`). Empieza vacío y cada mueble aparece al comprarlo. *Prueba: compra la mesa de velas y fabrica una.*
+- [x] **C14. Tienda de herramientas** (`upgrades`). Un puesto nuevo en la plaza con ocho cosas. *Prueba: compra la olla grande y cuenta las raciones.*
+- [x] **C15. Mochila** (`bag`). Llevar dos cosas y cambiarlas con C o la rueda. *Prueba: guarda un nabo y coge otro.*
+- [x] **C16. Nevera y cajas** (`storage`). Guardar y sacar con un menú. *Prueba: guarda dos cosas distintas y saca la segunda.*
+- [x] **C17. El taller se compra** (`workshop`). Empieza vacío y cada mueble aparece al comprarlo. *Prueba: compra la mesa de velas y fabrica una.*
 
 ## Después 💤
 Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar.
