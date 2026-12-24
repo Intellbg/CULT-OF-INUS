@@ -1,60 +1,12 @@
-// Datos del juego y lógica compartida por servidor y cliente (sin red ni gráficos).
-export const STEP = 1 / 30;
-export const MAX_PLAYERS = 4;
-export const MAP = { x: 10, z: 6.5 };
-export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
+// Movimiento y selección de objetivos, iguales en servidor y cliente (sin red ni gráficos). Archivo de A.
+// Reúne también los datos: todos importan desde aquí.
+import { STEP, BAL, MAP } from './balance.js';
+import { STATIONS, accepts, canTake, canWork } from './tasks.js';
 
-export const BAL = {
-  dayTime: 300, goal: 100, startFollowers: 3, seats: 8,
-  walk: 4.4, run: 7, accel: 14, radius: 0.4,
-  hungerTime: 60, hungry: 35,           // segundos de 0 a 100; hambre mínima para aceptar comida
-  gardenGrow: 5, cookTime: 7, burnTime: 9,
-  mealFaith: 2.5, convertFaith: 2, ritualFaith: 10, leaveFaith: -8, passiveFaith: 0.02,
-  coinValue: 2, candlePrice: 6, candlesNeeded: 3, ritualRange: 3, ritualTime: 3,
-  visitorEvery: 22, visitorWait: 28,
-  chickens: 3, maxChickens: 12, voteTime: 10, votesAt: [25, 60], idleTime: 12,
-  // índice = número de jugadores
-  hungerByPlayers: [1, 0.7, 0.8, 0.9, 1],
-  faithByPlayers: [1, 1.5, 1, 0.85, 0.75],
-};
+export * from './balance.js';
+export * from './dogmas.js';
+export * from './tasks.js';
 
-export const ITEMS = {
-  turnip: { name: 'nabo', icon: '🥕' }, chopped: { name: 'nabo picado', icon: '🥗' },
-  egg: { name: 'huevo sagrado', icon: '🥚' }, meal: { name: 'guiso', icon: '🍲' },
-  burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
-  candle: { name: 'vela', icon: '🕯️' }, coin: { name: 'moneda', icon: '🪙' },
-};
-
-export const COMMANDMENTS = {
-  norun: { icon: '🐌', name: 'Prohibido correr', bad: 'Nadie puede correr', good: 'Fe pasiva constante' },
-  chickens: { icon: '🐔', name: 'Los pollos son sagrados', bad: 'Se multiplican y estorban', good: 'Ponen huevos: directos a la olla' },
-  impure: { icon: '💸', name: 'El dinero es impuro', bad: 'Tocar monedas te ralentiza', good: 'Las monedas valen el triple' },
-  floor: { icon: '🔥', name: 'El suelo es sagrado', bad: 'Lo que cae al suelo se desintegra', good: 'Rituales con +60% de fe' },
-  nowork: { icon: '😴', name: 'El trabajo es pecado', bad: 'Estaciones mucho más lentas', good: 'Los seguidores pasan menos hambre' },
-};
-export const LAW = { noRunFaith: 0.12, impureMult: 3, impureSlow: 3, floorRitual: 1.6, workMult: 0.6, workHunger: 0.55 };
-
-const S = (type, x, z, w = 1.3, d = 1.2) => ({ type, x, z, w, d });
-export const STATIONS = [
-  S('garden', -9, -3, 1.6, 1.6), S('garden', -9, 0, 1.6, 1.6), S('garden', -9, 3, 1.6, 1.6),
-  S('trash', -7, -5.8), S('board', -4.6, -5.8), S('pot', -1.8, -5.8), S('pot', 0, -5.8),
-  S('wax', 3.4, -5.8), S('factory', 6, -5.8), S('shop', 9.2, -3.6),
-  S('altar', 5.6, -0.4, 2, 2),
-  S('counter', -4.4, -1.4), S('counter', -3.1, -1.4), S('counter', -1.8, -1.4), S('counter', -0.5, -1.4),
-];
-export const STATION_INFO = {
-  garden: { icon: '🌱', name: 'Huerto' }, trash: { icon: '🗑️', name: 'Basura' }, board: { icon: '🔪', name: 'Tabla' },
-  pot: { icon: '🍳', name: 'Olla' }, wax: { icon: '🧈', name: 'Cera' }, factory: { icon: '🕯️', name: 'Velas' },
-  shop: { icon: '🏪', name: 'Vela 6$' }, altar: { icon: '🐸', name: 'Altar' }, counter: { icon: '', name: 'Mesa' },
-};
-// estaciones que se trabajan con Espacio: entrada -> salida
-export const RECIPES = {
-  garden: { time: 0.9, out: 'turnip', verb: 'cosechar' },
-  board: { time: 1.4, in: 'turnip', out: 'chopped', verb: 'picar' },
-  factory: { time: 2, in: 'wax', out: 'candle', verb: 'fabricar vela' },
-};
-export const SERMON_TIME = 2.2;
-export const COOKABLE = ['chopped', 'egg'];
 export const seatPos = (i) => ({ x: -5.6 + i * 1.6, z: 5 });
 export const visitorPos = (i) => ({ x: 9, z: i ? 4.6 : 2.4 });
 
@@ -91,30 +43,6 @@ export function stepPlayer(p, inp, s) {
 }
 
 // ---------- objetivos de interacción ----------
-export function accepts(st, k) {
-  switch (st.type) {
-    case 'trash': return true;
-    case 'counter': return !st.item;
-    case 'board': case 'factory': return !st.item && RECIPES[st.type].in === k;
-    case 'pot': return !st.item && COOKABLE.includes(k);
-    case 'altar': return k === 'candle' && st.n < BAL.candlesNeeded;
-  }
-  return false;
-}
-export function canTake(st, s) {
-  switch (st.type) {
-    case 'wax': return true;
-    case 'shop': return s.money >= BAL.candlePrice;
-    case 'pot': return st.item === 'meal' || st.item === 'burnt';
-    case 'board': case 'factory': case 'counter': return !!st.item;
-  }
-  return false;
-}
-export function canWork(st) {
-  if (st.type === 'garden') return st.grow <= 0;
-  if (st.type === 'altar') return st.n >= BAL.candlesNeeded;
-  return !!RECIPES[st.type] && st.item === RECIPES[st.type].in;
-}
 export const edgeDist = (st, p) => Math.hypot(Math.max(0, Math.abs(p.x - st.x) - st.w / 2), Math.max(0, Math.abs(p.z - st.z) - st.d / 2));
 
 function best(p, list) {

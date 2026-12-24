@@ -1,0 +1,89 @@
+// Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
+import { STEP, BAL, LAW, RECIPES, SERMON_TIME, accepts, canTake, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+
+export const tasks = {
+  use(p) {
+    const t = useTarget(p, this);
+    if (p.held) {
+      if (t?.kind === 'station') { if (this.put(t.o, p.held)) p.held = null; }
+      else if (t?.kind === 'follower') { this.feed(t.o); p.held = null; }
+      // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer
+      else if (this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
+      else { const k = p.held; p.held = null; this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
+      return;
+    }
+    if (t?.kind === 'item') { this.items = this.items.filter((i) => i !== t.o); p.held = t.o.k; }
+    else if (t?.kind === 'station') p.held = this.take(t.o);
+  },
+
+  put(st, k) {
+    if (!accepts(st, k)) return false;
+    if (st.type === 'altar') { st.n++; st.prog = 0; }
+    else if (st.type !== 'trash') { st.item = k; st.prog = 0; }
+    this.emit('put', st);
+    return true;
+  },
+
+  take(st) {
+    if (!canTake(st, this)) return null;
+    if (st.type === 'wax') return 'wax';
+    if (st.type === 'shop') { this.money -= BAL.candlePrice; return 'candle'; }
+    const k = st.item; st.item = null; st.prog = 0;
+    return k;
+  },
+
+  feed(f) {
+    f.hunger = 0; this.stats.meals++;
+    this.addFaith(BAL.mealFaith, f);
+    this.spawn('coin', f.x + (this.rng() - 0.5), f.z - 1.3);
+  },
+
+  work() {
+    const rate = STEP * (this.has('nowork') ? LAW.workMult : 1);
+    for (const p of this.players) {
+      p.busy = false;
+      if (!p.work) continue;
+      const t = workTarget(p, this);
+      if (!t) continue;
+      p.busy = true;
+      if (t.kind === 'visitor') {
+        t.o.prog += rate / SERMON_TIME;
+        if (t.o.prog >= 1) this.convert(t.o);
+      } else if (t.o.type !== 'altar') {
+        const st = t.o, rec = RECIPES[st.type];
+        st.prog += rate / rec.time;
+        if (st.prog < 1) continue;
+        st.prog = 0; this.emit('done', st);
+        if (st.type !== 'garden') { st.item = rec.out; continue; }
+        st.grow = BAL.gardenGrow;
+        if (!p.held) p.held = rec.out; else this.spawn(rec.out, p.x, p.z);
+      }
+    }
+    const altar = this.stations.find((s) => s.type === 'altar');
+    if (altar.n < BAL.candlesNeeded) return;
+    // el ritual exige a todos los jugadores activos
+    const need = this.players.filter((p) => p.idle < BAL.idleTime);
+    const ready = need.filter((p) => p.work && edgeDist(altar, p) < BAL.ritualRange - 1);
+    if (need.length && ready.length === need.length) {
+      altar.prog += rate / BAL.ritualTime;
+      if (altar.prog >= 1) {
+        altar.prog = 0; altar.n = 0; this.stats.rituals++;
+        this.addFaith(BAL.ritualFaith * (this.has('floor') ? LAW.floorRitual : 1), altar);
+        this.emit('ritual', altar);
+      }
+    } else altar.prog = Math.max(0, altar.prog - STEP / 2);
+  },
+
+  cook() {
+    const slow = this.has('nowork') ? LAW.workMult : 1;
+    for (const st of this.stations) {
+      if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP);
+      if (st.type !== 'pot' || !st.item || st.item === 'burnt') continue;
+      const cooking = st.item !== 'meal';
+      st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime);
+      if (st.prog < 1) continue;
+      st.prog = 0; st.item = cooking ? 'meal' : 'burnt';
+      this.emit(cooking ? 'done' : 'burnt', st);
+    }
+  },
+};
