@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · A7 (taller) hecha
+
+- **B:** el taller ya da amuletos (`amulet`) y túnicas (`robe`) en la mano (`p.held`). En B7, la tienda solo tiene que mirar `ITEMS[p.held]?.price`, pagar y dejar `p.held = null`. Hasta entonces no se pueden vender.
+- **Ejemplo de zona terminada:** los tres archivos de `workshop`. Podéis copiarles la forma.
+
 ## 2026-12-24 · Mapa nuevo: la base está lista, podéis empezar
 
 - **Para todos:** el juego tiene ahora 5 zonas con puertas. Traed lo último (`EQUIPO.bat` → 4) y empezad ya, los tres a la vez. Cada zona tiene sus archivos: no os vais a pisar.
