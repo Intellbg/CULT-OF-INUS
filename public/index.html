@@ -29,6 +29,8 @@ canvas{display:block}
 #fb{height:18px;border-radius:12px;background:#0007;overflow:hidden;margin-top:4px}
 #fb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#9254DE,#FFC857);transition:width .3s}
 #res{font-size:20px}
+#mods{position:fixed;top:84px;left:12px;display:grid;gap:6px;pointer-events:none;font-size:14px;max-width:190px}#mods .card{padding:6px 12px;border-radius:14px}
+#nightmods{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}#nightmods .card{padding:6px 12px;border-radius:14px}
 #laws{position:fixed;top:78px;right:12px;display:grid;gap:6px;pointer-events:none;font-size:14px}
 #laws .card{padding:6px 12px;border-color:#EF5350;border-radius:14px}
 #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none;font-size:18px}
@@ -64,11 +66,11 @@ h1{font-size:42px;color:#FFC857;letter-spacing:2px}
   <div class="card" id="clock"><div id="time"></div><div><small id="part"></small><div id="track"></div></div></div>
   <div class="card" id="res"></div>
 </div>
-<div id="laws"></div><div id="help"><div id="todo"></div><small id="ready"></small></div>
+<div id="mods"></div><div id="laws"></div><div id="help"><div id="todo"></div><small id="ready"></small></div>
 <div id="night"><div class="card">
   <h2>🌙 <span id="nt"></span></h2><div id="ng"></div><span id="vt"></span>
   <div id="vote"><button></button><button></button></div><div id="newlaw"></div>
-  <div id="who"></div><button class="go" id="next">Seguir (Enter)</button>
+  <div id="nightmods"></div><div id="who"></div><button class="go" id="next">Seguir (Enter)</button>
 </div></div>
 <div id="toast"></div><div id="hint"></div>
 <div id="panel"><div class="card"></div></div>

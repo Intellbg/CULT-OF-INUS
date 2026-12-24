@@ -1,34 +1,39 @@
 # Tareas
 
-Haz **una** tarea cada vez, en orden y en una rama nueva. Al terminarla, márcala con `[x]` en el mismo cambio.
-No empieces una fila hasta que la anterior de los tres esté en `main`.
+**Nadie espera a nadie.** Cada tarea es entera de una persona, reglas y pantalla incluidas. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
 
-## De quién es cada archivo
-| Persona | Archivos |
+Los detalles y números de cada cosa están en `DISENO.md`.
+
+## Qué archivos toca cada tarea
+| Tarea | Archivos |
 |---|---|
-| **A: reglas** | `server/game.js`, `server/index.js`, `server/play.js`, `server/systems/` → `days.js`, `faith.js`, `votes.js` · `shared/` → `balance.js`, `dogmas.js`, `config.js` · `package.json`, documentos |
-| **B: tareas** | `server/systems/` → `tasks.js`, `physics.js`, `chickens.js` y los nuevos de tareas · `shared/tasks.js` |
-| **C: pantalla** | todo `public/` |
-| Todos | `test/`: cada uno añade pruebas de lo suyo en un archivo nuevo · marcar su casilla aquí |
+| Con nombre entre paréntesis, como (`stamina`) | `shared/features/stamina.js`, `public/features/stamina.js` y `test/stamina.test.js`. **Nada más** |
+| B2 | `server/systems/` → `tasks.js`, `physics.js`, `cleaning.js` y nuevos · `shared/tasks.js` |
+| C2 | `public/main.js`, `public/day.js`, `public/index.html`, `public/models.js` |
+| Mapas y zonas | Además de los suyos: `shared/config.js`, `shared/tasks.js` (solo `STATIONS`), `server/game.js` |
 
-¿Necesitas un archivo de otro? Pídeselo por escrito en `mensajes/` (cada uno en su archivo) y avísale.
-Si B añade una estación u objeto, C le hace el modelo; mientras tanto sale una mesa o una bola blanca.
-B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `game.js`).
+Los archivos ya existen y están conectados: en `shared/features/index.js` y `public/features/index.js` se explica cómo. ¿Falta algo? Pídelo en `mensajes/` y sigue con otra tarea mientras tanto.
 
-## Fila 1
-- [x] **A1. Cambio de día limpio.** Al amanecer desaparecen los objetos sueltos y lo que llevas en la mano, y los jugadores vuelven a su sitio. Se conserva lo demás. *Prueba: deja nabos por el suelo y pasa la noche.*
-- [x] **B1. Limpiar la iglesia.** Durante la jornada aparecen manchas; se limpian manteniendo Espacio. Muchas manchas frenan la fe pasiva. *Prueba: ignóralas y mira la fe; límpialas y compara.*
-- [x] **C1. Reloj y noche.** Que se distinga cada parte del día por la luz, y una pantalla de noche clara con la votación. *Prueba: alguien nuevo sabe qué hacer sin preguntar.*
+## A: el mundo
+- [x] **A1. Cambio de día limpio.**
+- [x] **A2. Votar cómo se entra en la fe.**
+- [ ] **A3. Duda** (`doubt`). No llegar a la meta del día la sube; al 100% se pierde. *Prueba: falla la meta dos noches y mira la barra.*
+- [ ] **A4. Zonas cerradas** (`zones`). Dos zonas en La Choza que se abren con dinero. *Prueba: ahorra, abre una y úsala.*
+- [ ] **A5. Cuatro mapas** (`maps`). Primero La Granja; cuando divierta, La Plaza y El Gran Templo. *Prueba: abre uno y juega allí un día.*
 
-## Fila 2
-- [x] **A2. Votar cómo se entra en la fe.** La noche 1 ofrece Puertas abiertas o La Gran Prueba (ver DISENO.md).
-- [ ] **B2. Sus dos tareas.** Recibir a la multitud y el circuito del candidato. Necesita A2 en `main`.
-- [ ] **C2. Pantalla de votación.** Ventaja, castigo y quién ha votado qué. Necesita A2 en `main`.
+## B: la gente
+- [x] **B1. Limpiar la iglesia.**
+- [ ] **B2. Las tareas de los dos dogmas.** Recibir a la multitud y el circuito del candidato. A2 ya está en `main`.
+- [ ] **B3. Fieles que ayudan** (`helpers`). De noche se compra que un fiel limpie, con fallos graciosos. *Prueba: cómpralo y no limpies tú.*
+- [ ] **B4. Edad de los fieles** (`ages`). Joven, adulto o mayor: cambia cuánto esperan y cuánta hambre pasan. *Prueba: deja esperando a un joven y a un mayor.*
+- [ ] **B5. Veteranía** (`veterans`). De fervoroso a racional según los días en el culto. Si B3 está hecha, los racionales no fallan. *Prueba: llega al día 3 y compara un fiel nuevo con uno viejo.*
 
-## Fila 3
-- [ ] **A3. Duda.** No llegar a la meta del día la sube; al 100% se pierde.
-- [ ] **B3. Primera automatización.** De noche se compra un fiel que limpia, con fallos graciosos.
-- [ ] **C3. Resumen del día y sonido.** Fe ganada, fieles que llegan y se van, meta y duda.
+## C: el jugador y la pantalla
+- [x] **C1. Reloj y noche.**
+- [ ] **C2. Pantalla de votación.** Qué ha votado cada uno, la pregunta como título y `s.seats` en el contador. A2 ya está en `main`.
+- [ ] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
+- [ ] **C4. Energía** (`stamina`). Correr cansa. Barra visible y aviso al agotarse. *Prueba: corre sin parar y mira qué pasa.*
+- [ ] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*
 
-## Y entonces, parar
-Jugad los 3 días con gente de fuera antes de añadir nada. ¿Se ríen? ¿Discuten los dogmas? ¿Piden el día 4?
+## Cuándo parar
+Con A3, B3 y C4 hechas, jugad los 3 días con gente de fuera **antes** de seguir. ¿Se ríen? ¿Discuten los dogmas? ¿Piden el día 4?

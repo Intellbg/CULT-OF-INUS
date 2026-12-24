@@ -6,7 +6,7 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - Lee `DISENO.md` (qué es el juego) y `TAREAS.md` (qué toca y **de quién es cada archivo**).
 - Lee `mensajes/`: avisos entre A, B y C. Escribe solo en el archivo de tu persona.
 - Trabajan 3 personas (A, B, C), cada una con su Claude. Si no sabes con quién hablas, pregúntalo.
-- Toca solo los archivos de esa persona. Si hace falta otro, pídelo en `mensajes/` y dilo.
+- Cada tarea de `TAREAS.md` dice qué archivos toca. No salgas de ellos. Si hace falta otro, pídelo en `mensajes/` y dilo.
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
 - No programan: explica sencillo, y al acabar di cómo probarlo jugando.
 - Sin pull requests: al acabar, trae `origin/main` a tu rama, pasa `npm test` y, si todo va bien y se ha probado jugando, `git push origin HEAD:main`. Nunca `push --force`.
@@ -19,6 +19,14 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - `public/main.js`: predicción y reconciliación del jugador propio, interpolación del resto, HUD. `public/models.js`: modelos con primitivas.
 - El cliente solo envía entradas numeradas con una acción opcional; el servidor manda el estado completo a 15 Hz (`snapshot()`).
 - `test/bot.js`: bot con las mismas entradas que un humano. `npm test` lo pasa todo; `PORT=3457 npm start` usa otro puerto.
+
+## Novedades (`features/`)
+Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no espera a nadie.
+- Reglas en `shared/features/<nombre>.js`, pantalla en `public/features/<nombre>.js`, pruebas en `test/<nombre>.test.js`. Ya están creados y conectados.
+- Los ganchos están explicados en los dos `index.js`. Si falta uno, pídeselo a A en `mensajes/`; no toques `game.js` ni `main.js`.
+- Lo que se guarda en `mod` (partida, jugador, fiel o visitante) llega solo a la pantalla: no hay que tocar `snapshot()`.
+- `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
+- Los visitantes se crean con `this.addVisitor({ x, z, wait })`, nunca con `visitors.push`: si no, les falta `mod`.
 
 ## Pantalla (C)
 Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.

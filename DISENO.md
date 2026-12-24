@@ -44,6 +44,39 @@ Las 5 leyes del prototipo son ahora dogmas menores: salen al azar las demás noc
 Las manuales son un incordio **divertido**. Con dinero y fieles se automatizan, y los fieles las hacen con fallos graciosos.
 Primera tarea manual: limpiar la iglesia 🔨. Primera automatización: un fiel que limpia, mal 🔨.
 
+## Novedades 🔨
+Números para empezar; se ajustan jugando.
+
+**Energía.** Correr la gasta (llena dura 5 s) y andar o parar la recupera (de 0 a 100 en 6 s). Al agotarse no se puede correr hasta llegar al 30%.
+
+**Suciedad que frena.** Pisar una mancha frena a la mitad. Con la iglesia muy sucia (6 manchas o más), todos van un 15% más lentos.
+
+**Edad de los fieles.** Dicta cómo se portan y cuánto esperan. Se conserva al pasar de visitante a fiel.
+| Edad | Espera | Hambre | Fe pasiva |
+|---|---|---|---|
+| 🧒 Joven (18-30) | Poca: se va un 40% antes | ×1,25 | ×1 |
+| 🧑 Adulto (31-60) | Normal | ×1 | ×1 |
+| 🧓 Mayor (61-90) | Mucha: aguanta el doble | ×0,75 | ×1,25 |
+
+**Veteranía.** Cuantos más días en el culto, más racionales: menos fervor, pero más útiles.
+| Etapa | Fe pasiva | Hambre | Como ayudante |
+|---|---|---|---|
+| Fervoroso (día en que entra) | ×1,5 | ×1,2 | Falla mucho |
+| Fiel (1 día) | ×1 | ×1 | Falla a veces |
+| Racional (2 días o más) | ×0,5 | ×0,8 | No falla, pero hace preguntas incómodas |
+
+Así, un culto de veteranos funciona solo pero casi no da fe: siempre hacen falta conversos nuevos.
+
+**Zonas cerradas.** Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida. Dentro hay algo que ayuda: otra olla, otro huerto o más sitio.
+
+**Mapas.** Cuatro, uno activo cada día. De noche el grupo elige a cuál ir entre los abiertos; fieles, dinero, fe y dogmas viajan con ellos.
+| Mapa | Se abre con | Qué cambia |
+|---|---|---|
+| 🛖 La Choza | Desde el principio | El actual |
+| 🌾 La Granja | 30 $ | Mucho huerto y muchos pollos; la cocina, lejos |
+| 🏪 La Plaza | 150 de fe | Llega mucha gente; poco sitio y más suciedad |
+| ⛪ El Gran Templo | 60 $ y 8 fieles | Rituales con más fe; enorme, hay que correr |
+
 ## Después 💤
 - **Gobierno laico (controlado por el juego):** con pocos fieles os ignora, con bastantes os regula, con muchos negocia.
 - **Roles:** líder (sermones), logística (materiales), marketing (milagros). Con acciones propias, no solo porcentajes.

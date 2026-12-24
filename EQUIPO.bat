@@ -82,18 +82,20 @@ echo  Tareas pendientes:
 node -e "for (const l of require('fs').readFileSync('TAREAS.md','utf8').split('\n')) if (l.startsWith('- [ ]')) console.log('   ', l.split('**')[1])"
 set "T="
 set /p "T= Que tarea haces? Ejemplo B1: "
-set "OK="
-for %%x in (A1 A2 A3 B1 B2 B3 C1 C2 C3) do if /i "!T!"=="%%x" set "OK=%%x"
-if not defined OK ( echo  Esa tarea no existe. & goto :menu )
-set "T=!OK!"
-set "P=!T:~0,1!"
+if not defined T goto :menu
+set "T=!T:"=!"
+set "P="
+for %%x in (A B C) do if /i "!T:~0,1!"=="%%x" set "P=%%x"
+if not defined P ( echo  Esa tarea no existe. & goto :menu )
+set "T=!P!!T:~1!"
+findstr /l /c:"- [ ] **!T!." TAREAS.md >nul || ( echo  Esa tarea no existe o ya esta hecha. & goto :menu )
 call npm install
 git show-ref --verify --quiet "refs/heads/tarea-!T!"
 if errorlevel 1 ( git switch -c "tarea-!T!" || goto :menu ) else ( git switch "tarea-!T!" || goto :menu )
 (
   echo Soy la persona !P!. Lee CLAUDE.md, DISENO.md y TAREAS.md.
   echo Haz solo la tarea !T!, en la rama en la que estoy.
-  echo Toca solo los archivos de !P!. Si necesitas otro, para y dimelo.
+  echo Toca solo los archivos de esa tarea. Si necesitas otro, para y dimelo.
   echo Antes de programar, explicame el plan en 5 lineas sencillas.
   echo Al acabar, pasa npm test y dime como probarlo jugando.
 ) > "%TEMP%\culto-mensaje.txt"

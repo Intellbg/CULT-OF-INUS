@@ -4,6 +4,7 @@ import {
   stepPlayer, useTarget, workTarget, visitorPos,
 } from '/shared/config.js';
 import * as M from './models.js';
+import { view, html, boxes } from './features/index.js';
 import { lightAt, nightInfo, progress, todo } from './day.js';
 
 const $ = (q) => document.querySelector(q);
@@ -103,11 +104,11 @@ function onSnap(m) {
   if (mine) {
     // reconciliación: estado del servidor + entradas que aún no ha procesado
     pending = pending.filter((i) => i.s > mine.s);
-    sim = { ...mine };
+    sim = structuredClone(mine);
     for (const i of pending) stepPlayer(sim, i, m);
   }
   if (m.url) link = m.url;
-  m.ev.forEach(onEvent);
+  m.ev.forEach((e) => { onEvent(e); view('event', e, m); });
   hud();
 }
 
@@ -185,7 +186,8 @@ function night(s) {
 }
 $('#next').addEventListener('click', (e) => { actions.push('start'); e.target.blur(); });
 function hud() {
-  const s = snap;
+  const s = snap, mine = s.players.find((p) => p.id === me);
+  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxes('hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxes('night', s, mine) : ''); }
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
@@ -300,6 +302,7 @@ function frame(now) {
 const v3c = new THREE.Color('#9254DE');
 
 function draw(dt, t) {
+  view('draw', { s: snap, scene, M, dt, t, me: sim });
   const s = snap, k = Math.min(1, dt * 14);
   const alpha = Math.min(1.3, (performance.now() - snapAt) / 66);
   const old = (list, o) => prev?.[list].find((q) => q.id === o.id) ?? o;
@@ -339,9 +342,9 @@ function draw(dt, t) {
   };
   for (const f of s.followers) {
     const e = npc(f, false), h = f.hunger;
-    label(e, h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌', 2);
+    label(e, html('follower', f, s) + (h > BAL.hungry ? `<div class="bub ${h > 75 ? 'bad' : ''}">🍲</div>${bar(1 - h / 100, h > 75 ? '#EF5350' : '#FFC857')}` : '😌'), 2);
   }
-  for (const v of s.visitors) label(npc(v, true), `<div class="bub ${v.wait < 8 ? 'bad' : ''}">🤔</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
+  for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">🤔</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
 
   for (const c of s.chickens) {
     const e = ent(c.id, M.chicken); lerpTo(e, 'chickens', c);

@@ -1,11 +1,13 @@
 // Movimiento y selección de objetivos, iguales en servidor y cliente (sin red ni gráficos). Archivo de A.
 // Reúne también los datos: todos importan desde aquí.
 import { STEP, BAL, MAP, isOpen } from './balance.js';
+import { run, mult } from './features/index.js';
 import { STATIONS, accepts, canTake, canWork } from './tasks.js';
 
 export * from './balance.js';
 export * from './dogmas.js';
 export * from './tasks.js';
+export { run, mult } from './features/index.js';
 
 // 8 sitios delante y, con Puertas abiertas, otra fila detrás
 export const seatPos = (i) => (i < 8 ? { x: -5.6 + i * 1.6, z: 5 } : { x: -4.8 + (i - 8) * 1.6, z: 6.1 });
@@ -36,11 +38,13 @@ export function stepPlayer(p, inp, s) {
   let sp = inp.r && !s.laws.includes('norun') ? BAL.run : BAL.walk;
   if (p.slow > 0) sp *= 0.45;
   if (s.chickens.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < 0.6)) sp *= 0.6;
+  sp *= mult('speed', p, inp, s);
   const k = Math.min(1, BAL.accel * STEP);
   p.vx += (x * sp - p.vx) * k; p.vz += (z * sp - p.vz) * k;
   p.x += p.vx * STEP; p.z += p.vz * STEP;
   if (len > 0.15) p.a = Math.atan2(x, z);
   collide(p, BAL.radius);
+  run('move', p, inp, s);
 }
 
 // ---------- objetivos de interacción ----------

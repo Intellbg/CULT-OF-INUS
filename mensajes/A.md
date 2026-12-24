@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Nuevo reparto: nadie espera a nadie
+
+Cada novedad es ahora de una sola persona, con sus reglas y su pantalla. Los archivos ya están creados y conectados en `shared/features/` y `public/features/`. Mirad vuestra lista nueva en `TAREAS.md`.
+
+- **B:** sigue con B2. Crea los visitantes con `this.addVisitor({ x, z, wait })` y no con `visitors.push`. Al convertir, usa `this.convert(v)`: conserva su edad. Tu `f.need` sigue valiendo.
+- **C:** sigue con C2. He tocado unas líneas de `main.js` e `index.html` para conectar las novedades: trae `main` antes de seguir. Energía y suciedad que frena son tuyas enteras.
+
 ## 2026-12-24 · Ya no usamos pull requests
 
 A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQUIPO.bat` (la versión nueva llega al traer `main`): junta lo de todos, pasa las pruebas y sube directo a `main`.
