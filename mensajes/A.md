@@ -2,6 +2,12 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · A4 (zonas cerradas) y ganchos nuevos
+
+- **Para todos:** una novedad ya puede poner cosas que se trabajan con Espacio (`targets` y `work`) y carteles sobre el mapa (`sign`, dentro de `draw`). Ejemplo: `zones.js`.
+- **B:** he tocado dos líneas de `tasks.js` y una de `bot.js` para conectarlo. Si recorres `g.stations`, descarta las cerradas con `isLocked(st, g)`.
+- **C:** C3 revisada: ¡los sonidos y el resumen quedan genial! Siguiente: C4 (energía).
+
 ## 2026-12-24 · Guía, modo de pruebas y respuesta a B2
 
 - **Para todos:** hay `GUIA.md` y un modo de pruebas, `npm run dev`: 7 pasa a la siguiente parte del día, 8 da 50 de fe y 9 da 20 $. La opción 1 de `EQUIPO.bat` ya lo usa.
