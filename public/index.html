@@ -17,8 +17,14 @@ canvas{display:block}
 .pop{position:absolute;left:0;top:0;font-size:22px;text-shadow:0 2px 4px #000;transition:margin-top 1.1s ease-out,opacity 1.1s ease-in}
 .card{background:#302047ee;border:3px solid #9254DE;border-radius:20px;padding:10px 18px;box-shadow:0 5px 0 #0005}
 #hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
-#clock{text-align:center;min-width:170px}
-#time{font-size:30px}
+#clock{display:flex;align-items:center;gap:14px;text-align:center;padding:4px 16px}
+#time{font-size:30px;line-height:1.1}
+#track{display:none;gap:5px;width:170px}
+#track div{flex:1;font-size:15px;line-height:20px;opacity:.45}#track div.on{opacity:1;font-size:19px}#track div.past{opacity:.75}
+#track u{display:block;height:7px;border-radius:7px;background:#0008;overflow:hidden;margin-top:2px}
+#track b{display:block;height:100%;width:0;background:#FFC857}
+#help{position:fixed;left:12px;bottom:12px;max-width:min(300px,30vw);font-size:15px;pointer-events:none;background:#302047e6;border-radius:14px;padding:7px 14px}
+#todo{color:#FFC857}#todo:empty,#help:has(#todo:empty){display:none}
 #faithbox{width:min(38vw,420px)}
 #fb{height:18px;border-radius:12px;background:#0007;overflow:hidden;margin-top:4px}
 #fb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#9254DE,#FFC857);transition:width .3s}
@@ -29,11 +35,18 @@ canvas{display:block}
 #hint span{background:#302047e6;border-radius:14px;padding:7px 14px}
 kbd{background:#FFC857;color:#302047;border-radius:7px;padding:1px 9px;font:inherit}
 #toast{position:fixed;top:21%;left:50%;transform:translateX(-50%);font-size:26px;text-align:center;text-shadow:0 3px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none;width:90vw}
-#vote{position:fixed;top:92px;left:12px;width:250px;padding:10px;text-align:center;display:none}
-#vote>div{display:grid;gap:8px;margin-top:6px}
+#night{position:fixed;inset:0;display:none;place-items:center;padding:84px 12px 12px;background:#0a0c2066;pointer-events:none}
+#night>.card{width:min(620px,94vw);max-height:100%;overflow:auto;text-align:center;padding:16px 20px;background:#1b1a3df5;border-color:#8fb0ff;pointer-events:auto}
+#night h2{font-size:30px;color:#cfdcff}
+#vt{display:block;font-size:20px;color:#FFC857;margin-top:10px}
+#vote{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+#vote em{display:block;font-style:normal;font-size:44px;line-height:1.2}
+#newlaw{font-size:22px;margin-top:8px}#newlaw em{display:block;font-style:normal;font-size:56px;line-height:1.2}#newlaw small{display:block;font-size:16px;margin-top:4px}
+#who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px;font-size:15px}
+#who span{background:#0006;border-radius:12px;padding:4px 10px}
 #vote button{width:100%;font:inherit;color:inherit;cursor:pointer;background:#46306a;border:3px solid #FFC857;border-radius:16px;padding:9px}
 #vote button.me{background:#9254DE}
-#vote small{display:block;font-size:13px;margin-top:3px}
+#vote small{display:block;font-size:15px;margin-top:4px}
 .g{color:#56D6A0}.r{color:#ff8d8a}
 #panel{position:fixed;inset:0;display:grid;place-items:center;background:#1c1230a6}
 #panel .card{width:min(660px,94vw);max-height:96vh;overflow:auto;text-align:center;padding:22px}
@@ -48,11 +61,15 @@ h1{font-size:42px;color:#FFC857;letter-spacing:2px}
 <div id="world"></div>
 <div id="hud">
   <div class="card" id="faithbox">🐸 Fe <span id="fv">0</span>/<span id="fg">60</span><div id="fb"><b></b></div></div>
-  <div class="card" id="clock"><small id="part"></small><div id="time"></div><small id="ready"></small></div>
+  <div class="card" id="clock"><div id="time"></div><div><small id="part"></small><div id="track"></div></div></div>
   <div class="card" id="res"></div>
 </div>
-<div id="laws"></div>
-<div id="vote" class="card"><span id="vt"></span><div><button></button><button></button></div></div>
+<div id="laws"></div><div id="help"><div id="todo"></div><small id="ready"></small></div>
+<div id="night"><div class="card">
+  <h2>🌙 <span id="nt"></span></h2><div id="ng"></div><span id="vt"></span>
+  <div id="vote"><button></button><button></button></div><div id="newlaw"></div>
+  <div id="who"></div><button class="go" id="next">Seguir (Enter)</button>
+</div></div>
 <div id="toast"></div><div id="hint"></div>
 <div id="panel"><div class="card"></div></div>
 <script type="module" src="/main.js"></script>
