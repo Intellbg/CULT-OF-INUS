@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, kindOf, run, mult, accepts, isMeal, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, kindOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { cleaning } from './cleaning.js';
 import { entry } from './entry.js';
 
@@ -31,10 +31,17 @@ export const tasks = {
   put(st, k) {
     if (!accepts(st, k) || isLocked(st, this)) return false;
     if (st.type === 'altar') { st.n++; st.prog = 0; }
+    else if (st.type === 'garden') {
+      if (plantOf(st) && st.grow <= 0) this.spawn(plantOf(st), st.x, st.z + st.d / 2 + 0.4); // lo que ya estaba listo no se pierde
+      this.plant(st, ITEMS[k].seedOf); st.prog = 0;
+    } else if (st.type === 'pot' && st.item) st.mod.second = k; // sigue cociendo igual
     else if (st.type !== 'trash') { st.item = k; st.prog = 0; }
     this.emit('put', st);
     return true;
   },
+
+  /** Deja la parcela con esa planta recién puesta; null = vacía */
+  plant(st, id) { st.mod.plant = id; st.mod.time = st.grow = PLANTS[id]?.grow ?? 0; },
 
   take(st) {
     if (!canTake(st, this)) return null;
@@ -72,9 +79,11 @@ export const tasks = {
         st.prog += own / rec.time;
         if (st.prog < 1) continue;
         st.prog = 0; this.emit('done', st);
-        if (st.type !== 'garden') { st.item = rec.out; continue; }
-        st.grow = BAL.gardenGrow;
-        if (!p.held) p.held = rec.out; else this.spawn(rec.out, p.x, p.z);
+        if (st.type !== 'garden') { st.item = cutOf(st.item) ?? rec.out; continue; }
+        const id = plantOf(st), { gives, again } = PLANTS[id];
+        this.plant(st, again ? id : null);
+        // uno a la mano, si está libre; el resto, al suelo
+        for (let i = 0; i < gives; i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
       }
     }
     const altar = this.stations.find((s) => s.type === 'altar');
@@ -102,7 +111,7 @@ export const tasks = {
       const cooking = !isMeal(st.item);
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
-      st.prog = 0; st.item = cooking ? 'meal' : 'burnt'; st.n = cooking ? BAL.potServings : 0;
+      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? BAL.potServings : 0;
       this.emit(cooking ? 'done' : 'burnt', st);
     }
   },

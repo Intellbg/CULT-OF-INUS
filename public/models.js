@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { MODELS, TEXTURES } from './assets.js';
+import { ITEMS, PLANTS } from '../shared/tasks.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const mats = new Map();
@@ -69,11 +70,19 @@ export const chicken = () => {
 
 export const item = (k) => swap('item:' + k, drawItem(k));
 function drawItem(k) {
+  const { seedOf, cutOf, soup, color } = ITEMS[k] ?? {};
+  if (seedOf) { // saquito con el color de su planta
+    const c = PLANTS[seedOf].color;
+    return group(ball(0.2, '#c9a26b', 0, 0.16, 0), cyl(0.15, 0.09, 0.12, '#a8693f', 0, 0.36, 0), box(0.2, 0.16, 0.06, c, 0, 0.17, 0.18), ball(0.05, c, 0.24, 0.05, 0.14), ball(0.05, c, -0.22, 0.05, 0.18));
+  }
+  if (cutOf) { const c = PLANTS[cutOf].color; return group(cyl(0.3, 0.22, 0.12, '#FFF1D0', 0, 0.06, 0), ball(0.1, c, -0.1, 0.16, 0), ball(0.1, '#56D6A0', 0.1, 0.16, 0.04), ball(0.1, c, 0, 0.16, -0.12)); }
+  if (soup) return group(cyl(0.34, 0.2, 0.22, '#FFF1D0', 0, 0.1, 0), cyl(0.29, 0.29, 0.05, color, 0, 0.2, 0, 0.35), ball(0.08, '#56D6A0', 0.08, 0.24, 0));
   switch (k) {
     case 'turnip': return group(ball(0.24, '#e27bd0', 0, 0.12, 0), cyl(0.1, 0.03, 0.3, '#56D6A0', 0, 0.42, 0));
-    case 'chopped': return group(cyl(0.3, 0.22, 0.12, '#FFF1D0', 0, 0.06, 0), ball(0.1, '#e27bd0', -0.1, 0.16, 0), ball(0.1, '#56D6A0', 0.1, 0.16, 0.04), ball(0.1, '#e27bd0', 0, 0.16, -0.12));
+    case 'chili': { const c = cyl(0.13, 0.02, 0.5, '#EF5350', 0, 0.16, 0); c.rotation.z = 1.2; return group(c, cyl(0.04, 0.06, 0.14, '#56D6A0', -0.25, 0.28, 0)); }
+    case 'pumpkin': { const g = group(...[-0.13, 0, 0.13].map((x) => ball(0.2, x ? '#e88a24' : '#FFA53D', x, 0.18, 0))); g.add(cyl(0.04, 0.06, 0.14, '#4f8f4a', 0, 0.42, 0)); return g; }
+    case 'mushroom': { const c = ball(0.26, '#8f6fd8', 0, 0.3, 0); c.scale.y = 0.65; return group(cyl(0.09, 0.12, 0.26, '#FFF1D0', 0, 0.13, 0), c, ball(0.06, '#ffffff', 0.1, 0.42, 0.12), ball(0.05, '#ffffff', -0.12, 0.4, 0.1)); }
     case 'egg': return group(ball(0.2, '#fff3c4', 0, 0.12, 0, 0.35));
-    case 'meal': return group(cyl(0.34, 0.2, 0.22, '#EF5350', 0, 0.1, 0), cyl(0.29, 0.29, 0.05, '#FFC857', 0, 0.2, 0, 0.3), ball(0.08, '#56D6A0', 0.08, 0.24, 0));
     case 'burnt': return group(cyl(0.34, 0.2, 0.22, '#55505c', 0, 0.1, 0), ball(0.18, '#17131c', 0, 0.22, 0));
     case 'wax': return group(box(0.42, 0.26, 0.3, '#ffe9a8', 0, 0.1, 0));
     case 'candle': return group(cyl(0.1, 0.12, 0.42, '#fff7e0', 0, 0.2, 0), ball(0.08, '#FFA53D', 0, 0.49, 0, 1.4));
@@ -126,6 +135,16 @@ function frog() {
   return g;
 }
 
+/** Lo que se ve en una parcela, en tres tamaños: 0 = brote, 1 = mata, 2 = listo para cosechar */
+export function crop(id, stage) {
+  const spots = [[-0.4, -0.35], [0.4, -0.35], [0, 0.02], [-0.4, 0.4], [0.4, 0.4]];
+  return group(...spots.map(([x, z]) => {
+    const o = stage === 2 ? item(id) : group(ball(0.09, '#4f8f4a', 0, 0.06, 0), cyl(0.16, 0.03, 0.3, '#56D6A0', 0, 0.2, 0));
+    if (stage === 1) o.add(ball(0.09, PLANTS[id].color, 0.08, 0.2, 0.1));
+    o.scale.setScalar([0.55, 1.1, 1][stage]); o.position.set(x, 0.45, z); return o;
+  }));
+}
+
 export function station(s) {
   const wood = '#a8693f', top = '#d79a5f';
   const base = (h, a = wood, b = top) => group(box(s.w - 0.1, h, s.d - 0.1, a, 0, h / 2, 0), box(s.w, 0.16, s.d, b, 0, h, 0));
@@ -133,8 +152,7 @@ export function station(s) {
   switch (s.type) {
     case 'garden': {
       g = group(box(s.w, 0.4, s.d, wood, 0, 0.2, 0), box(s.w - 0.25, 0.2, s.d - 0.25, '#5a3a2b', 0, 0.36, 0));
-      const plant = group(...[[-0.35, -0.3], [0.35, -0.3], [0, 0.05], [-0.35, 0.4], [0.35, 0.4]].map(([x, z]) => group(ball(0.15, '#e27bd0', x, 0.05, z), cyl(0.13, 0.03, 0.35, '#56D6A0', x, 0.3, z))));
-      plant.position.y = 0.45; g.add(plant); g.userData.plant = plant; break;
+      break; // lo que crece encima lo pone features/garden.js
     }
     case 'trash': g = group(cyl(0.5, 0.4, 0.8, '#7c8796', 0, 0.4, 0), cyl(0.42, 0.42, 0.06, '#20142f', 0, 0.79, 0)); break;
     case 'board': { g = base(0.7); const k = box(0.1, 0.06, 0.5, '#e6edf5', 0.48, 0.84, 0); g.add(box(0.85, 0.08, 0.7, '#FFF1D0', -0.05, 0.82, 0), k); break; }

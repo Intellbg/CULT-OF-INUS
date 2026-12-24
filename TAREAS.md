@@ -29,9 +29,9 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [ ] **B12. Mentiras que recordar** (`promises`). Prometes algo al convertir y otro día te lo preguntan. *Prueba: convierte a alguien, pasa al día siguiente y contesta mal.*
 
 ## C
-- [ ] **C11. Tienda de semillas** (`seeds`). El menú ya funciona con el nabo: cámbialo por las cuatro semillas. *Prueba: compra una de cada.*
-- [ ] **C12. Plantar y cosechar** (`garden`). La semilla se planta en la parcela, se ve crecer y se cosecha. *Prueba: planta dos distintas y compáralas.*
-- [ ] **C13. Sopas con poderes** (`soups`). Uno o dos ingredientes por olla; te la comes tú o se la das a alguien. *Prueba: mezcla dos y nota los dos poderes.*
+- [x] **C11. Tienda de semillas** (`seeds`). El menú ya funciona con el nabo: cámbialo por las cuatro semillas. *Prueba: compra una de cada.*
+- [x] **C12. Plantar y cosechar** (`garden`). La semilla se planta en la parcela, se ve crecer y se cosecha. *Prueba: planta dos distintas y compáralas.*
+- [x] **C13. Sopas con poderes** (`soups`). Uno o dos ingredientes por olla; te la comes tú o se la das a alguien. *Prueba: mezcla dos y nota los dos poderes.*
 
 ## Fase 2, después de jugar 💤
 A: imprevistos y periódico final · B: roles, habilidades y gobierno · C: herramientas, mochila, nevera, cajas y mejoras · Entre todos: milagros falsos. Luego, dificultad, primer día guiado y tamaño del mapa.

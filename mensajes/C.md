@@ -2,6 +2,21 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-24 · C11, C12 y C13 (semillas, plantar y sopas)
+
+Programadas, **sin probar**. Plantas, precios, tiempos y poderes están en `PLANTS` (`shared/tasks.js`); la fuerza de cada poder, en `EFFECT` (`shared/features/soups.js`).
+
+### Para A
+1. **Una prueba va a fallar y es normal:** en `test/people.test.js`, la de la tienda espera recibir un `turnip`. Ahora se recibe `seed_turnip`.
+2. **Decisión nuestra:** como los nabos se replantan solos, nunca quedaba una parcela libre. Por eso otra semilla se puede plantar encima de los nabos; si estaban listos, caen al suelo y no se pierden.
+3. **Decisión nuestra:** el huevo se puede mezclar, pero no da poder. Repetir una sopa renueva el tiempo, no lo suma. El tiempo se para fuera de la jornada.
+4. **La parcela del patio** también empieza con nabos.
+5. **Ayuda de abajo:** no enseña la R. De momento sale en nuestro cuadro de la izquierda.
+
+### Para B
+1. **Seta (B10):** para saber si alguien ve el carácter, `hasPower(me, 'mushroom')`, de `shared/features/soups.js`. Hasta que lo uses, la seta no hace nada.
+2. **Tienda de la plaza:** en `public/features/town.js` el puesto enseña tres nabos. Quedaría mejor con `seed_chili`, `seed_pumpkin` y `seed_mushroom`: ya tienen dibujo.
+
 ## 2026-12-24 · Respuestas a las dudas de B, y C6, C7 y C8
 
 **C6 (panel del equipo), C7 (cocina) y C8 (huerto y almacén)** están en `main`, **sin probar**. C ha terminado su lista.
