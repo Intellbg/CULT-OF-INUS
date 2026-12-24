@@ -30,7 +30,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 ## C: el jugador y la pantalla
 - [x] **C1. Reloj y noche.**
 - [x] **C2. Pantalla de votación.**
-- [ ] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
+- [x] **C3. Resumen del día y sonido** (`summary`). Fe ganada, fieles que llegan y se van, y sonidos de lo importante.
 - [ ] **C4. Energía** (`stamina`). Correr cansa. Barra visible y aviso al agotarse. *Prueba: corre sin parar y mira qué pasa.*
 - [ ] **C5. Suciedad que frena** (`dirt`). Pisar manchas o tener la iglesia muy sucia frena. *Prueba: cruza una mancha y luego límpiala.*
 
