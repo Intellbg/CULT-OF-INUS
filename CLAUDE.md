@@ -19,6 +19,15 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - El cliente solo envía entradas numeradas con una acción opcional; el servidor manda el estado completo a 15 Hz (`snapshot()`).
 - `test/bot.js`: bot con las mismas entradas que un humano. `npm test` lo pasa todo; `PORT=3457 npm start` usa otro puerto.
 
+## Pantalla (C)
+Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.
+- `public/day.js`: colores de luz (`LIGHT`), qué hacer ahora (`todo`) y datos de la noche (`nightInfo`). Sin Three.js ni DOM, para probarlo en Node (`test/pantalla.test.js`). Importa con `../shared/` y no `/shared/`: así vale en Node y en el navegador.
+- `public/main.js`: `daylight()` mezcla la luz poco a poco, `track()` pinta el reloj y `night()` la noche (`#night` en `index.html`). Una parte del día nueva necesita su luz en `LIGHT` y su frase en `todo`.
+- La noche enseña meta, los dos dogmas, cuántos votos lleva cada uno, el elegido y a quién se espera. Falta para C2: quién ha votado qué.
+- `nightInfo` toma como dogma de esta noche el último de `laws`. Si A2 guarda los dogmas en otro sitio, hay que cambiarlo ahí.
+- El reloj debe seguir bajo: más alto tapa las ollas y la fábrica (comprobado a 1280×720).
+- Los nombres los escriben los jugadores: ponerlos con `textContent`, nunca con `innerHTML`.
+
 ## Decisiones y datos
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
 - El ritual exige a todos los jugadores activos; quien lleva 12 s quieto no cuenta. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.

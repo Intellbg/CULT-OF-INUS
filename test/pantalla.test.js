@@ -1,0 +1,34 @@
+// Pantalla: luz del día y textos de la noche. Archivo de C.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Game } from '../server/game.js';
+import { PARTS, COMMANDMENTS } from '../shared/config.js';
+import { LIGHT, lightAt, nightInfo, progress, todo } from '../public/day.js';
+
+const playing = () => { const g = new Game(() => 0.3); const a = g.join('Ana'), b = g.join('Beto'); g.start(); return { g, a, b }; };
+
+test('cada parte del día tiene su propia luz y dice qué hacer', () => {
+  const { g } = playing();
+  for (const part of Object.keys(PARTS)) { g.goPart(part); const s = g.snapshot(); assert.equal(lightAt(s).from, LIGHT[part]?.from); assert.ok(todo(s)); }
+  assert.equal(new Set(Object.values(LIGHT).map((l) => l.from.bg)).size, Object.keys(PARTS).length);
+});
+
+test('la luz avanza con el reloj y fuera de la partida es la de siempre', () => {
+  const { g } = playing();
+  g.goPart('work'); assert.equal(progress(g.snapshot()), 0);
+  g.time = PARTS.work.time / 2; assert.equal(progress(g.snapshot()), 0.5);
+  g.time = 0; assert.equal(lightAt(g.snapshot()).k, 1);
+  g.finish('win', ''); assert.equal(lightAt(g.snapshot()).k, 0); assert.equal(lightAt(null).k, 0);
+});
+
+test('noche: meta, quién ha votado, dogma elegido y quién falta por seguir', () => {
+  const { g, a, b } = playing();
+  g.faith = g.goal - 1; g.goPart('night');
+  let n = nightInfo(g.snapshot());
+  assert.equal(n.ok, false); assert.equal(n.law, null); assert.deepEqual(n.players.map((p) => p.done), [false, false]);
+  g.act(a, 'v0'); assert.deepEqual(nightInfo(g.snapshot()).players.map((p) => p.done), [true, false]);
+  g.act(b, 'v0'); g.tick(); g.faith = g.goal;
+  n = nightInfo(g.snapshot());
+  assert.equal(n.ok, true); assert.equal(n.law.name, COMMANDMENTS[g.laws[0]].name); assert.deepEqual(n.players.map((p) => p.done), [false, false]);
+  g.act(a, 'start'); assert.deepEqual(nightInfo(g.snapshot()).players.map((p) => p.done), [true, false]);
+});
