@@ -5,7 +5,7 @@ const FOOD = ['turnip', 'chopped', 'meal'];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const chickens = {
-  addChicken(x, z) { const c = { id: this.id(), x, z, a: 0, t: 0, dx: 0, dz: 0, egg: 4 + this.rng() * 8, eat: 0 }; collide(c, 0.25); this.chickens.push(c); },
+  addChicken(x, z) { const c = { id: this.id(), x, z, a: 0, t: 0, dx: 0, dz: 0, egg: 4 + this.rng() * 8, eat: 0 }; collide(c, 0.25, this); this.chickens.push(c); },
 
   birds() {
     const sacred = this.has('chickens');
@@ -27,7 +27,7 @@ export const chickens = {
       if (scare) sp = 5;
       c.t -= STEP; c.x += c.dx * sp * STEP; c.z += c.dz * sp * STEP;
       if (c.dx || c.dz) c.a = Math.atan2(c.dx, c.dz);
-      collide(c, 0.25);
+      collide(c, 0.25, this);
       if (sacred && this.live && (c.egg -= STEP) <= 0) {
         c.egg = 12 + this.rng() * 8;
         if (this.items.filter((i) => i.k === 'egg').length < 5) this.spawn('egg', c.x, c.z);

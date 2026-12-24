@@ -17,7 +17,7 @@ Los archivos ya existen y están conectados: en `shared/features/index.js` y `pu
 - [x] **A1. Cambio de día limpio.**
 - [x] **A2. Votar cómo se entra en la fe.**
 - [x] **A3. Duda** (`doubt`). No llegar a la meta del día la sube; al 100% se pierde. *Prueba: falla la meta dos noches y mira la barra.*
-- [ ] **A4. Zonas cerradas** (`zones`). Dos zonas en La Choza que se abren con dinero. *Prueba: ahorra, abre una y úsala.*
+- [x] **A4. Zonas cerradas** (`zones`). Dos zonas en La Choza que se abren con dinero. *Prueba: ahorra, abre una y úsala.*
 - [ ] **A5. Cuatro mapas** (`maps`). Primero La Granja; cuando divierta, La Plaza y El Gran Templo. *Prueba: abre uno y juega allí un día.*
 
 ## B: la gente

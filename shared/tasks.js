@@ -16,6 +16,8 @@ export const STATIONS = [
   S('wax', 3.4, -5.8), S('factory', 6, -5.8), S('shop', 9.2, -3.6),
   S('altar', 5.6, -0.4, 2, 2),
   S('counter', -4.4, -1.4), S('counter', -3.1, -1.4), S('counter', -1.8, -1.4), S('counter', -0.5, -1.4),
+  // dentro de zonas cerradas (features/zones.js)
+  { ...S('garden', -9.1, -5.6, 1.6, 1.6), zone: 'yard' }, { ...S('pot', 8.6, -5.8), zone: 'kitchen' },
 ];
 export const STATION_INFO = {
   garden: { icon: '🌱', name: 'Huerto' }, trash: { icon: '🗑️', name: 'Basura' }, board: { icon: '🔪', name: 'Tabla' },

@@ -6,7 +6,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const physics = {
   spawn(k, x, z, extra = {}) {
     const i = { id: this.id(), k, x, z, y: 0.2, vx: 0, vy: 0, vz: 0, air: false, by: 0, t: 0, ...extra };
-    collide(i, 0.25); this.items.push(i); return i;
+    collide(i, 0.25, this); this.items.push(i); return i;
   },
 
   throwItem(p) {
@@ -17,7 +17,7 @@ export const physics = {
   },
 
   land(i) {
-    i.air = false; i.y = 0.2; i.vx = i.vy = i.vz = 0; collide(i, 0.25);
+    i.air = false; i.y = 0.2; i.vx = i.vy = i.vz = 0; collide(i, 0.25, this);
     if (this.has('floor') && i.k !== 'coin') { this.items = this.items.filter((q) => q !== i); this.emit('poof', i); }
   },
 
@@ -37,7 +37,7 @@ export const physics = {
       }
       const push = (0.85 - d) / 2;
       a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
-      collide(a, BAL.radius); collide(b, BAL.radius);
+      collide(a, BAL.radius, this); collide(b, BAL.radius, this);
     }
   },
 
