@@ -30,7 +30,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## B: la gente
 - [x] **B6. Zona de rezo** (`temple`). Entra gente por la puerta y reza ante la estatua. Al acercarte eliges con 1, 2 o 3: pedir dinero, invitar al culto o pedir comida. *Prueba: pide las tres cosas a tres personas.*
-- [ ] **B7. Pueblo** (`town`). Tiendas donde vender y comprar, vecinos paseando y el ayuntamiento. *Prueba: lleva una vela y véndela.*
+- [x] **B7. Pueblo** (`town`). Tiendas donde vender y comprar, vecinos paseando y el ayuntamiento. *Prueba: lleva una vela y véndela.*
 
 ## C: la pantalla y la comida
 - [x] **C6. Panel del equipo** (`team`). A la izquierda: nombre y color de cada jugador y la zona en la que está. *Prueba: abre dos ventanas y cambia de zona con una.*

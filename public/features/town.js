@@ -1,2 +1,44 @@
-// El pueblo: pantalla. Tarea B7. Ganchos disponibles: ver index.js.
-export default {};
+// El pueblo: pantalla. Tiendas con sus carteles, ayuntamiento, casa y fuente. Tarea B7.
+import { ITEMS } from '../../shared/tasks.js';
+import { place, room } from '../../shared/rooms/index.js';
+import { STALLS, TOWN } from '../../shared/features/town.js';
+
+const HALL = place('town', -7.6, -5.3);
+const goods = Object.values(ITEMS).filter((i) => i.price).map((i) => `${i.icon} ${i.price}$`).join(' · ');
+
+export default {
+  build(g, M) {
+    // edificios: medidas iguales a las de `solids`, en shared/rooms/town.js
+    const house = (x, z, w, h, d, wall, roof) => {
+      g.add(M.box(w, h, d, wall, x, h / 2, z), M.box(w + 0.3, 0.3, d + 0.3, roof, x, h + 0.1, z), M.box(0.6, 1, 0.1, '#4a3427', x, 0.5, z + d / 2));
+      for (const s of [-1, 1]) g.add(M.box(0.5, 0.45, 0.1, '#FFE2A0', x + s * w * 0.3, h * 0.6, z + d / 2, 0.5));
+    };
+    house(-7.6, -5.3, 3.8, 2.1, 2, '#e8dcc8', '#5f7fa8'); // ayuntamiento
+    for (const x of [-9.1, -8.3, -6.9, -6.1]) g.add(M.cyl(0.11, 0.13, 1.9, '#ffffff', x, 0.95, -4.2));
+    g.add(M.box(0.06, 1.2, 0.06, '#4a3427', -7.6, 2.8, -5.3), M.box(0.7, 0.4, 0.05, '#EF5350', -7.25, 3.2, -5.3));
+    house(7.8, -5.3, 2.8, 1.7, 2, '#d79a5f', '#c23f3d'); // casa
+
+    const stall = (id, color, things) => {
+      const x = STALLS[id].x - room('town').x, { z, w, d } = STALLS[id];
+      g.add(M.box(w - 0.1, 0.7, d - 0.1, color, x, 0.35, z), M.box(w, 0.16, d, '#FFF1D0', x, 0.7, z), M.box(w, 0.14, 0.7, color, x, 1.75, z - 0.2));
+      for (const s of [-1, 1]) g.add(M.cyl(0.05, 0.05, 1, '#a8693f', x + s * (w / 2 - 0.15), 1.25, z - 0.4));
+      things.forEach((k, i) => { const o = M.item(k); o.position.set(x + (i - (things.length - 1) / 2) * 0.7, 0.78, z + 0.2); g.add(o); });
+    };
+    stall('sell', '#3f8f6b', ['candle', 'amulet', 'robe']);
+    stall('buy', '#d98236', ['turnip', 'turnip', 'turnip']);
+
+    // fuente en la plaza
+    g.add(M.cyl(0.9, 0.9, 0.4, '#8f8aa3', 0, 0.2, 3.8), M.cyl(0.75, 0.75, 0.06, '#6fc3e8', 0, 0.4, 3.8, 0.2), M.cyl(0.14, 0.18, 0.9, '#8f8aa3', 0, 0.75, 3.8), M.ball(0.2, '#6fc3e8', 0, 1.25, 3.8, 0.2));
+  },
+
+  draw({ s, me, sign }) {
+    const m = me.mod?.town;
+    const stall = (id, text) => {
+      const prog = me.busy && m?.at === id ? m.prog : 0;
+      sign('stall-' + id, `<i>${text}</i>${prog > 0 ? `<div class="bar"><b style="width:${Math.round(prog * 100)}%"></b></div>` : ''}`, STALLS[id].x, 2.5, STALLS[id].z);
+    };
+    stall('sell', `💰 Compramos<br>${goods}`);
+    stall('buy', `🥕 Nabo <span class="${s.money >= TOWN.turnip ? 'g' : 'r'}">${TOWN.turnip}$</span>`);
+    sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 3.9, HALL.z);
+  },
+};

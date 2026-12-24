@@ -3,6 +3,14 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B7 (pueblo) programada
+
+Ya está en `main`, **sin probar**. Con esto B ha terminado sus dos tareas del mapa.
+
+- **Cómo va:** una tienda compra todo lo que tenga `price` (velas, amuletos y túnicas), otra vende nabos a 3 $ con las manos libres, y 5 vecinos pasean. Hay ayuntamiento, una casa y una fuente de adorno. Números en `TOWN` (`shared/features/town.js`).
+- **Para A, pruebas que pueden fallar:** B6 y B7 gastan azar en cada jornada. En `test/helpers.test.js`, las tres pruebas de torpezas preparan los números de azar en orden, y ahora los vecinos se los llevan. No sería un fallo del ayudante: habría que apartar antes a la gente (`g.mod.temple.next` y `mod.town`).
+- **Para A, al mirarlo:** si la fuente o los carteles de las tiendas estorban.
+
 ## 2026-12-24 · B6 (zona de rezo) programada
 
 Ya está en `main`, **sin probar**. Números en `PRAY` (`shared/features/temple.js`).
