@@ -264,7 +264,7 @@ function ent(id, make) {
   e.seen = true; return e;
 }
 const label = (e, h, y) => { e.tag ??= tag(); setHTML(e.tag, h); project(e.tag, e.g.position.x, y, e.g.position.z); };
-function animate(e, moved, dt, t, busy, carry) {
+function animate(e, moved, dt, t, busy, carry, rub = false) {
   const u = e.g.userData, sp = Math.min(1.6, moved / Math.max(dt, 0.001) / 4.4);
   e.walk += moved * 3.2; e.sp = (e.sp ?? 0) + (sp - (e.sp ?? 0)) * Math.min(1, dt * 12);
   const s = Math.sin(e.walk), k = Math.min(1, e.sp);
@@ -273,7 +273,12 @@ function animate(e, moved, dt, t, busy, carry) {
   e.g.position.y = Math.abs(s) * 0.12 * k; e.g.rotation.x = e.sp * 0.1; e.g.rotation.z = Math.cos(e.walk) * 0.09 * k;
   const br = 1 + Math.sin(t * 3 + e.g.id) * 0.02 + (busy ? Math.sin(t * 22) * 0.05 : 0);
   u.body.scale.set(1 / br, br, 1 / br); u.head.position.y = (br - 1) * 0.6;
-  const hy = carry ? 1.5 : busy ? 0.75 + Math.sin(t * 22) * 0.16 : 0.55;
+  // frotar el suelo: manos juntas, delante y abajo, en círculos
+  const hx = rub ? 0.2 : 0.42, cx = rub ? Math.cos(t * 13) * 0.16 : 0, hz = rub ? 0.55 + Math.sin(t * 13) * 0.14 : 0.12;
+  u.handL.position.x += (cx - hx - u.handL.position.x) * 0.35; u.handR.position.x += (cx + hx - u.handR.position.x) * 0.35;
+  u.handL.position.z += (hz - u.handL.position.z) * 0.35; u.handR.position.z += (hz - u.handR.position.z) * 0.35;
+  u.head.position.z += ((rub ? 0.14 : 0) - u.head.position.z) * 0.35;
+  const hy = carry ? 1.5 : rub ? 0.18 : busy ? 0.75 + Math.sin(t * 22) * 0.16 : 0.55;
   u.handL.position.y += (hy - u.handL.position.y) * 0.35; u.handR.position.y += (hy - u.handR.position.y) * 0.35;
 }
 const turn = (g, a, k) => { let d = a - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; };
@@ -313,7 +318,7 @@ function draw(dt, t) {
     } else lerpTo(e, 'players', p);
     e.g.position.x = e.x; e.g.position.z = e.z;
     turn(e.g, p.id === me ? sim.a : p.a, k);
-    animate(e, Math.hypot(e.x - ox, e.z - oz), dt, t, p.busy, p.held);
+    animate(e, Math.hypot(e.x - ox, e.z - oz), dt, t, p.busy, p.held, p.busy && workTarget(p, s)?.kind === 'stain');
     if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
     e.tag ??= tag();
     if (!e.nm) { e.nm = el('i', ''); e.nm.textContent = '▼ ' + p.name; e.nm.style.color = COLORS[p.slot]; e.tag.append(e.nm); e.st = el('div', ''); e.tag.append(e.st); }
@@ -343,7 +348,17 @@ function draw(dt, t) {
     e.g.position.set(e.x, Math.abs(Math.sin(t * 9 + c.id)) * 0.08, e.z); turn(e.g, c.a, k);
     label(e, s.laws.includes('chickens') ? '✨' : '', 1.2);
   }
+  // ayuda contextual: qué tengo a tiro
+  const m = { ...sim, held: s.players.find((p) => p.id === me)?.held }, use = useTarget(m, s), work = workTarget(m, s);
   for (const i of s.items) {
+    if (i.k === 'stain') {
+      const e = ent(i.id, () => M.item('stain')), near = work?.kind === 'stain' && work.o.id === i.id, prog = i.prog ?? 0;
+      e.g.position.set(i.x, 0.05, i.z); e.g.rotation.y = i.id; // cada una girada distinta, pero quieta
+      e.g.scale.setScalar((1 - prog * 0.7) * (near ? 1.08 + Math.sin(t * 6) * 0.05 : 1));
+      label(e, near || prog > 0 ? `<div class="bub">🧽</div>${prog > 0 ? bar(prog) : ''}` : '', 0);
+      project(e.tag, i.x, 0, i.z + (sim.z > i.z ? -1 : 1)); // al otro lado, para no tapar al que limpia
+      continue;
+    }
     const e = ent(i.id, () => M.item(i.k)); lerpTo(e, 'items', i);
     e.y = (e.y ?? i.y) + (i.y - (e.y ?? i.y)) * Math.min(1, dt * 20);
     e.g.position.set(e.x, i.air ? e.y : 0.12 + Math.sin(t * 3 + i.id) * 0.04, e.z);
@@ -373,9 +388,7 @@ function draw(dt, t) {
     setHTML(v.tag, h); project(v.tag, st.x, y, st.z);
   });
 
-  // ayuda contextual
-  const m = { ...sim, held: s.players.find((p) => p.id === me)?.held }, use = useTarget(m, s), work = workTarget(m, s);
-  const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.o.w ? Math.max(tg.o.w, tg.o.d) * 0.72 : 0.5) + Math.sin(t * 6) * 0.03); } };
+  const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.kind === 'stain' ? 0.85 : tg.o.w ? Math.max(tg.o.w, tg.o.d) * 0.72 : 0.5) + Math.sin(t * 6) * 0.03); } };
   place(useRing, use); place(workRing, work);
   const hints = [];
   if (use) {
