@@ -18,7 +18,7 @@ B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `gam
 ## Fila 1
 - [ ] **A1. Cambio de día limpio.** Al amanecer desaparecen los objetos sueltos y lo que llevas en la mano, y los jugadores vuelven a su sitio. Se conserva lo demás. *Prueba: deja nabos por el suelo y pasa la noche.*
 - [ ] **B1. Limpiar la iglesia.** Durante la jornada aparecen manchas; se limpian manteniendo Espacio. Muchas manchas frenan la fe pasiva. *Prueba: ignóralas y mira la fe; límpialas y compara.*
-- [ ] **C1. Reloj y noche.** Que se distinga cada parte del día por la luz, y una pantalla de noche clara con la votación. *Prueba: alguien nuevo sabe qué hacer sin preguntar.*
+- [x] **C1. Reloj y noche.** Que se distinga cada parte del día por la luz, y una pantalla de noche clara con la votación. *Prueba: alguien nuevo sabe qué hacer sin preguntar.*
 
 ## Fila 2
 - [ ] **A2. Votar cómo se entra en la fe.** La noche 1 ofrece Puertas abiertas o La Gran Prueba (ver DISENO.md).

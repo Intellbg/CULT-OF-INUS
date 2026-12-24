@@ -4,6 +4,7 @@ import {
   stepPlayer, useTarget, workTarget, visitorPos,
 } from '/shared/config.js';
 import * as M from './models.js';
+import { lightAt, nightInfo, progress, todo } from './day.js';
 
 const $ = (q) => document.querySelector(q);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -28,11 +29,24 @@ function resize() {
 addEventListener('resize', resize); resize();
 cam.updateMatrixWorld();
 
-scene.add(new THREE.HemisphereLight('#fff1d8', '#6a4d9a', 1.7));
+const hemi = new THREE.HemisphereLight('#fff1d8', '#6a4d9a', 1.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffe2b0', 2.3);
 sun.position.set(-7, 15, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 scene.add(sun);
+const altarAt = STATIONS.find((s) => s.type === 'altar');
+const altarLight = new THREE.PointLight('#ffb05c', 0, 9, 1.6); altarLight.position.set(altarAt.x, 2.6, altarAt.z + 1.2); scene.add(altarLight);
+
+// luz de cada parte del día: se acerca poco a poco a la que toca
+const bg = new THREE.Color('#302047'), cA = new THREE.Color(), cB = new THREE.Color(), sunTo = new THREE.Vector3();
+function daylight(dt) {
+  const { from, to, k } = lightAt(snap), q = 1 - Math.exp(-dt * 1.6);
+  const color = (c, key) => c.lerp(cA.set(from[key]).lerp(cB.set(to[key]), k), q);
+  const mix = (v, key) => v + (from[key] + (to[key] - from[key]) * k - v) * q;
+  color(bg, 'bg'); color(hemi.color, 'sky'); color(hemi.groundColor, 'ground'); color(sun.color, 'sunColor');
+  hemi.intensity = mix(hemi.intensity, 'hemi'); sun.intensity = mix(sun.intensity, 'sunPower'); altarLight.intensity = mix(altarLight.intensity, 'altar');
+  sun.position.lerp(sunTo.fromArray(from.sun.map((v, i) => v + (to.sun[i] - v) * k)), q);
+}
 
 // diorama: base, baldosas, paredes bajas y alfombras
 scene.add(M.box(MAP.x * 2 + 1.4, 1, MAP.z * 2 + 1.4, '#6b432c', 0, -0.62, 0));
@@ -97,10 +111,9 @@ function onSnap(m) {
   hud();
 }
 
-const LAW_TOAST = (l) => `${COMMANDMENTS[l].icon} NUEVA LEY DIVINA: ${COMMANDMENTS[l].name}`;
 const PART_TOAST = {
   dawn: '🌅 Amanece. Repartíos las tareas', work: '☀️ ¡A trabajar!',
-  ritual: '🌇 ¡Ritual! Todos junto al altar, mantened Espacio', night: '🌙 Cae la noche. Hora de decidir',
+  ritual: '🌇 ¡Ritual! Todos junto al altar, mantened Espacio',
 };
 function onEvent(e) {
   const at = (t, c) => pop(t, e.x, e.z, c);
@@ -117,8 +130,8 @@ function onEvent(e) {
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} se marcha hambriento...`); break;
     case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
-    case 'part': toast(PART_TOAST[e.part], 4000); break;
-    case 'law': toast(LAW_TOAST(e.law), 4500); flash = 1; break;
+    case 'part': if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); break; // la noche tiene su pantalla
+    case 'law': flash = 1; break;
   }
 }
 let toastT, flash = 0;
@@ -138,24 +151,49 @@ function burst(x, z, c, n, y = 0.6) {
 
 // ---------- interfaz ----------
 let panelKey = '';
+$('#track').innerHTML = Object.values(PARTS).map((p) => `<div title="${p.name}">${p.icon}<u><b></b></u></div>`).join('');
+function track(s) {
+  const now = Object.keys(PARTS).indexOf(s.part);
+  $('#track').style.display = now < 0 ? 'none' : 'flex';
+  [...$('#track').children].forEach((d, i) => {
+    d.className = i === now ? 'on' : i < now ? 'past' : '';
+    d.querySelector('b').style.width = `${i < now ? 100 : i === now ? progress(s) * 100 : 0}%`;
+  });
+}
+function night(s) {
+  const on = s.phase === 'play' && s.part === 'night';
+  $('#night').style.display = on ? 'grid' : 'none';
+  if (!on) return;
+  const n = nightInfo(s), mine = s.players.find((p) => p.id === me);
+  $('#nt').textContent = n.title; $('#ng').textContent = n.goal; $('#ng').className = n.ok ? 'g' : 'r';
+  $('#vt').textContent = s.vote ? `📜 Elegid un dogma: pulsa 1 o 2 · ${s.vote.t}s` : n.law ? '📜 Nuevo dogma, para siempre' : '';
+  $('#vote').style.display = s.vote ? 'grid' : 'none';
+  if (s.vote) document.querySelectorAll('#vote button').forEach((b, i) => {
+    const c = COMMANDMENTS[s.vote.opts[i]], hands = Object.values(s.vote.by).filter((x) => x === i).length;
+    b.className = s.vote.by[me] === i ? 'me' : '';
+    setHTML(b, `<kbd>${i + 1}</kbd><em>${c.icon}</em>${c.name}<small class="g">＋ ${c.good}</small><small class="r">－ ${c.bad}</small><small>${'🙋'.repeat(hands) || '&nbsp;'}</small>`);
+  });
+  setHTML($('#newlaw'), n.law ? `<em>${n.law.icon}</em>${n.law.name}<small class="g">＋ ${n.law.good}</small><small class="r">－ ${n.law.bad}</small>` : '');
+  // los nombres los escriben los jugadores: solo como texto, nunca como HTML
+  const key = JSON.stringify(n.players), who = $('#who');
+  if (who._k !== key) {
+    who._k = key;
+    who.replaceChildren(...n.players.map((p) => { const e = el('span', ''); e.textContent = `${p.done ? '✅' : '⏳'} ${p.name}`; e.style.color = COLORS[p.slot]; return e; }));
+  }
+  const b = $('#next'); b.style.display = s.vote ? 'none' : ''; b.disabled = !!mine?.ready;
+  b.textContent = mine?.ready ? 'Esperando a los demás...' : 'Seguir (Enter)';
+}
+$('#next').addEventListener('click', (e) => { actions.push('start'); e.target.blur(); });
 function hud() {
   const s = snap;
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
   $('#part').textContent = part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
-  $('#ready').textContent = part?.skip ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
+  $('#todo').textContent = part ? todo(s) : ''; track(s); night(s);
+  $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${BAL.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small></div>`; }).join(''));
-  const v = $('#vote'); v.style.display = s.vote ? 'block' : 'none';
-  if (s.vote) {
-    $('#vt').textContent = `📜 VOTAD UN DOGMA · ${s.vote.t}s`;
-    v.querySelectorAll('button').forEach((b, i) => {
-      const c = COMMANDMENTS[s.vote.opts[i]], n = Object.values(s.vote.by).filter((x) => x === i).length;
-      b.className = s.vote.by[me] === i ? 'me' : '';
-      setHTML(b, `<kbd>${i + 1}</kbd> ${c.icon} ${c.name}<small class="g">＋ ${c.good}</small><small class="r">－ ${c.bad}</small><small>${'🙋'.repeat(n) || '&nbsp;'}</small>`);
-    });
-  }
   const key = s.phase + link + s.players.length;
   if (key === panelKey) return;
   panelKey = key;
@@ -251,7 +289,7 @@ function frame(now) {
   }
   for (const p of parts) { p.t -= dt; p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.m.scale.setScalar(Math.max(0.01, p.t / 0.7)); if (p.t <= 0) scene.remove(p.m); }
   parts = parts.filter((p) => p.t > 0);
-  flash = Math.max(0, flash - dt); scene.background.set('#302047').lerp(v3c, flash * 0.7);
+  flash = Math.max(0, flash - dt); daylight(dt); scene.background.copy(bg).lerp(v3c, flash * 0.7);
   renderer.render(scene, cam);
 }
 const v3c = new THREE.Color('#9254DE');
