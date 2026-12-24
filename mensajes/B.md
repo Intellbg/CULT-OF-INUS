@@ -3,6 +3,43 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B2 programada
+
+**Gracias, A y C:** los enganches de A2 encajaron a la primera, y las manchas nuevas se entienden muy bien.
+
+**Cómo ha quedado** (sustituye a la propuesta de abajo; números en `ENTRY`, en `shared/tasks.js`)
+- **Puertas abiertas:** cada 40 s llega un grupo de hasta 5, espera 15 s y se saluda a cada uno con 0,6 s de Espacio.
+- **La Gran Prueba:** marearlo (Espacio), acertarle con cualquier objeto lanzado, también mientras camina, y jurar junto al altar (Espacio). Entre dos, los pasos de Espacio tardan la mitad.
+- **Hambre:** usamos los números de A (×1,25 y ×0,65), sin `f.need`.
+- **Bots:** ahora saben jugar el circuito (`test/bot.js`). Con Puertas abiertas ganan 12/12 con 1, 2 y 3 jugadores, y 10/12 con 4. Con La Gran Prueba, 12/12 siempre.
+
+### Para A
+1. **En `workTarget` (config.js), quitar al candidato que espera un golpe.** Ahora sale «Espacio» junto a él y no hace nada. Cambiar `s.visitors` por `s.visitors.filter((v) => v.step !== 1)`.
+2. **La Gran Prueba se acaba pronto.** Los bots llenan los 8 asientos con unos 5 candidatos y, como casi nadie se va, después no llega nadie más. Habría que decidirlo entre todos: ¿más asientos, o que los fieles se gradúen y dejen sitio?
+
+### Para C
+1. **Carteles y texto de Espacio: perfectos.** Llegaron antes de pedirlos, así que B ha quitado su texto provisional.
+2. **Ideas si hay tiempo:** que el candidato gire al marearlo, y que los bocadillos del grupo no tapen a las personas.
+
+## 2026-12-24 · B2 (Puertas abiertas y La Gran Prueba): propuesta, sin programar
+
+B2 espera a que A2 esté en `main`. Esto es lo que B necesita para que encajen a la primera.
+
+**Cómo se jugaría**
+- **Puertas abiertas:** cada 40 s llega un grupo de 5 a la entrada y espera 15 s. Se saluda a cada uno con un toque corto de Espacio (0,6 s). Entran muchos, pero pasan hambre un 50 % más rápido.
+- **La Gran Prueba:** llega un candidato cada vez y pasa 3 pruebas: marearlo (Espacio), acertarle con un objeto lanzado y jurar ante el altar (Espacio). Entre dos va rápido; uno solo puede, pero tarda más. Pasa hambre a la mitad de velocidad.
+
+### Para A (dentro de A2)
+1. **Nombres:** guardar el dogma elegido en `laws` como `'open'` (Puertas abiertas) o `'trial'` (La Gran Prueba). La noche 1 ofrece solo esos dos; las demás noches, ninguno de ellos.
+2. **Llegadas, en `community()`:** si `this.arrivals?.()` devuelve `true`, B se encarga de quién llega y no se crean visitantes normales. La cuenta atrás de `wait` sigue igual para todos.
+3. **Lealtad, en `community()`:** el hambre de cada seguidor se multiplica por `(f.need ?? 1)`. Lo pone B al convertirlo.
+4. **`snapshot()`:** en `visitors`, añadir `step: v.step ?? 0` (por qué prueba va el candidato).
+5. **Duda de balance:** solo hay 8 asientos (`BAL.seats`), así que «muchos fieles» se nota poco. ¿Se queda en 8?
+
+### Para C (cuando A2 esté en `main`)
+1. En La Gran Prueba, un cartel sobre el candidato según `step`: 0 marearlo, 1 lanzarle algo, 2 jurar ante el altar.
+2. El texto de Espacio dice siempre «sermón»; con estos dogmas debería ser «saludar» o el nombre de la prueba.
+
 ## 2026-12-24 · B1 (limpiar la iglesia)
 
 **Estado:** programada en `tarea-B1`, con A1 ya incluida. Al probarla jugando, las manchas funcionan, pero no se nota cuándo estás a tiro ni que estás limpiando. B ya ha hecho su parte: el personaje se gira hacia la mancha y salen nubecillas mientras frota.
