@@ -1,6 +1,6 @@
 // Novedades del juego: cada una en su archivo, ya conectada. Para programar una NO hace falta tocar este archivo.
 //
-// Memoria propia: `mod`. La hay en la partida (g.mod), cada jugador (p.mod), fiel (f.mod) y visitante (v.mod).
+// Memoria propia: `mod`. La hay en la partida (g.mod), cada jugador (p.mod), fiel (f.mod), visitante (v.mod), persona (n.mod) y mueble (st.mod).
 // Usa tu nombre: p.mod.stamina = 100. Solo datos simples: todo lo que guardes llega solo a la pantalla, en el mismo sitio.
 //
 // Ganchos (todos opcionales):
@@ -20,8 +20,13 @@
 //   targets(p, s)     lista de { x, z, w, d, feature: '<nombre>', id, verb }; verb es el texto de ayuda
 //   work(p, o, rate, g)   se está trabajando en `o` (mira o.feature); rate son los segundos trabajados
 //   En los dos, p.held es lo que lleva en la mano: así se vende, se guarda o se entrega algo.
+//   eat(p, g)         ha pulsado R: comerse lo que lleva en la mano (p.held)
 //   choose(p, n, g)   ha pulsado 1, 2 o 3 (n = 0, 1 o 2) sin votación en marcha: para elegir qué pedir o comprar.
 //                     Todas las novedades reciben la tecla: comprueba tú que toca (s.part, distancia...). Amanecer: roles. Noche: mejoras
+// Menús para comprar o elegir (tienda, nevera, roles...): las opciones se escriben en la pantalla, con el gancho menu, y aquí llega lo elegido:
+//   pick(p, id, g)    ha elegido la opción `id` de TU menú. Comprueba siempre que puede (distancia, dinero, parte del día). Ejemplo: gods.js
+// Compras: usa costOf(g, precio), de '../religion.js': aplica el descuento de la ciencia.
+// Textos con la religión del grupo: say('{Dios} os mira', g), de '../religion.js'. Nunca escribas «la Rana».
 // Zonas del mapa: roomOf(o).id dice dónde está algo y place('town', x, z) da una posición (../rooms/index.js).
 // Gente que no es fiel ni visitante: g.addNpc({ x, z, color }) la crea y la pantalla la dibuja y la lleva andando
 //   si cambias su x y su z. Con n.hungry = true acepta comida; al dársela se llama a fed(p, n, g). Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
@@ -41,13 +46,19 @@ import town from './town.js';
 import kitchen from './kitchen.js';
 import garden from './garden.js';
 import pray from './pray.js';
+import gods from './gods.js';
+import talk from './talk.js';
+import promises from './promises.js';
+import seeds from './seeds.js';
+import soups from './soups.js';
 import workshop from './workshop.js';
 import events from './events.js';
 import government from './government.js';
 import roles from './roles.js';
 import upgrades from './upgrades.js';
 
-export const FEATURES = [stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, events, government, roles, upgrades];
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, talk, promises, seeds, soups, events, government, roles, upgrades };
+export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
 export const list = (hook, ...args) => FEATURES.flatMap((f) => f[hook]?.(...args) ?? []);

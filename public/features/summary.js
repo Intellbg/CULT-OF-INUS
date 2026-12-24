@@ -1,5 +1,6 @@
 // Resumen del día y sonido: solo pantalla. Tarea C3. Ganchos disponibles: ver index.js.
 // Los sonidos se fabrican en el navegador: no hay archivos de audio.
+import { isMeal } from '../../shared/tasks.js';
 import { roomOf } from '../../shared/rooms/index.js';
 
 // ---------- resumen ----------
@@ -21,7 +22,8 @@ export const SOUNDS = {
   faith: [[659, 0, 0.12, 0.2], [880, 0.08, 0.2, 0.2]],
   convert: [[523, 0, 0.14, 0.25, 'triangle'], [659, 0.1, 0.14, 0.25, 'triangle'], [784, 0.2, 0.3, 0.25, 'triangle']],
   leave: [[392, 0, 0.2, 0.25, 'triangle', 330], [262, 0.2, 0.4, 0.25, 'triangle', 196]],
-  ritual: [...croak(0), ...croak(0.42)],
+  ritual: [...bell(147), ...bell(196, 0.35), ...bell(294, 0.7)],
+  croak: [...croak(0), ...croak(0.42)],
   burnt: [[180, 0, 0.35, 0.2, 'sawtooth', 60]],
   bump: [[160, 0, 0.12, 0.35, 'sine', 60]],
   catch: [[440, 0, 0.12, 0.2, 'triangle', 880]],
@@ -33,7 +35,7 @@ export const SOUNDS = {
   work: [...bell(784), ...bell(784, 0.25)],
   evening: [...bell(196), ...bell(147, 0.5)],
   night: [[330, 0, 0.5, 0.2], [262, 0.3, 0.5, 0.2], [220, 0.6, 0.9, 0.2]],
-  win: [[523, 0, 0.15, 0.25, 'triangle'], [659, 0.15, 0.15, 0.25, 'triangle'], [784, 0.3, 0.15, 0.25, 'triangle'], [1047, 0.45, 0.8, 0.25, 'triangle'], ...croak(1.2)],
+  win: [[523, 0, 0.15, 0.25, 'triangle'], [659, 0.15, 0.15, 0.25, 'triangle'], [784, 0.3, 0.15, 0.25, 'triangle'], [1047, 0.45, 0.8, 0.25, 'triangle']],
   nope: [[140, 0, 0.09, 0.2, 'square'], [110, 0.1, 0.12, 0.2, 'square']],
   offend: [[330, 0, 0.12, 0.2, 'triangle', 300], [247, 0.13, 0.25, 0.2, 'triangle', 185]],
   vote: [[587, 0, 0.08, 0.2, 'triangle'], [784, 0.06, 0.14, 0.2, 'triangle']],
@@ -71,7 +73,7 @@ export function changes(a, b, me) {
   if (a.vote && b.vote && JSON.stringify(a.vote.by) !== JSON.stringify(b.vote.by)) out.push('vote');
   if ([0, 0.2, 0.4, 0.6, 0.8].some((n) => rises('items', (i) => i.prog ?? 0, n))) out.push('scrub');
   if (rises('followers', (f) => -f.zeal, -30)) out.push('hungry'); // cuando a un fiel le queda poca fe
-  if (rises('stations', (q) => (q.item === 'meal' ? q.prog : 0), 0.5)) out.push('burning'); // la olla empieza a quemarse
+  if (rises('stations', (q) => (isMeal(q.item) ? q.prog : 0), 0.5)) out.push('burning'); // la olla empieza a quemarse
   if (b.part === 'work' && b.time <= 10 && b.time > 0 && b.time !== a.time) out.push('tick');
   return out;
 }
@@ -111,7 +113,7 @@ if (typeof document !== 'undefined') {
 export default {
   event(e, s) {
     if (e.k === 'part' && e.part === 'dawn') base = start(s);
-    if (audible(e, zone)) play(soundFor(e));
+    if (audible(e, zone)) play(e.k === 'ritual' && s.religion.symbol === 'frog' ? 'croak' : soundFor(e));
   },
   draw({ s, me, dt }) {
     zone = roomOf(me).id;

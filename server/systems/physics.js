@@ -1,5 +1,5 @@
 // Objetos sueltos, lanzamientos y choques. Archivo de B.
-import { STEP, BAL, LAW, collide, edgeDist, roomOf } from '../../shared/config.js';
+import { STEP, BAL, LAW, collide, edgeDist, roomOf, isMeal } from '../../shared/config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -64,7 +64,7 @@ export const physics = {
       if (p && p.id !== i.by) { p.vx += i.vx * 0.8; p.vz += i.vz * 0.8; i.by = p.id; i.vx *= -0.3; i.vz *= -0.3; this.emit('bump', p); }
       if (this.hitCandidate(i)) continue;
       if (i.vy < 0 && i.y < 1.5) {
-        const f = i.k === 'meal' && this.npcs.find((q) => q.hungry && dist(q, i) < 0.9);
+        const f = isMeal(i.k) && this.npcs.find((q) => q.hungry && dist(q, i) < 0.9);
         if (f) { this.feed(f, this.players.find((q) => q.id === i.by)); gone(); continue; }
         const st = i.y < 1.2 && this.stations.find((s) => edgeDist(s, i) < 0.15 && this.put(s, i.k));
         if (st) { gone(); continue; }

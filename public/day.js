@@ -24,8 +24,8 @@ export function lightAt(s) {
 export function todo(s) {
   switch (s.part) {
     case 'dawn': return 'Repartíos las tareas';
-    case 'work': return 'Dad de comer, captad fieles y llevad velas al altar';
-    case 'ritual': return 'Todos a la zona de rezo 🐸 y mantened Espacio';
+    case 'work': return 'Dad de comer a quien tenga hambre, captad fieles y rezad con ellos';
+    case 'ritual': return 'Todos a la zona de rezo 🙏 y mantened Espacio';
     case 'night': return s.vote ? 'Votad un dogma' : 'Leed el dogma y seguid';
   }
   return '';
@@ -38,7 +38,7 @@ export const voters = (players, by) => [0, 1].map((i) => players.filter((p) => b
 const TRIAL = [
   { icon: '😵‍💫', sign: 'Mareadlo: Espacio', verb: 'marear' },
   { icon: '🎯', sign: 'Lanzadle algo: F', verb: 'seguir la prueba' },
-  { icon: '🐸', sign: 'Que jure en el altar: Espacio', verb: 'tomar juramento' },
+  { icon: '📖', sign: 'Que jure en el altar: Espacio', verb: 'tomar juramento' },
 ];
 export function entry(s, v) {
   if (s.laws.includes('trial')) return TRIAL[Math.min(v.step ?? 0, TRIAL.length - 1)];

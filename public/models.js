@@ -1,5 +1,8 @@
 // Modelos provisionales originales, hechos con primitivas.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { MODELS, TEXTURES } from './assets.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const mats = new Map();
@@ -16,6 +19,31 @@ const mesh = (g, c, x = 0, y = 0, z = 0, e = 0) => {
 export const ball = (r, c, x, y, z, e) => mesh(geo('b' + r, () => new THREE.SphereGeometry(r, 20, 14)), c, x, y, z, e);
 export const box = (w, h, d, c, x, y, z, e) => mesh(geo(`x${w},${h},${d}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22)), c, x, y, z, e);
 export const cyl = (a, b, h, c, x, y, z, e) => mesh(geo(`c${a},${b},${h}`, () => new THREE.CylinderGeometry(a, b, h, 18)), c, x, y, z, e);
+// modelos y texturas de assets.js: se descargan una vez. Si algo falla, se queda el dibujo de siempre
+const files = new Map(), warn = (k) => (e) => { console.warn(`assets.js: no se puede usar ${k}`, e); return null; };
+const load = (k, file, loader) => { if (!files.has(file)) files.set(file, loader.loadAsync('/assets/' + file).catch(warn(k))); return files.get(file); };
+/** Cambia el dibujo `g` por el modelo apuntado como `k`. `keep`: partes que se quedan porque el juego las mueve */
+function swap(k, g, { into = g, keep = [] } = {}) {
+  const m = Object.hasOwn(MODELS, k) && MODELS[k];
+  if (m) load(k, m.file, new GLTFLoader()).then((r) => {
+    if (!r) return;
+    const o = clone(r.scene); o.scale.setScalar(m.scale ?? 1); o.position.y = m.y ?? 0; o.rotation.y = (m.turn ?? 0) * Math.PI / 180;
+    o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; });
+    const old = []; g.traverse((q) => { if (q.isMesh) old.push(q); });
+    for (const q of old) { let p = q; while (p && p !== g && !keep.includes(p)) p = p.parent; if (p === g || !p) q.visible = false; }
+    into.add(o);
+  });
+  return g;
+}
+/** Pone la textura apuntada como `k` en el material que reciba `put` */
+export function texture(k, put) {
+  const t = Object.hasOwn(TEXTURES, k) && TEXTURES[k];
+  if (t) load(k, t.file, new THREE.TextureLoader()).then((map) => {
+    if (!map) return;
+    map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.setScalar(t.repeat ?? 1);
+    put(new THREE.MeshStandardMaterial({ map, roughness: 0.95 }));
+  });
+}
 const group = (...m) => { const g = new THREE.Group(); g.add(...m); return g; };
 
 export function person(color, { hood = true, scale = 1 } = {}) {
@@ -30,16 +58,17 @@ export function person(color, { hood = true, scale = 1 } = {}) {
   const g = group(body, head, footL, footR, handL, handR);
   g.scale.setScalar(scale);
   g.userData = { body, head, footL, footR, handL, handR };
-  return g;
+  return swap('person', g, { into: body });
 }
 
 export const chicken = () => {
   const beak = cyl(0.01, 0.06, 0.14, '#FFA53D', 0, 0.55, 0.3); beak.rotation.x = Math.PI / 2;
-  return group(ball(0.26, '#ffffff', 0, 0.3, 0), ball(0.16, '#ffffff', 0, 0.55, 0.14), beak, ball(0.07, '#EF5350', 0, 0.71, 0.12),
-    ball(0.12, '#f3e6e0', 0, 0.4, -0.24), ball(0.03, '#20142f', -0.1, 0.6, 0.25), ball(0.03, '#20142f', 0.1, 0.6, 0.25));
+  return swap('chicken', group(ball(0.26, '#ffffff', 0, 0.3, 0), ball(0.16, '#ffffff', 0, 0.55, 0.14), beak, ball(0.07, '#EF5350', 0, 0.71, 0.12),
+    ball(0.12, '#f3e6e0', 0, 0.4, -0.24), ball(0.03, '#20142f', -0.1, 0.6, 0.25), ball(0.03, '#20142f', 0.1, 0.6, 0.25)));
 };
 
-export function item(k) {
+export const item = (k) => swap('item:' + k, drawItem(k));
+function drawItem(k) {
   switch (k) {
     case 'turnip': return group(ball(0.24, '#e27bd0', 0, 0.12, 0), cyl(0.1, 0.03, 0.3, '#56D6A0', 0, 0.42, 0));
     case 'chopped': return group(cyl(0.3, 0.22, 0.12, '#FFF1D0', 0, 0.06, 0), ball(0.1, '#e27bd0', -0.1, 0.16, 0), ball(0.1, '#56D6A0', 0.1, 0.16, 0.04), ball(0.1, '#e27bd0', 0, 0.16, -0.12));
@@ -61,7 +90,35 @@ export function item(k) {
   return group(ball(0.2, '#ffffff'));
 }
 
-export function frog() {
+// estatuas: una por símbolo de shared/religion.js. Miran hacia la cámara y miden algo más de 1
+const eyes = (x, y, z, r = 0.1) => [-1, 1].flatMap((s) => [ball(r, '#ffffff', s * x, y, z), ball(r * 0.55, '#20142f', s * x, y, z + r * 0.8)]);
+const STATUES = {
+  frog,
+  potato: () => {
+    const p = ball(0.5, '#c99a5b', 0, 0.55, 0); p.scale.set(0.95, 1.15, 0.85);
+    return group(p, ...eyes(0.17, 0.72, 0.4), ...[[-0.3, 0.4, 0.32], [0.28, 0.35, 0.34], [0.02, 0.25, 0.4]].map(([x, y, z]) => ball(0.05, '#8d6534', x, y, z)));
+  },
+  sock: () => {
+    const c = '#EF5350';
+    const foot = ball(0.3, c, 0, 0.28, 0.25); foot.scale.set(0.9, 0.85, 1.5);
+    return group(foot, cyl(0.27, 0.27, 0.8, c, 0, 0.62, -0.05), cyl(0.31, 0.31, 0.2, '#FFF1D0', 0, 1.02, -0.05), cyl(0.28, 0.28, 0.1, '#FFF1D0', 0, 0.55, -0.05), ball(0.2, '#FFF1D0', 0, 0.26, 0.58), ...eyes(0.12, 0.78, 0.22, 0.09));
+  },
+  hen: () => {
+    const beak = cyl(0.01, 0.12, 0.26, '#FFA53D', 0, 0.9, 0.52); beak.rotation.x = Math.PI / 2;
+    return group(ball(0.5, '#ffffff', 0, 0.45, 0), ball(0.3, '#ffffff', 0, 0.9, 0.16), beak, ball(0.1, '#EF5350', 0, 1.2, 0.2), ball(0.08, '#EF5350', 0, 0.74, 0.46), ball(0.24, '#f3e6e0', -0.45, 0.5, -0.05), ball(0.24, '#f3e6e0', 0.45, 0.5, -0.05), ...eyes(0.15, 0.98, 0.4, 0.07));
+  },
+  moon: () => {
+    const m = new THREE.Mesh(geo('moon', () => new THREE.TorusGeometry(0.42, 0.17, 12, 28, Math.PI * 1.25)), mat('#ffe9a8', 0.35)); m.rotation.z = Math.PI * 0.375; m.position.y = 0.72; m.castShadow = true;
+    return group(cyl(0.3, 0.4, 0.14, '#6b4aa3', 0, 0.07, 0), m, ball(0.1, '#fff7e0', 0.28, 0.9, 0.05, 1), ...eyes(0.08, 0.8, 0.12, 0.06).map((e) => { e.position.x -= 0.34; return e; }));
+  },
+  robot: () => {
+    const c = '#9fb0c3';
+    return group(box(0.7, 0.55, 0.5, c, 0, 0.34, 0), box(0.56, 0.42, 0.44, '#c6d3e0', 0, 0.86, 0), box(0.14, 0.4, 0.16, c, -0.44, 0.36, 0.05), box(0.14, 0.4, 0.16, c, 0.44, 0.36, 0.05),
+      cyl(0.03, 0.03, 0.2, c, 0, 1.15, 0), ball(0.07, '#EF5350', 0, 1.27, 0, 1), ball(0.08, '#FFC857', 0, 0.4, 0.26, 0.8), ...eyes(0.13, 0.9, 0.22, 0.09));
+  },
+};
+export const statue = (id) => swap('statue:' + id, (STATUES[id] ?? frog)());
+function frog() {
   const c = '#56D6A0';
   const g = group(ball(0.5, c, 0, 0.42, 0), ball(0.36, '#d9ffe9', 0, 0.36, 0.22), ball(0.2, c, -0.45, 0.16, 0.2), ball(0.2, c, 0.45, 0.16, 0.2));
   for (const s of [-1, 1]) g.add(ball(0.19, c, s * 0.26, 0.9, 0.12), ball(0.13, '#ffffff', s * 0.26, 0.95, 0.22), ball(0.07, '#20142f', s * 0.26, 0.95, 0.32));
@@ -90,11 +147,12 @@ export function station(s) {
     case 'shop': g = base(0.75, '#c23f3d', '#FFF1D0'); g.add(box(s.w, 0.14, 0.7, '#EF5350', 0, 1.75, -0.2), cyl(0.05, 0.05, 1, wood, -0.55, 1.25, -0.4), cyl(0.05, 0.05, 1, wood, 0.55, 1.25, -0.4)); break;
     case 'altar': {
       g = group(box(s.w, 0.35, s.d, '#4b3570', 0, 0.17, 0), box(s.w - 0.5, 0.35, s.d - 0.5, '#6b4aa3', 0, 0.5, 0));
-      const f = frog(); f.position.y = 0.65; g.add(f); g.userData.frog = f;
+      const f = new THREE.Group(); f.position.y = 0.65; g.add(f); g.userData.statue = f; // la estatua la pone main.js, según la religión
       g.userData.candles = [-0.75, 0, 0.75].map((x) => { const c = item('candle'); c.position.set(x, 0.35, 0.85); c.visible = false; g.add(c); return c; }); break;
     }
     default: g = base(0.7);
   }
   g.position.set(s.x, 0, s.z);
-  return g;
+  const u = g.userData;
+  return swap('station:' + s.type, g, { keep: [u.plant, u.glow, u.statue, ...(u.candles ?? [])].filter(Boolean) });
 }

@@ -1,5 +1,5 @@
 // Ciclo de días: amanecer -> jornada -> ritual -> noche. Archivo de A.
-import { STEP, BAL, PARTS, run } from '../../shared/config.js';
+import { STEP, BAL, PARTS, run, say } from '../../shared/config.js';
 
 export const days = {
   // lo suelto y lo que se lleva en la mano no pasa al día siguiente; lo guardado en estaciones, sí
@@ -23,8 +23,8 @@ export const days = {
     else if (this.part === 'work') this.goPart('ritual');
     else if (this.part === 'night') this.startDay(this.day + 1);
     else if (this.day < BAL.dayGoals.length) this.goPart('night');
-    else if (this.faith >= this.goal) this.finish('win', '¡La Rana Suprema existe de verdad!');
-    else this.finish('lose', 'Acabó el último día y la Rana sigue siendo mentira.');
+    else if (this.faith >= this.goal) this.finish('win', say('¡{Dios} existe de verdad! {nombre}: teníais razón.', this));
+    else this.finish('lose', say('Acabó el último día y {dios} sigue siendo mentira.', this));
   },
 
   dayTick() {

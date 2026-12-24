@@ -1,6 +1,7 @@
 // Simulación autoritativa: estado y orden de cada tick. Las reglas están en systems/. Archivo de A.
 // No sabe nada de la red: recibe entradas y expone estado.
-import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run } from '../shared/config.js';
+import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf } from '../shared/config.js';
+import { religion } from './systems/religion.js';
 import { days } from './systems/days.js';
 import { faith } from './systems/faith.js';
 import { votes } from './systems/votes.js';
@@ -9,13 +10,14 @@ import { physics } from './systems/physics.js';
 import { chickens } from './systems/chickens.js';
 
 const NAMES = ['Paco', 'Benita', 'Eusebio', 'Chelo', 'Wilson', 'Maruja', 'Ramiro', 'Tecla', 'Fermín', 'Puri', 'Gonzalo', 'Nati', 'Braulio', 'Loli', 'Isidro', 'Vicenta'];
-const EMOTES = ['😂', '🙏', '😱', '💃', '🐸', '😡'];
+const EMOTES = ['😂', '🙏', '😱', '💃', '😡'];
 const MAX_QUEUE = 20;
 const r2 = (n) => Math.round(n * 100) / 100;
 
 export class Game {
   constructor(rng = Math.random) {
     this.rng = rng; this.nextId = 1; this.players = []; this.events = [];
+    this.religion = newReligion(rng); // sigue entre partidas
     this.reset('lobby');
   }
 
@@ -35,7 +37,7 @@ export class Game {
     this.laws = []; this.vote = null; this.visitorT = 7; this.breedT = 8;
     this.items = []; this.visitors = []; this.npcs = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
-    this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0 }));
+    this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0, mod: {} }));
     for (let i = 0; i < BAL.startFollowers; i++) this.addFollower(this.id(), this.name(), 85 - i * 18);
     for (let i = 0; i < BAL.chickens; i++) this.addChicken((this.rng() - 0.5) * 8, 1 + this.rng() * 2);
     for (const p of this.players) { this.place(p); p.mod = {}; run('player', p, this); }
@@ -63,7 +65,8 @@ export class Game {
     if (p.held) this.spawn(p.held, p.x, p.z);
     this.players = this.players.filter((q) => q !== p);
     if (this.vote) delete this.vote.by[id];
-    if (!this.players.length) this.reset('lobby');
+    delete this.religion.by[id];
+    if (!this.players.length) { this.religion = newReligion(this.rng); this.reset('lobby'); }
   }
 
   /** Entrada ya validada: { s, x, z, r, w, a } */
@@ -71,8 +74,11 @@ export class Game {
 
   act(p, a) {
     if (a === 'use') this.use(p);
+    else if (a === 'eat') run('eat', p, this);
     else if (a === 'throw') this.throwItem(p);
-    else if (a === 'emote') this.emit('emote', p, { id: p.id, e: EMOTES[Math.floor(this.rng() * EMOTES.length)] });
+    else if (a === 'emote') this.emit('emote', p, { id: p.id, e: [...EMOTES, symbolOf(this).icon][Math.floor(this.rng() * (EMOTES.length + 1))] });
+    else if (a?.includes(':')) { const [name, id] = a.split(':'); if (this.live && Object.hasOwn(BY_NAME, name)) BY_NAME[name].pick?.(p, id, this); }
+    else if (a === 'lobby') { if (!this.live) this.reset('lobby'); }
     else if (['v0', 'v1', 'v2'].includes(a)) {
       const n = Number(a[1]);
       if (!this.vote) run('choose', p, n, this); else if (n < 2) this.vote.by[p.id] = n;
@@ -100,7 +106,7 @@ export class Game {
         p.work = inp.w; p.seq = inp.s;
         if (inp.a) this.act(p, inp.a);
       }
-      if (p.held !== 'meal') p.more = 0; // al perder el plato se pierde la bandeja entera
+      if (!isMeal(p.held)) p.more = 0; // al perder el plato se pierde la bandeja entera
       if (p.idle > 0.5) { p.work = false; p.vx *= 0.8; p.vz *= 0.8; }
       p.slow = Math.max(0, p.slow - STEP); p.bump = Math.max(0, p.bump - STEP);
     }
@@ -114,10 +120,10 @@ export class Game {
     const s = {
       t: 's', dev: this.dev || undefined, phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
       day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money, mod: this.mod,
-      laws: this.laws, seats: this.seats, stats: this.stats,
+      religion: this.religion, laws: this.laws, seats: this.seats, stats: this.stats,
       vote: this.vote && { ask: this.vote.ask, opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
       players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, more: p.more || undefined, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, mod: p.mod, s: p.seq })),
-      stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow) })),
+      stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow), mod: q.mod })),
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, zeal: Math.round(f.zeal), mod: f.mod })),
       visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0, mod: v.mod })),
@@ -131,4 +137,4 @@ export class Game {
 }
 
 // cada sistema añade sus métodos a Game: dentro de ellos, `this` es la partida
-for (const system of [days, faith, votes, tasks, physics, chickens]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(system));
+for (const system of [religion, days, faith, votes, tasks, physics, chickens]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(system));

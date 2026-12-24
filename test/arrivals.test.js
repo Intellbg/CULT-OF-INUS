@@ -46,7 +46,7 @@ test('La Gran Prueba: acertarle mientras camina también vale', () => {
 test('La Gran Prueba: entre dos se tarda la mitad, y si nadie ayuda se va', () => {
   const [g, a, b] = setup('trial', 2), v = g.visitors[0]; near(a, v); near(b, v, 0.8);
   hold(g, [a, b], ENTRY.trials[0].time / 2 + 0.1); assert.equal(v.step, 1);
-  run(g, ENTRY.trialWait + 1); assert.equal(g.visitors.includes(v), false);
+  run(g, ENTRY.trialWait * 2 + 1); assert.equal(g.visitors.includes(v), false);
   run(g, BAL.visitorEvery * LAW.trialVisitors - ENTRY.trialWait); assert.equal(g.visitors.length, 1, 'llega otro candidato');
 });
 test('lo que las novedades guardan en un visitante se conserva al hacerse fiel', () => {

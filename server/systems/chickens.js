@@ -1,7 +1,7 @@
 // Pollos. Archivo de B.
-import { STEP, BAL, collide } from '../../shared/config.js';
+import { STEP, BAL, collide, isMeal } from '../../shared/config.js';
 
-const FOOD = ['turnip', 'chopped', 'meal'];
+const FOOD = { has: (k) => ['turnip', 'chopped'].includes(k) || isMeal(k) };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const chickens = {
@@ -13,7 +13,7 @@ export const chickens = {
       this.breedT = 7; const c = this.chickens[0]; this.addChicken(c.x, c.z); this.emit('poof', c);
     }
     for (const c of this.chickens) {
-      const food = sacred ? null : this.items.find((i) => !i.air && FOOD.includes(i.k) && dist(i, c) < 5);
+      const food = sacred ? null : this.items.find((i) => !i.air && FOOD.has(i.k) && dist(i, c) < 5);
       const scare = !sacred && this.players.find((p) => Math.hypot(p.vx, p.vz) > 5 && dist(p, c) < 1.8);
       let sp = 1.3;
       if (scare) { const d = dist(scare, c) || 1; c.dx = (c.x - scare.x) / d; c.dz = (c.z - scare.z) / d; c.t = 0.6; c.eat = 0; }

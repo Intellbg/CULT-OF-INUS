@@ -3,7 +3,7 @@
 Para las personas y para sus Claude. Cinco minutos de lectura.
 
 ## Cómo trabajamos
-**Claude programa y sube directo a `main`. No prueba por su cuenta:** no ejecuta `npm test`, no abre el navegador y no escribe pruebas. A revisa lo que llega a `main`, pasa las pruebas y avisa o arregla si algo se rompe.
+**Claude programa y sube directo a `main`. No prueba por su cuenta:** no ejecuta `npm test`, no abre el navegador y no escribe pruebas. A comprueba que `main` no se rompe. Si es divertido, lo decidís las personas jugando.
 
 1. **Empezar:** `EQUIPO.bat` → 2 → tu tarea. Abre un **chat nuevo** y pulsa Ctrl+V.
 2. **Claude lo programa entero**, sin parar a pedir permiso, y lo sube a `main`.
@@ -60,5 +60,6 @@ Errores típicos:
 - Usar azar o datos que solo tiene el servidor en `speed` o `move`: el jugador da tirones.
 - Importar `BAL` desde `config.js` en una novedad: usa `../balance.js`.
 - Crear visitantes con `visitors.push`: usa `this.addVisitor(...)`.
-- Meter el nombre de un jugador en HTML: usa `textContent`.
+- Meter el nombre de un jugador o de la religión en HTML: usa `textContent` o `esc()`.
+- Escribir «la Rana»: usa `say('{Dios}...', s)`.
 - Arreglar de paso cosas de otros. Apúntalas en `mensajes/`.

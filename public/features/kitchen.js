@@ -1,11 +1,11 @@
 // La cocina: pantalla. Raciones a la vista junto a cada olla, luz en el suelo según cómo esté y aviso desde cualquier zona. Tarea C7.
+import { STATIONS, isMeal } from '../../shared/tasks.js';
 import { BAL } from '../../shared/balance.js';
-import { STATIONS } from '../../shared/tasks.js';
 import { isLocked } from '../../shared/features/zones.js';
 
 const POTS = STATIONS.map((st, i) => ({ st, i })).filter(({ st }) => st.type === 'pot');
 /** Cómo está una olla: null = vacía */
-const stateOf = (q) => (!q.item ? null : q.item === 'burnt' ? 'burnt' : q.item !== 'meal' ? 'cooking' : q.prog > 0.5 ? 'burning' : 'ready');
+const stateOf = (q) => (!q.item ? null : q.item === 'burnt' ? 'burnt' : !isMeal(q.item) ? 'cooking' : q.prog > 0.5 ? 'burning' : 'ready');
 const LIGHTS = { cooking: '#FFC857', ready: '#56D6A0', burning: '#EF5350', burnt: '#2a2430' };
 const looks = new Map(); // nº de estación -> { bowls, lights }
 
@@ -50,7 +50,7 @@ export default {
     for (const { st, i } of POTS) {
       if (!looks.has(i)) looks.set(i, make(scene, M, st));
       const { bowls, lights } = looks.get(i), q = s.stations[i], state = isLocked(st, s) ? null : stateOf(q);
-      bowls.forEach((b, n) => { b.visible = !!state && q.item === 'meal' && n < q.n; });
+      bowls.forEach((b, n) => { b.visible = !!state && isMeal(q.item) && n < q.n; });
       for (const [k, m] of lights) {
         m.visible = k === state;
         m.scale.x = state === 'cooking' ? Math.max(0.05, q.prog) : state === 'burning' ? 1 + Math.sin(t * 12) * 0.12 : 1;

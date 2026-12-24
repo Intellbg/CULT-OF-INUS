@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import {
   STEP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
-  ROOMS, DOOR, roomOf, room, isLocked, stepPlayer, useTarget, workTarget,
+  ROOMS, DOOR, roomOf, room, isLocked, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
 } from '/shared/config.js';
 import * as M from './models.js';
 import { VIEWS, view, html, boxes } from './features/index.js';
+import { initMenu, updateMenu, choose, closeMenu } from './menu.js';
+import { religionCard } from './religion.js';
+import { esc } from './text.js';
 import { entry, lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
@@ -69,10 +72,11 @@ for (const r of ROOMS) {
     tiles.setColorAt(i, c.set(r.floor[(x + z) % 2]).multiplyScalar(0.94 + ((i * 37) % 11) / 90));
   }
   tiles.receiveShadow = true; g.add(tiles);
+  M.texture(`floor:${r.id}`, (m) => { tiles.material = m; });
   for (const side of ['left', 'right', 'back', 'front']) {
     const flat = side === 'back' || side === 'front', h = { back: 1.5, front: 0.3 }[side] ?? 0.9, y = { back: 0.6, front: 0.05 }[side] ?? 0.35;
     const out = (flat ? r.hz + 0.42 : r.hx + 0.35) * (side === 'left' || side === 'back' ? -1 : 1), end = flat ? r.hx + 0.6 : r.hz + 0.2;
-    const put = (at, len, w, tall, yy, color) => g.add(flat ? M.box(len, tall, w, color, at, yy, out) : M.box(w, tall, len, color, out, yy, at));
+    const put = (at, len, w, tall, yy, color) => { const b = flat ? M.box(len, tall, w, color, at, yy, out) : M.box(w, tall, len, color, out, yy, at); g.add(b); if (color === r.wall) M.texture(`wall:${r.id}`, (m) => { b.material = m; }); };
     let from = -end;
     for (const at of [...r.doors.filter((d) => d.side === side).map((d) => (flat ? d.x : d.z)).sort((a, b) => a - b), null]) {
       const to = at === null ? end : at - DOOR; // un trozo de pared hasta la puerta siguiente
@@ -152,7 +156,7 @@ function onEvent(e) {
     case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
-    case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
+    case 'ritual': toast(say(`${symbolOf(snap).icon} «${symbolOf(snap).sound}» {Dios} os escucha`, snap)); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
     case 'part': lastVote = null; if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
     case 'law': flash = 1; lastVote = e.by && e.opts ? e : null; break;
   }
@@ -173,6 +177,13 @@ function burst(x, z, c, n, y = 0.6) {
 }
 
 // ---------- interfaz ----------
+const card = religionCard((m) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'r', ...m })); });
+initMenu((a) => actions.push(a));
+// de noche, el menú va dentro de su pantalla
+function placeMenu(s) {
+  const m = $('#menu'), night = s.phase === 'play' && s.part === 'night', to = night ? $('#who').parentElement : document.body;
+  if (m.parentElement !== to) { m.classList.toggle('night', night); if (night) to.insertBefore(m, $('#who')); else to.append(m); }
+}
 let panelKey = '';
 $('#track').innerHTML = Object.values(PARTS).map((p) => `<div title="${p.name}">${p.icon}<u><b></b></u></div>`).join('');
 function track(s) {
@@ -221,6 +232,8 @@ $('#next').addEventListener('click', (e) => { actions.push('start'); e.target.bl
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxes('hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#nightmods'), s.part === 'night' ? boxes('night', s, mine) : ''); }
+  if (mine) { updateMenu(s, mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
+  $('#fn').textContent = `${symbolOf(s).icon} ${s.religion.name}`;
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
@@ -236,14 +249,16 @@ function hud() {
   p.style.display = s.phase === 'play' ? 'none' : 'grid';
   p.className = s.phase === 'lobby' ? 'side' : '';
   if (s.phase === 'lobby') {
-    c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica antes de empezar</p>
-    <ul><li>🌱 Huerto → 🍳 cocina: tabla y olla (4 raciones) → fieles en la zona de rezo 🐸</li><li>🔨 Taller: cera → vela → 🐸 estatua. Al atardecer, <b>todos</b> mantenéis Espacio junto a él: más velas, más fe</li><li>Convence a los visitantes con Espacio</li><li>Cruza las puertas para cambiar de zona</li><li>Dura <b>${s.days} días</b>. Cada día pide más fe</li></ul>
-    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br><kbd>E</kbd> coger/dejar <kbd>Espacio</kbd> trabajar<br><kbd>F</kbd> lanzar <kbd>Q</kbd> gesto</p>
-    ${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button>`;
+    c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
+    <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
+    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
+    <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
-    c.innerHTML = `<h1>${s.phase === 'win' ? '🐸 ¡VICTORIA!' : '💀 FIN DEL CULTO'}</h1><p>${s.reason}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p><button class="go" id="start">Otra jornada (Enter)</button>`;
+    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p><button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
   }
   $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
+  $('#lobby')?.addEventListener('click', (e) => { e.target.blur(); actions.push('lobby'); });
   $('#copy')?.addEventListener('click', (e) => { navigator.clipboard.writeText(link).then(() => { e.target.textContent = '¡Copiado!'; }, () => { e.target.textContent = link; }); e.target.blur(); });
 }
 {
@@ -258,29 +273,42 @@ document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('
 // ---------- controles ----------
 const keys = new Set();
 const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
-const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
+const KEYS = { KeyE: 'use', KeyF: 'throw', KeyR: 'eat', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
-  if (me === null) return;
+  if (me === null || e.target.tagName === 'INPUT') return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (!e.repeat) {
-    if (KEYS[e.code]) actions.push(KEYS[e.code]);
+    const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+    if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code]) actions.push(KEYS[e.code]);
+    if (e.code === 'Escape') closeMenu();
     if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); actions.push('start'); }
   }
   keys.add(e.code);
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
-const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 14: 'v0', 15: 'v1', 9: 'start' };
+addEventListener('blur', () => { keys.clear(); mouseWork = false; });
+// ratón: el izquierdo hace lo que toque (mantenido, trabaja) y el derecho lanza
+let mouseWork = false;
+const myself = () => ({ ...sim, held: snap.players.find((p) => p.id === me)?.held });
+renderer.domElement.addEventListener('mousedown', (e) => {
+  if (me === null || !sim || !snap) return;
+  document.activeElement?.blur?.();
+  if (e.button === 2) actions.push('throw');
+  else if (e.button === 0) { if (mainTarget(myself(), snap)?.mode === 'use') actions.push('use'); else mouseWork = true; }
+});
+addEventListener('mouseup', (e) => { if (e.button === 0) mouseWork = false; });
+addEventListener('contextmenu', (e) => { if (e.target === renderer.domElement) e.preventDefault(); });
+const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 12: 'v2', 14: 'v0', 15: 'v1', 9: 'start' };
 let padOld = {};
 function readInput() {
   const k = (...c) => c.some((q) => keys.has(q));
-  const i = { x: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), z: k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'), r: k('ShiftLeft', 'ShiftRight'), w: k('Space') };
+  const i = { x: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), z: k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'), r: k('ShiftLeft', 'ShiftRight'), w: k('Space') || mouseWork };
   const g = document.hasFocus() && [...(navigator.getGamepads?.() ?? [])].find((q) => q?.connected);
   if (g) {
     if (Math.hypot(g.axes[0], g.axes[1]) > 0.2) { i.x = g.axes[0]; i.z = g.axes[1]; }
     const b = (n) => !!g.buttons[n]?.pressed;
     i.r ||= b(5) || b(7); i.w ||= b(2);
-    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || canStart())) actions.push(PAD[n]); padOld[n] = b(n); }
+    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || canStart()) && !(PAD[n][0] === 'v' && choose(Number(PAD[n][1])))) actions.push(PAD[n]); padOld[n] = b(n); }
   }
   return i;
 }
@@ -371,7 +399,7 @@ function draw(dt, t) {
     if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
     e.tag ??= tag();
     if (!e.nm) { e.nm = el('i', ''); e.nm.textContent = '▼ ' + p.name; e.nm.style.color = COLORS[p.slot]; e.tag.append(e.nm); e.st = el('div', ''); e.tag.append(e.st); }
-    setHTML(e.st, (p.more ? `🍲×${p.more + 1}` : '') + (p.slow > 0 ? '💸🐌' : '')); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
+    setHTML(e.st, (p.more ? `${ITEMS[p.held]?.icon ?? '🍲'}×${p.more + 1}` : '') + (p.slow > 0 ? '💸🐌' : '')); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
   }
 
   // los seguidores y visitantes caminan en el cliente hasta su sitio
@@ -436,14 +464,14 @@ function draw(dt, t) {
       v.item = st.item ? M.item(st.item) : null; v.k = st.item;
       if (v.item) { v.item.position.y = st.type === 'pot' ? 1.2 : 0.86; v.g.add(v.item); }
     }
-    if (u.plant) u.plant.scale.setScalar(Math.max(0.12, 1 - st.grow / BAL.gardenGrow));
+    if (u.plant) u.plant.scale.setScalar(Math.max(0.12, 1 - st.grow / (st.mod?.time ?? BAL.gardenGrow)));
     if (u.glow) u.glow.visible = !!st.item && st.item !== 'burnt';
-    if (u.frog) { const z = 0.55 + Math.min(1, s.faith / BAL.dayGoals.at(-1)) * 1.1; u.frog.scale.set(z, z * (1 + Math.sin(t * 2.5) * 0.04), z); u.candles.forEach((c, n) => { c.visible = n < st.n; }); }
-    let h = info.icon ? `<i>${info.icon} ${info.name}</i>` : '', y = 1.5;
+    if (u.statue) { if (u.symbol !== s.religion.symbol) { u.symbol = s.religion.symbol; u.statue.clear(); u.statue.add(M.statue(u.symbol)); } const z = 0.9 + Math.min(1, s.faith / BAL.dayGoals.at(-1)) * 0.75; u.statue.scale.set(z, z * (1 + Math.sin(t * 2.5) * 0.04), z); u.candles.forEach((c, n) => { c.visible = n < st.n; }); }
+    let h = info.icon ? `<i>${info.icon} ${info.name}${st.type === 'shop' ? ` ${costOf(s, BAL.candlePrice)}$` : ''}</i>` : '', y = 1.5;
     if (st.type === 'pot') {
       y = 2.1;
       if (st.item === 'burnt') { h = '<div class="bub bad">💀</div>'; if (Math.random() < dt * 5) burst(st.x, st.z, '#2a2430', 1, 1.5); }
-      else if (st.item === 'meal') h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'} <small>×${st.n}</small></div>${bar(1 - st.prog, '#EF5350')}`;
+      else if (isMeal(st.item)) h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'} <small>×${st.n}</small></div>${bar(1 - st.prog, '#EF5350')}`;
       else if (st.item) h += bar(st.prog, '#FFC857');
     } else if (st.type === 'altar') { y = 3.3; h = st.n && s.part === 'ritual' ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesMax}</i>`; }
     else if (st.type === 'shop') y = 2.4;
@@ -453,15 +481,15 @@ function draw(dt, t) {
 
   const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.kind === 'stain' ? 0.85 : tg.o.w ? Math.max(tg.o.w, tg.o.d) * 0.72 : 0.5) + Math.sin(t * 6) * 0.03); } };
   place(useRing, use); place(workRing, work);
-  const hints = [];
+  const hints = [], main = mainTarget(m, s)?.mode, key = (mode, k) => (main === mode ? '🖱️' : k); // el clic hace una de las dos cosas; la otra, con su tecla
   if (use) {
     const st = use.kind === 'station' ? use.o : null;
     const what = m.held ? (st?.type === 'trash' ? 'tirar a la basura' : st ? `poner ${ITEMS[m.held].name}` : `alimentar a ${use.o.name}`)
       : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
-    hints.push(['E', what]);
+    hints.push([key('use', 'E'), what]);
   } else if (m.held) hints.push(['E', 'soltar']);
-  if (work) hints.push(['Espacio', work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
-  if (m.held) hints.push(['F', 'lanzar']);
+  if (work) hints.push([key('work', 'Espacio'), work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : work.o.type === 'altar' ? 'ritual' : RECIPES[work.o.type].verb]);
+  if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }
 requestAnimationFrame(frame);

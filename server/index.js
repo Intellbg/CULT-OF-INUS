@@ -9,12 +9,13 @@ import { STEP } from '../shared/config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOUNTS = [['/shared/', 'shared'], ['/vendor/', 'node_modules/three'], ['/', 'public']];
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const ACTIONS = new Set(['use', 'throw', 'emote', 'v0', 'v1', 'v2', 'start', 'dev-next', 'dev-faith', 'dev-money']);
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const ACTIONS = new Set(['use', 'eat', 'throw', 'emote', 'v0', 'v1', 'v2', 'start', 'lobby', 'dev-next', 'dev-faith', 'dev-money']);
+const PICK = /^[a-z]{1,16}:[a-zA-Z0-9-]{1,24}$/; // elección en el menú de una novedad: 'gods:rain'
 const num = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 export function parseInput(m) {
-  return { s: Number.isSafeInteger(m.s) ? m.s : 0, x: num(m.x), z: num(m.z), r: !!m.r, w: !!m.w, a: ACTIONS.has(m.a) ? m.a : null };
+  return { s: Number.isSafeInteger(m.s) ? m.s : 0, x: num(m.x), z: num(m.z), r: !!m.r, w: !!m.w, a: ACTIONS.has(m.a) || (typeof m.a === 'string' && PICK.test(m.a)) ? m.a : null };
 }
 
 export function createServer({ dev = false } = {}) {
@@ -52,6 +53,7 @@ export function createServer({ dev = false } = {}) {
         ws.joined = true;
         ws.send(JSON.stringify({ t: 'hi', id: player.id, url: info.url }));
       } else if (m.t === 'i' && player) game.input(player, parseInput(m));
+      else if (m.t === 'r' && player) game.found(player, m);
     });
     ws.on('close', () => { if (player) game.leave(player.id); });
   });

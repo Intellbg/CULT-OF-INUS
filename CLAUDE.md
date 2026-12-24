@@ -11,17 +11,18 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 - Una tarea por rama. No hagas nada marcado 💤 ni que no esté en el diseño.
 - No programan: explica sencillo, y al acabar di cómo verlo jugando. No pares a pedir permiso si la tarea está clara.
 - **B y C: programa y sube directo, sin probar.** No ejecutes `npm test`, no abras el navegador y no escribas pruebas. Al acabar: commit, `git fetch origin`, `git merge --no-edit origin/main` y `git push origin HEAD:main`. Di que no está probado.
-- **A integra:** revisa lo que llega a `main`, pasa `npm test`, lo mira en el navegador y arregla o avisa.
+- **A integra:** revisa lo que llega a `main` y comprueba solo que el juego no se rompe (`npm test` y que abre sin errores en el navegador). Arregla o avisa.
+- **La diversión y el equilibrio los prueban las personas jugando.** No escribir pruebas nuevas de cada detalle ni medir el balance con bots, salvo que lo pidan.
 - Sin pull requests. Nunca `push --force`.
 - **La rama `QA` está protegida: es la partida pública y ningún Claude la toca.** Ni commits, ni merges, ni push, ni cambiar archivos en una carpeta que esté en `QA`. Solo la actualiza una persona. Para programar o probar, usa otra carpeta y otro puerto.
-- El equipo son A, B y C. Las pruebas las hace A.
+- El equipo son A, B y C.
 
 ## Arquitectura
 - `shared/`: datos y movimiento, iguales en servidor y cliente. No meter red ni gráficos. Todo se importa desde `config.js`, que reúne `balance.js` (números y partes del día), `dogmas.js` y `tasks.js` (objetos, estaciones, recetas).
 - `server/game.js`: simulación autoritativa a 30 Hz, sin red, RNG inyectable. Guarda el estado y el orden de cada tick; las reglas están en `server/systems/`, objetos de métodos que se añaden a `Game` (`this` es la partida).
 - `server/systems/days.js`: ciclo amanecer → jornada → ritual → noche. Para probar una parte: `game.goPart('night')`.
 - `server/index.js`: HTTP/WebSocket, una sala, valida entradas. `server/play.js`: juego + túnel cloudflared.
-- `public/main.js`: predicción y reconciliación del jugador propio, interpolación del resto, HUD. `public/models.js`: modelos con primitivas.
+- `public/main.js`: predicción y reconciliación del jugador propio, interpolación del resto, HUD. `public/models.js`: modelos con primitivas; `public/assets.js` los cambia por archivos .glb o imágenes.
 - El cliente solo envía entradas numeradas con una acción opcional; el servidor manda el estado completo a 15 Hz (`snapshot()`).
 - `test/bot.js`: bot con las mismas entradas que un humano. `npm test` lo pasa todo; `npm run dev` arranca con atajos de prueba y se reinicia al cambiar el servidor; `PORT=3457 npm start` usa otro puerto.
 
@@ -29,7 +30,9 @@ Juego cooperativo web (Node + ws + Three.js) sobre llevar una religión falsa en
 Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no espera a nadie.
 - Reglas en `shared/features/<nombre>.js`, pantalla en `public/features/<nombre>.js`, pruebas en `test/<nombre>.test.js`. Ya están creados y conectados.
 - Los ganchos están explicados en los dos `index.js`. Si falta uno, pídeselo a A en `mensajes/`; no toques `game.js` ni `main.js`.
-- Lo que se guarda en `mod` (partida, jugador, fiel o visitante) llega solo a la pantalla: no hay que tocar `snapshot()`.
+- Menús para comprar o elegir: gancho `menu(s, me)` en la pantalla y `pick(p, id, g)` en las reglas (`gods.js`, `seeds.js`). Precios con `costOf(g, n)`.
+- La religión (nombre, símbolo, tipo de fe) está en `shared/religion.js` y en `g.religion`. En los textos, `say('{Dios} ...', s)`; nunca «la Rana».
+- Lo que se guarda en `mod` (partida, jugador, fiel, visitante, persona o mueble) llega solo a la pantalla: no hay que tocar `snapshot()`.
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
 - Los visitantes se crean con `this.addVisitor({ x, z, wait })`, nunca con `visitors.push`: si no, les falta `mod`.
 

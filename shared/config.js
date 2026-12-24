@@ -4,13 +4,14 @@ import { STEP, BAL, isOpen } from './balance.js';
 import { run, mult, list } from './features/index.js';
 import { isLocked, fences } from './features/zones.js';
 import { ROOMS, SOLIDS, crossDoor, roomOf } from './rooms/index.js';
-import { STATIONS, accepts, canTake, canWork } from './tasks.js';
+import { STATIONS, accepts, canTake, canWork, isMeal } from './tasks.js';
 
 export * from './balance.js';
 export * from './dogmas.js';
 export * from './tasks.js';
+export * from './religion.js';
 export * from './rooms/index.js';
-export { run, mult } from './features/index.js';
+export { run, mult, BY_NAME } from './features/index.js';
 export { isLocked } from './features/zones.js';
 
 // bancos a los dos lados del pasillo: dos filas de 6, y se llenan desde el centro
@@ -68,7 +69,7 @@ function best(p, list) {
     const v = c.d - 0.8 * (dx / l * Math.sin(p.a) + dz / l * Math.cos(p.a));
     if (v < score) { score = v; win = c; }
   }
-  return win && { kind: win.kind, o: win.o };
+  return win && { kind: win.kind, o: win.o, score };
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stationC = (p, list) => list.map((o) => ({ kind: 'station', o, d: edgeDist(o, p), reach: 1 }));
@@ -79,7 +80,7 @@ const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && (isOpen(s) |
 export function useTarget(p, s) {
   const open = isOpen(s);
   if (p.held) {
-    const eaters = open && p.held === 'meal' ? s.npcs.filter((n) => n.hungry) : [];
+    const eaters = open && isMeal(p.held) ? s.npcs.filter((n) => n.hungry) : [];
     return best(p, [...stationC(p, usable(s).filter((st) => accepts(st, p.held))),
       ...eaters.map((o) => ({ kind: 'person', o, d: dist(o, p), reach: 1.8 }))]);
   }
@@ -93,4 +94,11 @@ export function workTarget(p, s) {
     ...(isOpen(s) ? s.visitors.filter((v) => v.step !== 1) : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 })),
     ...(isOpen(s) ? list('targets', p, s) : []).map((o) => ({ kind: 'feature', o, d: edgeDist(o, p), reach: 1 })),
     ...(isOpen(s) ? s.items.filter((i) => i.k === 'stain') : []).map((o) => ({ kind: 'stain', o: { ...o, type: 'stain' }, d: dist(o, p), reach: 1.3 }))]);
+}
+/** Lo que hace el botón izquierdo: { mode: 'use' (coger, dejar) o 'work' (mantener), kind, o }, o null si no hay nada a tiro */
+export function mainTarget(p, s) {
+  const use = useTarget(p, s), work = workTarget(p, s);
+  // con algo en la mano, primero se entrega; si no, trabajar la mesa antes que vaciarla, y entre dos cosas, la más a mano
+  const first = !work || (use && (p.held || (use.o !== work.o && use.score < work.score)));
+  return first ? use && { mode: 'use', ...use } : { mode: 'work', ...work };
 }

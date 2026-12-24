@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, run, mult, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, kindOf, run, mult, accepts, isMeal, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { cleaning } from './cleaning.js';
 import { entry } from './entry.js';
 
@@ -21,7 +21,7 @@ export const tasks = {
     else if (t?.kind === 'station') {
       p.held = this.take(t.o);
       // con bandeja caben más platos de la misma olla
-      if (p.held === 'meal' && t.o.type === 'pot') while ((p.more ?? 0) + 1 < mult('carry', p, this) && t.o.item === 'meal') { this.take(t.o); p.more = (p.more ?? 0) + 1; }
+      if (isMeal(p.held) && t.o.type === 'pot') while ((p.more ?? 0) + 1 < mult('carry', p, this) && isMeal(t.o.item)) { this.take(t.o); p.more = (p.more ?? 0) + 1; }
     }
   },
 
@@ -39,9 +39,9 @@ export const tasks = {
   take(st) {
     if (!canTake(st, this)) return null;
     if (st.type === 'wax') return 'wax';
-    if (st.type === 'shop') { this.money -= BAL.candlePrice; return 'candle'; }
+    if (st.type === 'shop') { this.money -= costOf(this, BAL.candlePrice); return 'candle'; }
     // la olla da varias raciones; mientras quede alguna, se puede quemar
-    if (st.type === 'pot' && st.item === 'meal' && --st.n > 0) return 'meal';
+    if (st.type === 'pot' && isMeal(st.item) && --st.n > 0) return st.item;
     const k = st.item; st.item = null; st.prog = 0;
     return k;
   },
@@ -87,7 +87,7 @@ export const tasks = {
       if (altar.prog >= 1) {
         const candles = altar.n;
         altar.prog = 0; altar.n = 0; this.stats.rituals++;
-        this.addFaith(candles * BAL.candleFaith * (this.has('floor') ? LAW.floorRitual : 1), altar);
+        this.addFaith(candles * BAL.candleFaith * (this.has('floor') ? LAW.floorRitual : 1) * (kindOf(this).ritual ?? 1), altar);
         this.emit('ritual', altar);
       }
     } else altar.prog = Math.max(0, altar.prog - STEP / 2);
@@ -99,7 +99,7 @@ export const tasks = {
     for (const st of this.stations) {
       if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP * mult('grow', st, this));
       if (st.type !== 'pot' || !st.item || st.item === 'burnt') continue;
-      const cooking = st.item !== 'meal';
+      const cooking = !isMeal(st.item);
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
       st.prog = 0; st.item = cooking ? 'meal' : 'burnt'; st.n = cooking ? BAL.potServings : 0;

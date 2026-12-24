@@ -1,5 +1,6 @@
 // Objetos, estaciones y recetas. Archivo de B.
 import { BAL } from './balance.js';
+import { costOf } from './religion.js';
 import { ROOM_STATIONS } from './rooms/index.js';
 
 // price: lo que pagan en el pueblo por ello. Sin price, no se vende
@@ -12,12 +13,15 @@ export const ITEMS = {
   stain: { name: 'mancha', icon: '🧽' },
 };
 
+/** ¿Es un plato listo para comer? Una sopa nueva se añade a ITEMS con `soup: true` */
+export const isMeal = (k) => k === 'meal' || !!ITEMS[k]?.soup;
+
 // los muebles de cada zona están en rooms/<zona>.js
 export const STATIONS = ROOM_STATIONS;
 export const STATION_INFO = {
   garden: { icon: '🌱', name: 'Huerto' }, trash: { icon: '🗑️', name: 'Basura' }, board: { icon: '🔪', name: 'Tabla' },
   pot: { icon: '🍳', name: 'Olla' }, wax: { icon: '🧈', name: 'Cera' }, factory: { icon: '🕯️', name: 'Velas' },
-  shop: { icon: '🏪', name: 'Vela 6$' }, altar: { icon: '🐸', name: 'Altar' }, counter: { icon: '', name: 'Mesa' },
+  shop: { icon: '🏪', name: 'Vela' }, altar: { icon: '🕯️', name: 'Altar' }, counter: { icon: '', name: 'Mesa' },
 };
 // estaciones que se trabajan con Espacio: entrada -> salida
 export const RECIPES = {
@@ -57,8 +61,8 @@ export function accepts(st, k) {
 export function canTake(st, s) {
   switch (st.type) {
     case 'wax': return true;
-    case 'shop': return s.money >= BAL.candlePrice;
-    case 'pot': return st.item === 'meal' || st.item === 'burnt';
+    case 'shop': return s.money >= costOf(s, BAL.candlePrice);
+    case 'pot': return isMeal(st.item) || st.item === 'burnt';
     case 'board': case 'factory': case 'counter': return !!st.item;
   }
   return false;

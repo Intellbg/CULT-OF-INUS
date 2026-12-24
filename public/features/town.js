@@ -1,7 +1,7 @@
 // El pueblo: pantalla. Tiendas con sus carteles, ayuntamiento, casa y fuente. Tarea B7.
 import { ITEMS } from '../../shared/tasks.js';
 import { place, room } from '../../shared/rooms/index.js';
-import { STALLS, TOWN, priceOf } from '../../shared/features/town.js';
+import { STALLS, priceOf } from '../../shared/features/town.js';
 
 const HALL = place('town', -6.7, 0.9);
 const goods = (s) => Object.keys(ITEMS).filter((k) => ITEMS[k].price).map((k) => `${ITEMS[k].icon} ${priceOf(k, s)}$`).join(' · ');
@@ -38,7 +38,7 @@ export default {
       sign('stall-' + id, `<i>${text}</i>${prog > 0 ? `<div class="bar"><b style="width:${Math.round(prog * 100)}%"></b></div>` : ''}`, STALLS[id].x, 2.5, STALLS[id].z);
     };
     stall('sell', `💰 Compramos<br>${goods(s)}`);
-    stall('buy', `🥕 Nabo <span class="${s.money >= TOWN.turnip ? 'g' : 'r'}">${TOWN.turnip}$</span>`);
+    stall('buy', '🌱 Tienda');
     sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 0, HALL.z + 1.9);
   },
 };

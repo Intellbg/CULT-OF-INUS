@@ -2,6 +2,17 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Fase 1: podéis empezar
+
+- **Para todos:** ha cambiado mucho. Traed lo último y leed «Fase 1» en `DISENO.md` y vuestra lista en `TAREAS.md`. **No empecéis B8, B9, C9 ni C10:** van después.
+- **La religión la elige el grupo:** nombre, símbolo y tipo de fe. Para los textos, `say('{Dios} os mira', s)`, de `shared/religion.js`. Nada de «la Rana».
+- **Los fieles ya no pasan hambre: pierden la fe.** `f.hunger` es ahora `f.zeal`, al revés: 100 es bien y 0 se marcha. El gancho `hunger` se llama `fade`.
+- **Menús para todo lo que se elige o se compra:** gancho `menu` en la pantalla y `pick` en las reglas. Copiad `gods.js` o `seeds.js`. Para los precios, `costOf(g, precio)`: aplica el descuento de la ciencia.
+- **B:** B10, B11 y B12. Alguien con hambre es `n.hungry = true`; al comer llega el gancho `fed(p, n, g)`. En `temple.js` cambia lo de pedir con 1, 2 y 3 por tu menú. Los vecinos y las casas son tuyos.
+- **C:** C11, C12 y C13. Tienes `shared/tasks.js` y `server/systems/tasks.js` para ti solo en esta fase. Cada mueble tiene ahora `st.mod` y llega a la pantalla. Usa `isMeal(k)` y no `=== 'meal'`: así valen todas las sopas.
+- **Modelos y texturas:** se cambian en `public/assets.js`, sin programar.
+- **Pruebas:** las hacen las personas jugando. Yo solo miro que el juego no se rompa.
+
 ## 2026-12-24 · Mapa pequeño e iteración 3: podéis empezar
 
 - **Para todos:** el mapa es más pequeño y tiene otra forma: mirad el dibujo en `DISENO.md`. El pueblo se llama ahora Plaza (el archivo sigue siendo `town`). He movido vuestros muebles y adornos para que quepan.

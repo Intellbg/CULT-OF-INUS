@@ -1,10 +1,10 @@
-// El pueblo: reglas. Una tienda compra lo que tenga precio, otra vende nabos, y unos vecinos pasean. Tarea B7.
+// El pueblo: reglas. Una tienda compra lo que tenga precio (la que vende está en seeds.js) y unos vecinos pasean. Tarea B7.
 // Las tiendas cortan el paso: sus medidas están también en `solids`, en shared/rooms/town.js.
 import { STEP } from '../balance.js';
 import { ITEMS } from '../tasks.js';
 import { SOLIDS, place, roomOf } from '../rooms/index.js';
 
-export const TOWN = { time: 0.6, turnip: 3, neighbours: 5, walk: 1.6, rest: [1, 5] }; // segundos de Espacio, precio del nabo, vecinos, su velocidad y cuánto se paran
+export const TOWN = { time: 0.6, neighbours: 5, walk: 1.6, rest: [1, 5] }; // segundos de Espacio, vecinos, su velocidad y cuánto se paran
 export const STALLS = {
   sell: { ...place('town', -3, -4.2), w: 2.4, d: 1.2 },
   buy: { ...place('town', 3, -4.2), w: 2.4, d: 1.2 },
@@ -59,11 +59,10 @@ export default {
     for (const n of people) stroll(g, n);
   },
 
-  // se vende con algo que tenga precio en la mano; se compra con las manos libres y dinero
+  // se vende con algo que tenga precio en la mano
   targets(p, s) {
     const price = priceOf(p.held, s);
     if (price) return [{ ...STALLS.sell, feature: 'town', id: 'sell', verb: `vender ${ITEMS[p.held].name} (+${price} $)` }];
-    if (!p.held && s.money >= TOWN.turnip) return [{ ...STALLS.buy, feature: 'town', id: 'buy', verb: `comprar nabo (${TOWN.turnip} $)` }];
     return [];
   },
 
@@ -73,11 +72,7 @@ export default {
     if (m.at !== o.id) { m.at = o.id; m.prog = 0; }
     if ((m.prog += rate / TOWN.time) < 1) return;
     m.prog = 0;
-    if (o.id === 'sell') {
-      const v = priceOf(p.held, g);
-      g.money += v; p.held = null; g.emit('coin', o, { v });
-    } else if (g.money >= TOWN.turnip) { // otro jugador ha podido gastarlo en este mismo instante
-      g.money -= TOWN.turnip; p.held = 'turnip'; g.emit('done', o);
-    }
+    const v = priceOf(p.held, g);
+    g.money += v; p.held = null; g.emit('coin', o, { v });
   },
 };

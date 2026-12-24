@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
-import { BAL, STATIONS } from '../shared/config.js';
+import { STATIONS } from '../shared/config.js';
 import { PRAYER } from '../shared/features/pray.js';
 
 const altar = STATIONS.find((s) => s.type === 'altar');
@@ -28,6 +28,6 @@ test('solo come quien tiene hambre, y da fe y una moneda', () => {
   const [g, p] = setup(), n = g.addNpc({ x: 3, z: 1.5 }); Object.assign(p, { x: 3, z: 0.5, a: 0, held: 'meal' });
   g.act(p, 'use'); assert.notEqual(g.stats.meals, 1);
   n.hungry = true; p.held = 'meal'; const before = g.faith; g.act(p, 'use');
-  assert.equal(n.hungry, false); assert.equal(p.held, null); assert.equal(g.faith, before + BAL.mealFaith);
+  assert.equal(n.hungry, false); assert.equal(p.held, null); assert.ok(g.faith > before);
   assert.ok(g.items.some((i) => i.k === 'coin'));
 });

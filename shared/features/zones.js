@@ -1,6 +1,7 @@
 // Zonas cerradas: reglas. Esquinas valladas que se abren con el dinero del grupo, para toda la partida. Tarea A4.
 // Lo que hay dentro son estaciones normales con `zone: '<id>'` en STATIONS.
 import { place } from '../rooms/index.js';
+import { costOf } from '../religion.js';
 
 export const ZONES = {
   yard: { ...place('garden', -5.45, -2.85), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
@@ -19,16 +20,16 @@ export default {
 
   // solo se puede abrir si llega el dinero
   targets(p, s) {
-    return Object.entries(ZONES).filter(([id, z]) => !isOpenZone(id, s) && s.money >= z.price)
-      .map(([id, z]) => ({ ...z, feature: 'zones', id, verb: `abrir ${z.name} (${z.price} $)` }));
+    return Object.entries(ZONES).filter(([id, z]) => !isOpenZone(id, s) && s.money >= costOf(s, z.price))
+      .map(([id, z]) => ({ ...z, feature: 'zones', id, verb: `abrir ${z.name} (${costOf(s, z.price)} $)` }));
   },
 
   work(p, o, rate, g) {
     if (o.feature !== 'zones') return;
     const m = g.mod.zones;
     m.prog[o.id] = (m.prog[o.id] ?? 0) + rate / OPEN_TIME;
-    if (m.prog[o.id] < 1 || m.open[o.id] || g.money < o.price) return;
-    g.money -= o.price; m.open[o.id] = true; delete m.prog[o.id];
+    if (m.prog[o.id] < 1 || m.open[o.id] || g.money < costOf(g, o.price)) return;
+    g.money -= costOf(g, o.price); m.open[o.id] = true; delete m.prog[o.id];
     g.emit('done', o);
   },
 };

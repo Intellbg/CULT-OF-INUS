@@ -5,6 +5,7 @@ import { Game } from '../server/game.js';
 import { BAL, ITEMS, STATIONS, SOLIDS, edgeDist, stepPlayer, workTarget } from '../shared/config.js';
 import { PRAY, askable } from '../shared/features/temple.js';
 import { STALLS, TOWN } from '../shared/features/town.js';
+import { GOODS } from '../shared/features/seeds.js';
 import { STORE } from '../shared/features/garden.js';
 
 const setup = (rng = () => 0.5) => { const g = new Game(rng), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; return [g, p]; };
@@ -33,7 +34,7 @@ test('en el pueblo se vende lo que tiene precio y se compran nabos', () => {
   const [g, p] = setup(); near(p, STALLS.sell);
   for (const k of ['candle', 'amulet', 'robe']) { const m = g.money; p.held = k; hold(g, p, TOWN.time + 0.1); assert.equal(p.held, null); assert.equal(g.money, m + ITEMS[k].price); }
   p.held = 'turnip'; hold(g, p, 1); assert.equal(p.held, 'turnip'); p.held = null;
-  near(p, STALLS.buy); g.money = TOWN.turnip - 1; hold(g, p, 1); assert.equal(p.held, null); g.money = TOWN.turnip; hold(g, p, 1); assert.equal(p.held, 'turnip'); assert.equal(g.money, 0);
+  const { price } = GOODS.turnip; near(p, STALLS.buy); g.money = price - 1; g.act(p, 'seeds:turnip'); assert.equal(p.held, null); g.money = price; g.act(p, 'seeds:turnip'); assert.equal(p.held, 'turnip'); assert.equal(g.money, 0);
   assert.ok(ITEMS.candle.price < BAL.candlePrice, 'comprar velas para revenderlas daría dinero gratis');
 });
 test('los vecinos pasean sin meterse en las casas y no se multiplican con los días', () => {

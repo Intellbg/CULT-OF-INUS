@@ -9,6 +9,9 @@
 //   event(e, s)       algo ha pasado: e.k es 'faith', 'leave', 'part'... (buen sitio para sonidos)
 //   draw(api)         cada fotograma. api: { s, scene, M, dt, t, me, sign } (scene es de Three.js; M, models.js)
 //                     sign(id, html, x, y, z) pone un cartel sobre el mapa mientras lo pidas en cada fotograma
+//   menu(s, me)       menú para comprar o elegir, mientras devuelvas algo; null = no hay. Se elige con el ratón o con 1-9 y se cierra con Esc.
+//                     { title, text, options: [{ id, icon, name, text, price, on, off }] }   on = ya elegido; off = por qué no se puede ('No hay dinero')
+//                     Son textos normales, sin HTML. Lo elegido llega a pick(p, id, g), en shared/features/<nombre>.js. Ejemplo: gods.js
 // Los nombres de los jugadores nunca van tal cual en HTML: usa textContent o esc(nombre), de '../text.js'.
 import stamina from './stamina.js';
 import dirt from './dirt.js';
@@ -21,6 +24,11 @@ import temple from './temple.js';
 import town from './town.js';
 import kitchen from './kitchen.js';
 import garden from './garden.js';
+import gods from './gods.js';
+import talk from './talk.js';
+import promises from './promises.js';
+import seeds from './seeds.js';
+import soups from './soups.js';
 import workshop from './workshop.js';
 import team from './team.js';
 import events from './events.js';
@@ -30,9 +38,11 @@ import upgrades from './upgrades.js';
 import guide from './guide.js';
 import summary from './summary.js';
 
-export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, government, upgrades, summary };
+export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, talk, promises, seeds, soups, government, upgrades, summary };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');
+/** Menús que tocan ahora, uno por novedad como mucho. Los enseña ../menu.js, de uno en uno */
+export const menu = (...args) => Object.entries(VIEWS).flatMap(([id, v]) => { const m = v.menu?.(...args); return m ? [{ ...m, id }] : []; });
 /** Un cuadro por novedad, para que ninguna pise a otra */
 export const boxes = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args)).filter(Boolean).map((h) => `<div class="card">${h}</div>`).join('');

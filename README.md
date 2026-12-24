@@ -5,7 +5,7 @@
 ## Jugar
 1. Doble clic en `JUGAR.bat` (necesita Node y cloudflared).
 2. Pasa a tu amigo el enlace `https://....trycloudflare.com` de la ventana, o usa **Copiar enlace** dentro del juego.
-3. Practicad en la sala y pulsad **Enter** para empezar.
+3. Elegid en la sala el nombre, el símbolo y el tipo de fe de vuestra religión, y pulsad **Enter** para empezar.
 
 El enlace cambia cada vez y funciona mientras la ventana siga abierta. Puede entrar cualquiera que lo tenga (máximo 4).
 
@@ -16,18 +16,18 @@ Cada día: 🌅 amanecer → ☀️ jornada (4 min) → 🌇 ritual → 🌙 noc
 
 El mapa tiene 5 zonas: cocina, rezo, taller, huerto y plaza. Se pasa de una a otra por las puertas, y cada uno ve solo la suya.
 
-- 🌱 huerto → 🔪 tabla y 🍳 olla en la cocina (4 raciones) → seguidor con 🍲 en la zona de rezo. La olla se quema si la olvidas.
-- 🧈 cera → 🕯️ fábrica en el taller → 🐸 estatua. Al atardecer, todos mantenéis Espacio junto al altar: más velas, más fe.
-- Sermón (Espacio) a los visitantes. Si un seguidor se marcha hambriento, pierdes mucha fe.
+- 🌱 huerto → 🔪 tabla y 🍳 olla en la cocina (4 raciones) → persona con 🍲 en la zona de rezo. La olla se quema si la olvidas.
+- 🧈 cera → 🕯️ fábrica en el taller → estatua. Al atardecer, todos mantenéis Espacio junto al altar: más velas, más fe.
+- Sermón (Espacio) a los visitantes. Los fieles pierden la fe poco a poco: reza con ellos (Espacio junto a la estatua). Si uno se marcha, pierdes mucha.
 - Cada noche se vota un dogma que cambia las reglas.
 - Correr contra un compañero le tira lo que lleva. Los pollos se comen la comida del suelo.
 
 | Acción | Teclado | Mando (Xbox / PS) |
 |---|---|---|
 | Mover / correr | WASD o flechas / Shift | Stick / RB o RT (R1, R2) |
-| Coger, dejar | E | A / ✕ |
-| Trabajar (mantener) | Espacio | X / □ |
-| Lanzar | F | B / ○ |
+| Coger, dejar | Clic izquierdo o E | A / ✕ |
+| Trabajar (mantener) | Clic izquierdo o Espacio | X / □ |
+| Lanzar | Clic derecho o F | B / ○ |
 | Gesto | Q | Y / △ |
 | Votar | 1 / 2 | Cruceta izq. / dcha. |
 

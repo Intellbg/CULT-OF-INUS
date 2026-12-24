@@ -1,5 +1,6 @@
 // Veteranía de los fieles: reglas. Con los días pasan de fervorosos a racionales: dan menos fe, les dura más y son mejores ayudantes. Tarea B5.
 import { STEP } from '../balance.js';
+import { say } from '../religion.js';
 
 // faith (la que dan) y fade (rapidez con que la pierden) multiplican; fail: con qué frecuencia mete la pata como ayudante (helpers.js)
 export const STAGES = {
@@ -8,7 +9,7 @@ export const STAGES = {
   rational: { faith: 0.5, fade: 0.8, fail: 0 },     // desde el segundo día
 };
 export const ASK_EVERY = 14; // segundos entre preguntas de un ayudante racional
-export const QUESTIONS = ['🤔 ¿Y la Rana paga impuestos?', '🤔 ¿Quién se queda las monedas?', '🤔 ¿Alguien ha visto a la Rana?', '🤔 ¿Esto es un trabajo?', '🤔 ¿Y si solo es una rana?', '🤔 ¿Por qué limpio yo y no tú?'];
+export const QUESTIONS = ['🤔 ¿Y {dios} paga impuestos?', '🤔 ¿Quién se queda las monedas?', '🤔 ¿{Dios} sale en algún libro?', '🤔 ¿Esto es un trabajo?', '🤔 ¿Y si solo es {uno}?', '🤔 ¿Por qué limpio yo y no tú?'];
 
 /** Etapa de un fiel hoy. `s` es la partida o lo que recibe la pantalla */
 export function stageOf(f, s) {
@@ -30,7 +31,7 @@ export default {
       const v = f.mod.veterans;
       if ((v.ask -= STEP) > 0) continue;
       v.ask = ASK_EVERY;
-      g.emit('emote', f, { id: f.id, e: QUESTIONS[Math.floor(g.rng() * QUESTIONS.length)] });
+      g.emit('emote', f, { id: f.id, e: say(QUESTIONS[Math.floor(g.rng() * QUESTIONS.length)], g) });
     }
   },
 };
