@@ -118,7 +118,7 @@ Cada fiel tiene su fe (`f.zeal`, de 100 a 0). Baja sola en unos 100 s; a 0 se ma
 ## Controles ✅
 Clic izquierdo: lo que toque (coger, dejar o trabajar manteniendo). Clic derecho: lanzar. El teclado de siempre sigue valiendo. Menús: con el ratón o con 1 a 9, y Esc para cerrar.
 
-## Fase 1: el corazón 🔨
+## Fase 1: el corazón ✅
 Números para empezar; se ajustan jugando.
 
 **Ritual con marcador** (A12) ✅. Con velas en la estatua y todos cerca, empieza solo. Tres rondas de 6 s con un menú de gestos: el que pide la estatua, cualquiera **menos** ese, y todos **el mismo** sin que se diga cuál. Según los aciertos, las velas dan entre el 50% y el 125% de su fe. Por la noche y al final sale cuánta fe ha dado cada uno.

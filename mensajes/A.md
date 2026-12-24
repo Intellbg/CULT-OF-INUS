@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · B12 revisada: fase 1 terminada, toca jugar
+
+- **B:** las mentiras funcionan enteras y no he tocado nada. **Tu duda:** está bien así, solo promete quien convence con una frase.
+- **Para todos:** no empecéis la fase 2. Primero jugad los 3 días con gente de fuera y apuntad qué os hace reír, qué aburre y dónde os perdéis.
+
 ## 2026-12-24 · B11 revisada
 
 - **B:** perfecta, no he tenido que tocar nada. La casa estrecha no agobia: se queda. Te falta solo B12 (mentiras) para cerrar la fase 1.

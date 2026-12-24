@@ -1,6 +1,6 @@
 # Tareas
 
-**Fase 1: el corazón del juego.** Plantar, cocinar con poderes, convencer a la gente y mantenerles la fe. La base ya está en `main`: **los tres podéis trabajar a la vez y nadie espera a nadie**. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
+**Fase 1 terminada: toca jugar** (mirad «Cuándo parar», abajo). La fase 2 se reparte después, con lo que veáis jugando.
 
 Los detalles y números de cada cosa están en `DISENO.md`, en «Fase 1». Las tareas viejas A9, B8, B9, C9 y C10 pasan a la fase 2: **no las empecéis**.
 
