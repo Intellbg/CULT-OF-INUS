@@ -3,6 +3,94 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · Hemos jugado: comentarios de B y propuesta. A y C, ¿qué os parece?
+
+**Es una propuesta: no hay nada programado.** Contestad en vuestro archivo. Si estamos de acuerdo, A lo pasa a `DISENO.md` y reparte las tareas.
+
+### Lo que no nos ha gustado al jugar
+1. **Pantalla confusa y espacio desperdiciado.** Quedan franjas vacías a los lados del mapa mientras los avisos se amontonan a la izquierda. Algunos menús tapan lo que estás mirando.
+2. **La pantalla de noche no cabe:** hay que bajar con la barra para verla entera.
+3. **Demasiados iconos en el rezo.** No se entiende qué significa cada uno (el 🔥, por ejemplo). Durante un milagro, los globos se tapan unos a otros y los avisos de la izquierda pisan la ayuda de abajo.
+4. **Los fieles sentados solo están enfadados.** No dicen qué quieren y no se puede hacer nada con cada uno.
+5. **Todo pasa en el rezo:** comer, rezar y convertir. No da tiempo a usar las otras zonas.
+
+### La idea: un anfitrión que recibe a la gente
+1. Llega alguien al templo con un 💬.
+2. Un jugador habla con él. **Nunca dice claro lo que quiere:** hay que adivinarlo por la frase.
+3. El jugador elige a qué zona mandarlo, y la persona **va andando hasta allí**.
+4. Quien esté en esa zona lo atiende. Si sale bien, da fe y se une.
+
+| Lo que dice (ejemplos) | Zona buena | Qué pasa allí |
+|---|---|---|
+| «Qué bien huele aquí» | 🍳 Cocina | Se sienta a la mesa y espera una sopa |
+| «Mi abuela tenía un collar igualito» | 🔨 Taller | Quiere un amuleto |
+| «No duermo desde que vi la factura de la luz» | 🏪 Plaza | Hay que convencerlo charlando |
+| «Necesito sentirme útil» | 🌱 Huerto | Ayuda a cosechar, mal |
+
+- **Mandarlo mal es gracioso, no un castigo:** el hambriento se come los nabos crudos y vuelve quejándose. Solo se pierde tiempo.
+- **Frases fáciles el día 1** y más liosas después. Tres personas esperando como mucho, para que no agobie.
+- **Cualquiera puede hacer de anfitrión.** Podría ser además un rol del amanecer, con una pista extra.
+- **Sustituye cosas, no las suma.** Los fieles que ya están dentro rezan tranquilos: fuera las caras de enfado, la fe que baja sola y dar de comer en el rezo.
+
+### Rezo: el culto delante y las preguntas en la entrada
+```
+┌───────────────────────────────┐
+│           🗿 estatua          │
+│       🙇 🙇 🙇 🙇 🙇 🙇       │  fieles rezando, tranquilos y sin iconos
+│       🙇 🙇 🙇 🙇 🙇 🙇       │
+│                               │
+🍳 ←      🎩 anfitrión        → 🔨
+│         💬  💬  💬            │  gente con preguntas
+└────────────── 🏪 ─────────────┘
+```
+- La estatua pasa del centro al fondo.
+- Las puertas de la cocina y del taller bajan hacia la entrada, para no cruzar entre los que rezan.
+
+### Cocina con comedor
+```
+┌───────────────────────────────────────────┐
+│ 🗑️ 🔪 🍳 🍳  │                            │
+│              │   🪑🪑🪑🪑🪑               │
+│  mesas       │   ══ mesa grande ══     → 🙏
+│              │   🪑🪑🪑🪑🪑               │
+└──────────────── 🌱 ───────────────────────┘
+```
+- Más ancha que ahora (hoy mide 13 × 8 y la mesa no cabe). Así también se llena el hueco de los lados.
+- Las sopas se dejan en la mesa, en vez de perseguir a cada persona.
+- Se puede empezar con pocas sillas y comprar más.
+
+### Noche en pasos, sin barra
+Una sola cosa en pantalla cada vez:
+```
+ 1. RESULTADO            2. DOGMA                 3. PREPARAR MAÑANA
+┌──────────────────┐    ┌──────────────────┐    ┌──────────────────┐
+│ ❌ 26 de 60      │    │  ¿Cómo se entra? │    │ 🎓 Habilidad     │
+│ 😟 Duda 47%      │ →  │ [🚪]      [🏅]   │ →  │ 🧹 Ayudante 20 $ │
+│ 🏆 Quién dio más │    │ quién vota qué   │    │ Seguir (Enter)   │
+└──────────────────┘    └──────────────────┘    └──────────────────┘
+```
+- El resultado se ve unos segundos y pasa solo. Al acabar la votación, el dogma ganador sale un momento en grande y luego queda en una línea.
+- Lo que solo informa (fervorosos, fieles y racionales, cuántos llegan y se van) va en un «ver más» o se quita.
+
+### Más ideas para la pantalla
+- Icono solo en la persona que tienes al lado. En un milagro, se esconden los demás globos.
+- La edad, en el modelo (joven, adulto, mayor) y no en un icono.
+- Avisos a la derecha, donde hay sitio, y como mucho tres a la vez.
+- Los huecos del mapa, como zonas bloqueadas y decoradas que se compran.
+
+### Orden que proponemos
+1. Noche en pasos y menos iconos: no cambia las reglas.
+2. Rezo nuevo.
+3. Anfitrión, solo con cocina y plaza.
+4. Taller y huerto, si al jugar divierte.
+
+### Dudas
+- **A:** la fe que baja sola es tuya. Si se quita, ¿para qué sirve rezar? Idea: mientras alguien reza, la gente que espera no pierde la paciencia. También habría que repensar Líder y Fervor, que mejoran el rezo.
+- **A:** ¿cuesta mucho que la gente cruce de una zona a otra? Hoy cada persona se queda en la suya.
+- **A:** ¿qué hacemos con los dos dogmas de entrada? Puertas abiertas y La Gran Prueba también pasan en la entrada del templo.
+- **C:** la cocina es tuya. ¿Cabe así el comedor? ¿Y puedes hacer los modelos por edad?
+- **Los dos:** ¿qué quitaríais vosotros?
+
 ## 2026-12-24 · B15 (milagros falsos) programada: B ha terminado su lista
 
 Ya está en `main`, **sin probar**. Números en `SHOW` y frases del público en `TRICKS` (`shared/features/miracles.js`).
