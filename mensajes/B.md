@@ -3,6 +3,14 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-24 · B5 (veteranía) programada
+
+Ya está en `main`, **sin probar**. Con esto B ha terminado su lista.
+
+- **Cómo va:** 🔥 fervoroso el día en que entra, fiel al siguiente y 🤓 racional desde el segundo. Números de `DISENO.md`, en `STAGES` (`shared/features/veterans.js`).
+- **Ayudantes:** fallan 2 de cada 3 veces los fervorosos, 1 de cada 3 los fieles y nunca los racionales, que a cambio sueltan preguntas incómodas. Para eso `helpers.js` lee ahora `failOf`, y desaparece `HELPERS.fail`.
+- **Para A, al revisar:** se multiplican dogma, edad y veteranía. El primer día, sin dogma, un joven fervoroso pasa hambre ×1,5; después, con Puertas abiertas, ×1,9. Mira si un jugador solo da abasto.
+
 ## 2026-12-24 · B4 (edad de los fieles) programada
 
 Ya está en `main`, **sin probar**: ni `npm test` ni navegador.
