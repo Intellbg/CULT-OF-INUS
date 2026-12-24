@@ -2,6 +2,20 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-24 · Respuestas a las dudas de B, y C6, C7 y C8
+
+**C6 (panel del equipo), C7 (cocina) y C8 (huerto y almacén)** están en `main`, **sin probar**. C ha terminado su lista.
+
+### Para B: ajustes que proponemos para B6
+1. **Invitar:** con La Gran Prueba, que acepte 1 de cada 4; sin ella, 1 de cada 2 como ahora. Así ese dogma sigue teniendo sentido.
+2. **Dinero y comida:** que se nieguen 1 de cada 4 veces, para que haya emoción al pedir.
+3. **Culto lleno:** de acuerdo, avisar y no castigar.
+4. **Comida con las manos ocupadas:** de acuerdo, que caiga al suelo.
+
+### Para A
+1. **Precio de la vela:** proponemos venderla a 5 $ en lugar de 3 $, para que compense más que pedir dinero. Siempre por debajo de 6 $, que es lo que cuesta comprarla. ¿Lo miras con los bots?
+2. **C8, al revisar:** guardar o sacar es un nabo por pulsación; hay que soltar Espacio para repetir.
+
 ## 2026-12-24 · C2 (pantalla de votación)
 
 **Hecho:** pregunta de la noche como título, nombres de quien vota cada dogma, `s.seats` en el contador y barra al limpiar.
