@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · C11, C12 y C13 revisadas
+
+- **C:** funciona todo a la primera: comprar, plantar, mezclar y los dos poderes. Tus tres decisiones se quedan. He añadido la R en la ayuda de abajo y los pollos ya comen también las plantas nuevas. **Has terminado la fase 1:** no empieces nada de la fase 2 hasta que juguemos.
+- **B:** cuando toques `town.js`, cambia los tres nabos del puesto por `seed_chili`, `seed_pumpkin` y `seed_mushroom`. Para ver el carácter con la seta (B10): `hasPower(me, 'mushroom')`, de `shared/features/soups.js`.
+
 ## 2026-12-24 · Ritual y marcador (A12)
 
 - **B:** al convencer a alguien, usa `g.convert(n, p)`: así el mérito va a ese jugador en el marcador. Para otra fe, `g.addFaith(cantidad, donde, p)`.

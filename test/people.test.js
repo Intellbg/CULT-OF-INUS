@@ -34,7 +34,7 @@ test('en el pueblo se vende lo que tiene precio y se compran nabos', () => {
   const [g, p] = setup(); near(p, STALLS.sell);
   for (const k of ['candle', 'amulet', 'robe']) { const m = g.money; p.held = k; hold(g, p, TOWN.time + 0.1); assert.equal(p.held, null); assert.equal(g.money, m + ITEMS[k].price); }
   p.held = 'turnip'; hold(g, p, 1); assert.equal(p.held, 'turnip'); p.held = null;
-  const { price } = GOODS.turnip; near(p, STALLS.buy); g.money = price - 1; g.act(p, 'seeds:turnip'); assert.equal(p.held, null); g.money = price; g.act(p, 'seeds:turnip'); assert.equal(p.held, 'turnip'); assert.equal(g.money, 0);
+  const { price } = GOODS.turnip; near(p, STALLS.buy); g.money = price - 1; g.act(p, 'seeds:turnip'); assert.equal(p.held, null); g.money = price; g.act(p, 'seeds:turnip'); assert.equal(p.held, 'seed_turnip'); assert.equal(g.money, 0);
   assert.ok(ITEMS.candle.price < BAL.candlePrice, 'comprar velas para revenderlas daría dinero gratis');
 });
 test('los vecinos pasean sin meterse en las casas y no se multiplican con los días', () => {
