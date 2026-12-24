@@ -14,12 +14,16 @@
 //   speed(p, inp, s)  velocidad del jugador
 //   skill(p, o, g)    rapidez de ese jugador al trabajar con Espacio; o es lo que trabaja (o.type, o.feature o un visitante)
 //   burn(st, g)       rapidez con que se quema una olla lista        grow(st, g)   rapidez con que crece un huerto
+//   servings(st, g)   raciones que da una olla (1.5 = la mitad más)     stain(g)   rapidez con que salen manchas
 //   carry(p, g)       platos de comida que caben en la mano (1 = lo normal, 2 = el doble)
 // Precios: g.mod.market multiplica lo que paga la tienda de la plaza (2 = el doble). Ponlo y quítalo tú.
 // Cosas que se trabajan con Espacio en la jornada:
 //   targets(p, s)     lista de { x, z, w, d, feature: '<nombre>', id, verb }; verb es el texto de ayuda
 //   work(p, o, rate, g)   se está trabajando en `o` (mira o.feature); rate son los segundos trabajados
 //   En los dos, p.held es lo que lleva en la mano: así se vende, se guarda o se entrega algo.
+//   swap(p, g)        ha pulsado C o ha girado la rueda: cambiar lo de la mano por lo de la mochila
+//   act(p, a, g)      cualquier acción de un jugador ('use', 'throw', 'emote'...), justo antes de hacerse
+//   event(e, g)       ha pasado algo: e.k es 'convert', 'leave', 'burnt', 'done'... (lo mismo que recibe la pantalla). No llames aquí a g.emit
 //   eat(p, g)         ha pulsado R: comerse lo que lleva en la mano (p.held)
 //   choose(p, n, g)   ha pulsado 1, 2 o 3 (n = 0, 1 o 2) sin votación en marcha: para elegir qué pedir o comprar.
 //                     Todas las novedades reciben la tecla: comprueba tú que toca (s.part, distancia...). Amanecer: roles. Noche: mejoras
@@ -49,6 +53,10 @@ import pray from './pray.js';
 import gods from './gods.js';
 import score from './score.js';
 import ritual from './ritual.js';
+import miracles from './miracles.js';
+import bag from './bag.js';
+import storage from './storage.js';
+import news from './news.js';
 import talk from './talk.js';
 import promises from './promises.js';
 import seeds from './seeds.js';
@@ -59,7 +67,7 @@ import government from './government.js';
 import roles from './roles.js';
 import upgrades from './upgrades.js';
 
-export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, talk, promises, seeds, soups, events, government, roles, upgrades };
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, talk, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news };
 export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };

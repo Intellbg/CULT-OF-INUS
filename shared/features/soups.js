@@ -26,7 +26,7 @@ export default {
     if (!canEat(p, g)) { g.emit('nope', p); return; }
     const { powers = {} } = ITEMS[p.held], m = p.mod.soups;
     for (const [id, time] of Object.entries(powers)) m[id] = Math.max(m[id] ?? 0, time); // repetir lo renueva, no lo suma
-    g.spend(p); g.emit('put', p);
+    g.spend(p); g.emit('put', p); g.emit('ate', p, { id: p.id });
     g.emit('emote', p, { id: p.id, e: '😋 ' + Object.keys(powers).map((id) => PLANTS[id].power.icon).join('') });
   },
 

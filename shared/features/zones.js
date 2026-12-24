@@ -7,20 +7,21 @@ export const ZONES = {
   yard: { ...place('garden', -5.45, -2.85), w: 2.1, d: 2.3, price: 15, icon: '🌱', name: 'El patio' },
   kitchen: { ...place('kitchen', 5.1, -3), w: 2.8, d: 2, price: 25, icon: '🍳', name: 'La cocina vieja' },
 };
+// `bought: true` en una zona = sin valla ni cartel: sus muebles no están hasta que alguien pone g.mod.zones.open[id] = true (por ejemplo, al comprarlos)
 export const OPEN_TIME = 1.5; // segundos con Espacio
 
 const isOpenZone = (id, s) => !!s.mod?.zones?.open[id];
 /** Estación dentro de una zona todavía cerrada */
 export const isLocked = (st, s) => !!st.zone && !isOpenZone(st.zone, s);
 /** Vallas que cortan el paso ahora */
-export const fences = (s) => Object.keys(ZONES).filter((id) => !isOpenZone(id, s)).map((id) => ZONES[id]);
+export const fences = (s) => Object.keys(ZONES).filter((id) => !ZONES[id].bought && !isOpenZone(id, s)).map((id) => ZONES[id]);
 
 export default {
   start(g) { g.mod.zones = { open: {}, prog: {} }; },
 
   // solo se puede abrir si llega el dinero
   targets(p, s) {
-    return Object.entries(ZONES).filter(([id, z]) => !isOpenZone(id, s) && s.money >= costOf(s, z.price))
+    return Object.entries(ZONES).filter(([id, z]) => !z.bought && !isOpenZone(id, s) && s.money >= costOf(s, z.price))
       .map(([id, z]) => ({ ...z, feature: 'zones', id, verb: `abrir ${z.name} (${costOf(s, z.price)} $)` }));
   },
 

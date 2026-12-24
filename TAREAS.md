@@ -1,40 +1,46 @@
 # Tareas
 
-**Fase 1 terminada: toca jugar** (mirad «Cuándo parar», abajo). La fase 2 se reparte después, con lo que veáis jugando.
+**Fase 2: el progreso.** Imprevistos, roles, gobierno, milagros falsos, herramientas y periódico final. La base ya está en `main`: **los tres podéis trabajar a la vez y nadie espera a nadie**. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
 
-Los detalles y números de cada cosa están en `DISENO.md`, en «Fase 1». Las tareas viejas A9, B8, B9, C9 y C10 pasan a la fase 2: **no las empecéis**.
+Los detalles y números de cada cosa están en `DISENO.md`, en «Fase 2». Los códigos viejos (B8, B9, C9, C10) ya no existen.
 
 ## Qué archivos toca cada tarea
 Cada novedad tiene sus reglas en `shared/features/<nombre>.js` y su pantalla en `public/features/<nombre>.js`, ya creados y conectados. **No toques nada más:** así no hay conflictos.
 
 | Tarea | Persona | Nombre | También puede tocar |
 |---|---|---|---|
-| A12 | A | `pray` y ritual | |
-| B10 | B | `talk` | `temple` |
-| B11 | B | `town` | `temple`, `shared/rooms/town.js` |
-| B12 | B | `promises` | `talk` |
-| C11 | C | `seeds` | `shared/tasks.js`, `item` en `public/models.js` |
-| C12 | C | `garden` | `shared/tasks.js`, `server/systems/tasks.js`, el huerto en `public/models.js` |
-| C13 | C | `soups` | `kitchen`, `shared/tasks.js`, `server/systems/tasks.js`, `item` en `public/models.js` |
+| A14 | A | `events` | |
+| A15 | A | `news` | |
+| B13 | B | `roles` | `talk`, `pray` |
+| B14 | B | `government` | |
+| B15 | B | `miracles` | |
+| C14 | C | `upgrades` | |
+| C15 | C | `bag` | |
+| C16 | C | `storage` | `garden`, `kitchen`, `shared/rooms/kitchen.js`, `shared/rooms/garden.js` |
+| C17 | C | `workshop` | `zones`, `upgrades`, `shared/rooms/workshop.js` |
 
-Los ganchos se explican en `shared/features/index.js` y `public/features/index.js`. Nuevos: **`menu` y `pick`** (menús para comprar o elegir; ejemplos: `gods.js` y `seeds.js`), `fed` (alguien ha comido) y `fade`. ¿Falta algo? Pídelo a A en `mensajes/` y sigue con tu siguiente tarea.
+C sigue siendo la única que toca `shared/tasks.js`, `server/systems/tasks.js` y `public/models.js`. Si B necesita algo de ahí (la cosecha de Manos 2, por ejemplo), que lo pida en `mensajes/`.
+
+Los ganchos se explican en `shared/features/index.js` y `public/features/index.js`. Nuevos: `swap`, `act`, `event`, `servings`, `stain` y las zonas con `bought`. ¿Falta algo? Pídelo a A en `mensajes/` y sigue con tu siguiente tarea.
 
 ## A
-- [x] **A11. Base de la fase 1.** Religión a elegir, ratón, menús, modelos y texturas fáciles de cambiar, fe de los fieles y rezar.
-- [x] **A12. Ritual con marcador.** Más corto y gracioso, y al acabar dice quién ha dado más fe. *Prueba: haz un ritual entre dos.*
+- [x] **A13. Base de la fase 2.** Ganchos nuevos, archivos, diseño y reparto.
+- [x] **A14. Imprevistos** (`events`). Cada amanecer se anuncia algo que cambia ese día.
+- [x] **A15. Periódico final** (`news`). Portada con titulares y un premio absurdo por jugador.
 
 ## B
-- [x] **B10. Comida y charla** (`talk`). Quien tiene hambre come primero; después eliges qué frase decirle, según su carácter. *Prueba: da un plato a alguien y acierta la frase.*
-- [x] **B11. Hambrientos en las casas** (`town`). Algunas casas de la plaza piden comida. *Prueba: lleva un plato a la casa con 🍲.*
-- [x] **B12. Mentiras que recordar** (`promises`). Prometes algo al convertir y otro día te lo preguntan. *Prueba: convierte a alguien, pasa al día siguiente y contesta mal.*
+- [ ] **B13. Roles y habilidades** (`roles`). Un rol cada amanecer y una habilidad que dura toda la partida. *Prueba: elige Conserje y limpia una mancha.*
+- [ ] **B14. Gobierno** (`government`). Inspector y tratos según los fieles que haya. *Prueba: llega a 5 fieles y espera al inspector con una sopa en la mano.*
+- [ ] **B15. Milagros falsos** (`miracles`). Cuerda, humo y voz, todos a la vez. *Prueba: haz uno bien y otro pulsando antes de tiempo.*
 
 ## C
-- [x] **C11. Tienda de semillas** (`seeds`). El menú ya funciona con el nabo: cámbialo por las cuatro semillas. *Prueba: compra una de cada.*
-- [x] **C12. Plantar y cosechar** (`garden`). La semilla se planta en la parcela, se ve crecer y se cosecha. *Prueba: planta dos distintas y compáralas.*
-- [x] **C13. Sopas con poderes** (`soups`). Uno o dos ingredientes por olla; te la comes tú o se la das a alguien. *Prueba: mezcla dos y nota los dos poderes.*
+- [ ] **C14. Tienda de herramientas** (`upgrades`). Un puesto nuevo en la plaza con ocho cosas. *Prueba: compra la olla grande y cuenta las raciones.*
+- [ ] **C15. Mochila** (`bag`). Llevar dos cosas y cambiarlas con C o la rueda. *Prueba: guarda un nabo y coge otro.*
+- [ ] **C16. Nevera y cajas** (`storage`). Guardar y sacar con un menú. *Prueba: guarda dos cosas distintas y saca la segunda.*
+- [ ] **C17. El taller se compra** (`workshop`). Empieza vacío y cada mueble aparece al comprarlo. *Prueba: compra la mesa de velas y fabrica una.*
 
-## Fase 2, después de jugar 💤
-A: imprevistos y periódico final · B: roles, habilidades y gobierno · C: herramientas, mochila, nevera, cajas y mejoras · Entre todos: milagros falsos. Luego, dificultad, primer día guiado y tamaño del mapa.
+## Después 💤
+Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar.
 
 ## Cuándo parar
-Con la fase 1 hecha, jugad los 3 días con gente de fuera **antes** de seguir. ¿Se ríen con las frases y las mentiras? ¿Prueban sopas distintas? ¿El mapa se queda pequeño? ¿Piden el día 4?
+Con la fase 2 hecha, jugad los 3 días con gente de fuera **antes** de seguir. ¿Qué les hace reír? ¿Qué no entienden? ¿Hablan entre ellos en el ritual y en los milagros? ¿Piden el día 4?

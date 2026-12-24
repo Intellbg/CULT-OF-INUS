@@ -256,7 +256,7 @@ function hud() {
     <ul><li>🌱 Huerto → 🍳 cocina → 🍲 a quien tenga hambre en la zona de rezo</li><li>🙏 Rezad con los fieles junto a la estatua: pierden la fe solos</li><li>🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
-    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p><p>Fe: ${Math.floor(s.faith)} · Guisos: ${s.stats.meals} · Rituales: ${s.stats.rituals}<br>Conversos: ${s.stats.converts} · Fugados: ${s.stats.lost}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
+    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
   }
   $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
   $('#lobby')?.addEventListener('click', (e) => { e.target.blur(); actions.push('lobby'); });
@@ -274,7 +274,7 @@ document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('
 // ---------- controles ----------
 const keys = new Set();
 const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
-const KEYS = { KeyE: 'use', KeyF: 'throw', KeyR: 'eat', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
+const KEYS = { KeyE: 'use', KeyF: 'throw', KeyR: 'eat', KeyC: 'swap', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
   if (me === null || e.target.tagName === 'INPUT') return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -298,6 +298,8 @@ renderer.domElement.addEventListener('mousedown', (e) => {
   else if (e.button === 0) { if (mainTarget(myself(), snap)?.mode === 'use') actions.push('use'); else mouseWork = true; }
 });
 addEventListener('mouseup', (e) => { if (e.button === 0) mouseWork = false; });
+let wheelAt = 0; // un cambio por giro, aunque la rueda mande muchos avisos
+addEventListener('wheel', (e) => { if (me === null || e.target !== renderer.domElement || e.timeStamp - wheelAt < 250) return; wheelAt = e.timeStamp; actions.push('swap'); }, { passive: true });
 addEventListener('contextmenu', (e) => { if (e.target === renderer.domElement) e.preventDefault(); });
 const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 12: 'v2', 14: 'v0', 15: 'v1', 9: 'start' };
 let padOld = {};

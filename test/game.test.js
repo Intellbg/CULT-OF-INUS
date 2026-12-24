@@ -60,7 +60,7 @@ test('ciclo: cada día pasa por sus partes y conserva fieles, dinero, fe y leyes
   act(g, p, 'start'); assert.equal(g.part, 'work');
   act(g, p, 'start'); assert.equal(g.part, 'work', 'la jornada no se salta');
   g.money = 9; g.faith = 50; g.time = 0.01; g.tick(); assert.equal(g.part, 'ritual');
-  g.tick(); assert.equal(g.part, 'night', 'sin velas no hay ritual');
+  assert.equal(st(g, 'altar').n, 1, 'siempre hay una vela'); st(g, 'altar').n = 0; g.tick(); assert.equal(g.part, 'night');
   const fed = g.followers.map((f) => f.zeal); run(g, 5); assert.deepEqual(g.followers.map((f) => f.zeal), fed);
   act(g, p, 'start'); assert.equal(g.part, 'night', 'primero hay que votar');
   act(g, p, 'v0'); g.tick(); assert.deepEqual([g.day, g.part, g.money, g.laws.length, g.followers.length], [2, 'dawn', 9, 1, 3]); assert.ok(g.faith >= 50);
@@ -71,7 +71,7 @@ test('fuera de la jornada no se cocina ni se cogen cosas de las estaciones', () 
   at(p, st(g, 'wax')); act(g, p, 'use'); assert.equal(p.held, null);
 });
 test('victoria, derrotas y reinicio', () => {
-  const [g, p] = setup(), last = () => { g.day = BAL.dayGoals.length; g.goPart('ritual'); g.tick(); };
+  const [g, p] = setup(), last = () => { g.day = BAL.dayGoals.length; g.goPart('ritual'); st(g, 'altar').n = 0; g.tick(); };
   g.faith = BAL.dayGoals.at(-1); last(); assert.equal(g.phase, 'win');
   act(g, p, 'start'); assert.deepEqual([g.phase, g.day, g.faith], ['play', 1, 0]);
   last(); assert.equal(g.phase, 'lose'); act(g, p, 'start'); g.goPart('work');

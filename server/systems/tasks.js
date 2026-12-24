@@ -97,7 +97,7 @@ export const tasks = {
       const cooking = !isMeal(st.item);
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
-      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? BAL.potServings : 0;
+      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? Math.round(BAL.potServings * mult('servings', st, this)) : 0;
       this.emit(cooking ? 'done' : 'burnt', st);
     }
   },

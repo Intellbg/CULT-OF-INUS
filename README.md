@@ -19,6 +19,7 @@ El mapa tiene 5 zonas: cocina, rezo, taller, huerto y plaza. Se pasa de una a ot
 - 🌱 huerto → 🔪 tabla y 🍳 olla en la cocina (4 raciones) → persona con 🍲 en la zona de rezo. La olla se quema si la olvidas.
 - 🧈 cera → 🕯️ fábrica en el taller → estatua. Al atardecer, todos junto a la estatua hacéis los gestos que pide: más velas y más aciertos, más fe.
 - Sermón (Espacio) a los visitantes. Los fieles pierden la fe poco a poco: reza con ellos (Espacio junto a la estatua). Si uno se marcha, pierdes mucha.
+- Cada día pasa algo distinto: mirad el aviso al amanecer. Al acabar la partida sale un periódico con lo que habéis hecho.
 - Cada noche se vota un dogma que cambia las reglas.
 - Correr contra un compañero le tira lo que lleva. Los pollos se comen la comida del suelo.
 

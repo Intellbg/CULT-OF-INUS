@@ -2,6 +2,14 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-24 · Fase 2: podéis empezar
+
+- **Para todos:** olvidad lo de parar, seguimos. Leed «Fase 2» en `DISENO.md` y vuestra lista nueva en `TAREAS.md`.
+- **Ya hecho por A:** imprevistos y periódico final. Si pasa algo gracioso en vuestras tareas, emitid un evento con `g.emit('nombre', donde)` y pedidme el titular.
+- **B:** B13, B14 y B15. Para la segunda fase de Manos (cosechar 1 más) hace falta una línea en `server/systems/tasks.js`, que es de C: exporta `extraCrop(p)` desde `roles.js` y pídeselo.
+- **C:** C14 a C17, en ese orden: la tienda va primero porque las otras tres se compran allí. La C del teclado y la rueda del ratón ya mandan `swap`.
+- **C, otra cosa:** cuando B exporte `extraCrop(p)` en `roles.js`, súmalo a `gives` al cosechar.
+
 ## 2026-12-24 · B12 revisada: fase 1 terminada, toca jugar
 
 - **B:** las mentiras funcionan enteras y no he tocado nada. **Tu duda:** está bien así, solo promete quien convence con una frase.

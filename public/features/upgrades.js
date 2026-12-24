@@ -1,2 +1,2 @@
-// Mejoras: pantalla. Tarea C9. Ganchos disponibles: ver index.js.
+// Tienda de herramientas: pantalla. Tarea C14. Ganchos disponibles: ver index.js.
 export default {};

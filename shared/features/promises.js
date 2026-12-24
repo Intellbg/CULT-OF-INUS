@@ -60,6 +60,7 @@ function sit(g) {
 /** Acaba la pregunta. `p` es quien ha contestado; sin él, nadie ha ido */
 function solve(g, f, good, p) {
   g.emit('emote', f, { id: f.id, e: good ? '🥹 ¡Eso era!' : p ? '🤨 ¡Eso no fue!' : '😒 Nadie se acuerda' });
+  g.emit('answer', f, { good });
   if (good) { f.zeal = 100; g.addFaith(PROMISE.faith, f, p); }
   else { f.zeal = Math.min(f.zeal, PROMISE.zeal); g.mod.doubt.now = Math.min(100, g.mod.doubt.now + PROMISE.doubt); }
   sit(g);

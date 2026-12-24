@@ -13,6 +13,8 @@ export const days = {
     this.part = part; this.time = PARTS[part].time;
     for (const p of this.players) p.ready = false;
     this.mod.ritual = null;
+    // sin velas, siempre aparece una medio gastada en un cajón: así nunca falta el ritual
+    if (part === 'ritual') { const altar = this.stations.find((s) => s.type === 'altar'); altar.n = Math.max(1, altar.n); }
     if (part === 'ritual') this.visitors = [];
     if (part === 'night') this.openVote();
     this.emit('part', null, { part });
@@ -37,7 +39,7 @@ export const days = {
     if (!this.followers.length) { this.finish('lose', 'Todos los seguidores se han marchado.'); return; }
     const altar = this.stations.find((s) => s.type === 'altar');
     const skip = PARTS[this.part].skip && !this.vote && this.players.every((p) => p.ready);
-    // sin velas (o ya ofrecidas) no queda nada que hacer en el ritual; empezado, se deja acabar
+    // ofrecidas las velas, el ritual ha terminado; si está empezado, se deja acabar
     if ((this.time <= 0 && !this.mod.ritual) || skip || (this.part === 'ritual' && altar.n === 0)) this.nextPart();
   },
 };

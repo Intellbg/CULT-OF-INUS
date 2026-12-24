@@ -14,6 +14,7 @@ const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b'];
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
+// g.mod.temple: { next: segundos hasta el siguiente, extra: turistas que faltan por llegar, casi seguidos (events.js) }
 // n.mod.temple: { st: 'come' | 'pray' | 'leave', spot, t: segundos que le quedan rezando, path, icon: cómo se va }
 function arrive(g, spot) {
   const n = g.addNpc({ ...DOOR, color: COLORS[Math.floor(g.rng() * COLORS.length)] });
@@ -31,7 +32,7 @@ function walk(n) {
   return true;
 }
 const mine = (g) => g.npcs.filter((n) => n.mod.temple);
-const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: PRAY.first }; };
+const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: PRAY.first, extra: 0 }; };
 
 export default {
   start: clear,
@@ -42,7 +43,7 @@ export default {
     const m = g.mod.temple, busy = mine(g).filter((n) => n.mod.temple.st !== 'leave').map((n) => n.mod.temple.spot);
     if ((m.next -= STEP) <= 0) {
       const free = SPOTS.map((_, i) => i).filter((i) => !busy.includes(i));
-      if (free.length && mine(g).length < PRAY.max) { m.next = PRAY.every; arrive(g, free[Math.floor(g.rng() * free.length)]); }
+      if (free.length && mine(g).length < PRAY.max) { m.next = m.extra > 0 ? 1.5 : PRAY.every; if (m.extra > 0) m.extra--; arrive(g, free[Math.floor(g.rng() * free.length)]); }
       else m.next = 1; // no cabe nadie más: se vuelve a mirar enseguida
     }
     for (const n of mine(g)) {

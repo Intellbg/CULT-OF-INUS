@@ -159,14 +159,77 @@ El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijar
 - **Comerla:** con el plato en la mano y nadie con hambre delante, tecla **R** (gancho `eat`). El poder sale en tu cuadro, con el tiempo que queda (`p.mod.soups`).
 - Dársela a alguien con hambre funciona igual con cualquier sopa. Cada sopa, en `ITEMS` con `soup: true`.
 
-## Fase 2: el progreso 💤
-Se diseña con detalle después de jugar la fase 1.
-- **Imprevistos al amanecer:** plaga (el huerto crece a la mitad), día de mercado (pagan el doble), excursión de turistas, ola de calor (se quema antes), goteras (más manchas).
-- **Roles y árbol de habilidades:** cada noche, una habilidad para toda la partida. El rol se elige al amanecer.
-- **Gobierno:** según los fieles que haya, inspector, multas y tratos. Los avisos salen en la plaza.
-- **Tienda de herramientas:** olla grande, mochila (de 1 a 2 objetos), cosas del taller. Nevera y cajas con el mismo menú. El taller empieza cerrado y se compra.
-- **Milagros falsos en equipo:** uno tira de la cuerda, otro echa humo, otro pone la voz. Si sale mal, se ve el truco.
-- **Periódico final:** portada con el nombre de la religión, titulares de lo que ha pasado y un premio absurdo por jugador.
+## Fase 2: el progreso 🔨
+Números para empezar; se ajustan jugando. Al ritual ya no le faltan velas: si no hay ninguna, aparece una medio gastada.
+
+**Imprevistos** (A14) ✅. Uno al azar cada día, sin repetir. Se anuncia sobre la estatua al amanecer y se recuerda a la izquierda.
+| Imprevisto | Qué cambia ese día |
+|---|---|
+| 🐛 Plaga de orugas | El huerto crece a la mitad |
+| 🎪 Día de mercado | En la plaza pagan el doble |
+| 🚌 Excursión | A media jornada llegan 4 turistas a rezar |
+| 🔥 Ola de calor | La comida se quema el doble de rápido |
+| 🌧️ Goteras | Salen manchas el doble de rápido |
+
+**Periódico final** (A15) ✅. Al ganar o perder sale una portada con el nombre de la religión, 3 titulares de lo que ha pasado y un premio absurdo por jugador, sin repetir. Titulares y premios, en `shared/features/news.js`.
+
+**Roles y habilidades** (B13, `roles`). Dos menús.
+- **Rol, cada amanecer:** se pueden repetir. Vale para ese día y sale junto al nombre en tu cuadro.
+
+| Rol | Ventaja ese día |
+|---|---|
+| 👑 Líder | Reza el doble de fuerte |
+| 📦 Logística | Corre un 15% más |
+| 📣 Marketing | Ve siempre el carácter de la gente |
+| 🧹 Conserje | Limpia las manchas el triple de rápido |
+
+- **Habilidad, para toda la partida:** una el primer amanecer, después del rol, y otra cada noche tras votar. Cada rama tiene dos niveles; el segundo exige el primero. El menú enseña solo el siguiente nivel de cada rama.
+
+| Rama | Nivel 1 | Nivel 2 |
+|---|---|---|
+| 🗣️ Labia | Sermones el doble de rápidos | Si falla la frase, puede intentarlo una segunda vez |
+| 🦵 Piernas | Te cansas la mitad | Andas y corres un 15% más |
+| 🧑‍🍳 Manos | Trabajas un 30% más rápido | Cosechas 1 más de cada parcela |
+| 🙏 Fervor | Rezas un 50% más fuerte | Cada persona que convences da 3 de fe más |
+
+**Gobierno** (B14, `government`). Reacciona al número de fieles, sin violencia ni política real. Sus avisos salen en un cartel sobre el ayuntamiento y a la izquierda.
+| Fieles | Qué hace |
+|---|---|
+| 0 a 4 | Os ignora |
+| 5 a 7 | Una vez al día, a los 60 s de jornada, manda un inspector al templo, que espera 40 s. A su lado, un menú: pagar la multa (10 $), enseñarle la iglesia (la perdona si hay 2 manchas o menos; si no, 15 $) o darle una sopa, si llevas una en la mano (se va encantado). Si nadie le atiende: -10 $ y -5 de fe |
+| 8 o más | Además, una vez al día ofrece un trato en la puerta del ayuntamiento: +25 $ a cambio de que ese día la fe pasiva sea la mitad. Se puede ignorar |
+
+El dinero nunca baja de 0.
+
+**Milagros falsos** (B15, `miracles`). Una vez al día y en la jornada, todos juntos. Es el momento gracioso: tiene que notarse cuando sale mal.
+1. Detrás de la estatua hay una 📦 caja de trucos. Con Espacio empieza el milagro, si hay al menos 2 personas rezando o 4 fieles.
+2. Aparecen puestos alrededor de la estatua: 🪢 cuerda, 💨 humo y 🎺 voz. Tantos como jugadores, 3 como mucho. Cada uno se pone en uno; hay 10 s.
+3. Tres rondas. En cada una, tras un rato al azar de 1 a 4 s, sale **¡AHORA!** y cada puesto debe pulsar Espacio antes de 1,2 s. Pulsar antes de tiempo es fallar: se ve el truco (🙈 y un comentario del público).
+4. Al acabar, según los aciertos: 🌟 casi todo (80% o más) = la fe de todos los fieles a 100, +12 de fe y quien esté rezando se une si hay sitio. 😅 La mitad o más = +5 de fe. 🤡 Menos = -5 de fe y la duda sube 5.
+
+El azar y el resultado, solo en las reglas (el servidor). El tiempo se mide allí al llegar la pulsación.
+
+**Tienda de herramientas** (C14, `upgrades`). Un puesto en la esquina izquierda de la plaza (`TOOLS`, su hueco ya está puesto). Un menú, con el dinero del grupo; lo comprado desaparece de la lista y vale para toda la partida.
+| Cosa | Precio | Efecto |
+|---|---|---|
+| 🕯️ Mesa de velas | 8 $ | Abre la cera y la fábrica del taller (C17) |
+| 📿 Banco de amuletos | 12 $ | Abre ese banco (C17) |
+| 👘 Telar | 20 $ | Abre el banco de túnicas (C17) |
+| 🎒 Mochilas | 15 $ | Todos llevan una segunda cosa (C15) |
+| 🧊 Nevera | 15 $ | En la cocina (C16) |
+| 🫕 Olla grande | 20 $ | 6 raciones por olla en vez de 4 (gancho `servings`) |
+| 🧯 Olla segura | 12 $ | Tardan el doble en quemarse |
+| 🍽️ Bandeja | 20 $ | Cada uno lleva 2 platos de una vez |
+
+Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, que exporta `shared/features/upgrades.js`.
+
+**Mochila** (C15, `bag`). Con ella, **C** o la rueda del ratón cambian lo de la mano por lo de la mochila (gancho `swap`). Lo guardado sale en tu cuadro. Se vacía cada amanecer. Los platos de la bandeja no se pueden guardar: solo si llevas uno.
+
+**Nevera y cajas** (C16, `storage`). Un mismo menú para las dos: con algo en la mano, clic para guardarlo; con las manos vacías, el menú enseña qué hay y cuánto, y eliges qué sacar.
+- 🧊 Nevera, en la cocina, donde estaba la caja de nabos: 8 cosas, solo picados, huevos y sopas.
+- 📦 Caja, en el huerto: sustituye al almacén de nabos. 12 cosas, cosechas y semillas. Está desde el principio.
+
+**El taller se compra** (C17, `workshop`). Empieza vacío, con carteles «🔒 Se compra en la plaza». Cada mueble aparece al comprarlo. Para la cera y la fábrica: ponles el nombre de una zona nueva en `rooms/workshop.js` y añádela a `ZONES` con `bought: true` (sin valla ni cartel); al comprarla, `g.mod.zones.open.<id> = true`.
 
 ## Después 💤
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.

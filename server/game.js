@@ -24,7 +24,7 @@ export class Game {
 
   id() { return this.nextId++; }
 
-  emit(k, o, extra = {}) { this.events.push({ k, x: r2(o?.x ?? 0), z: r2(o?.z ?? 0), ...extra }); }
+  emit(k, o, extra = {}) { const e = { k, x: r2(o?.x ?? 0), z: r2(o?.z ?? 0), ...extra }; this.events.push(e); run('event', e, this); }
 
   has(law) { return this.laws.includes(law); }
 
@@ -74,7 +74,9 @@ export class Game {
   input(p, inp) { if (p.queue.length < MAX_QUEUE) p.queue.push(inp); }
 
   act(p, a) {
+    run('act', p, a, this);
     if (a === 'use') this.use(p);
+    else if (a === 'swap') run('swap', p, this);
     else if (a === 'eat') run('eat', p, this);
     else if (a === 'throw') this.throwItem(p);
     else if (a === 'emote') this.emit('emote', p, { id: p.id, e: [...EMOTES, symbolOf(this).icon][Math.floor(this.rng() * (EMOTES.length + 1))] });

@@ -1,2 +1,2 @@
-// Roles: pantalla. Tarea B9. Ganchos disponibles: ver index.js.
+// Roles y habilidades: pantalla. Tarea B13. Ganchos disponibles: ver index.js.
 export default {};

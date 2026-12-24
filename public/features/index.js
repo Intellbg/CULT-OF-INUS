@@ -28,6 +28,10 @@ import garden from './garden.js';
 import gods from './gods.js';
 import score from './score.js';
 import ritual from './ritual.js';
+import miracles from './miracles.js';
+import bag from './bag.js';
+import storage from './storage.js';
+import news from './news.js';
 import talk from './talk.js';
 import promises from './promises.js';
 import seeds from './seeds.js';
@@ -41,7 +45,7 @@ import upgrades from './upgrades.js';
 import guide from './guide.js';
 import summary from './summary.js';
 
-export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, score, ritual, talk, promises, seeds, soups, government, upgrades, summary };
+export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, score, ritual, talk, promises, seeds, soups, government, upgrades, summary, news, miracles, bag, storage };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

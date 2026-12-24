@@ -16,6 +16,7 @@ export default {
   draw({ s, scene, M, sign }) {
     const m = s.mod.zones;
     for (const [id, z] of Object.entries(ZONES)) {
+      if (z.bought) continue;
       if (!built[id]) scene.add(built[id] = fence(M, z));
       const closed = !m?.open[id];
       built[id].visible = closed;

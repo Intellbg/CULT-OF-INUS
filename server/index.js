@@ -10,7 +10,7 @@ import { STEP } from '../shared/config.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOUNTS = [['/shared/', 'shared'], ['/vendor/', 'node_modules/three'], ['/', 'public']];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const ACTIONS = new Set(['use', 'eat', 'throw', 'emote', 'v0', 'v1', 'v2', 'start', 'lobby', 'dev-next', 'dev-faith', 'dev-money']);
+const ACTIONS = new Set(['use', 'eat', 'swap', 'throw', 'emote', 'v0', 'v1', 'v2', 'start', 'lobby', 'dev-next', 'dev-faith', 'dev-money']);
 const PICK = /^[a-z]{1,16}:[a-zA-Z0-9-]{1,24}$/; // elección en el menú de una novedad: 'gods:rain'
 const num = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
