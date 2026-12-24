@@ -1,5 +1,6 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, ENTRY, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
+import { BAL, ENTRY, edgeDist, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
+import { GESTURES, ROUNDS } from '../shared/features/ritual.js';
 import { blocked, route } from '../shared/features/helpers.js';
 // por qué puerta se sale para llegar antes a cada zona, y cuántas se cruzan
 const WAY = ROOMS.map((from) => {
@@ -28,7 +29,11 @@ export function bot(p, g, others = []) {
   // La Gran Prueba: al candidato que espera un golpe se le lanza cera
   const target = g.visitors.find((v) => v.step !== undefined && !ENTRY.trials[v.step].time && !v.walk);
   if (g.part === 'work' && target && p.held === 'wax') go(target, 'throw');
-  if (g.part === 'ritual') go(altar, 'work');
+  if (g.part === 'ritual') {
+    const m = g.mod.ritual;
+    if (m) { if (!m.show && !m.by[p.id] && m.who.includes(p.id)) inp.a = `ritual:${ROUNDS[m.n] === 'do' ? m.ask : ROUNDS[m.n] === 'same' ? 'hen' : Object.keys(GESTURES).find((k) => k !== m.ask)}`; return inp; }
+    go(altar, 'near');
+  }
   else switch (p.held) {
     case 'meal': go(hungry, 'use'); go(st('counter', (q) => !q.item), 'use'); break;
     case 'turnip': go(st('board', (q) => !q.item), 'use'); go(st('counter', (q) => !q.item), 'use'); break;
@@ -60,6 +65,7 @@ export function bot(p, g, others = []) {
     const a = Math.atan2(o.x - p.x, o.z - p.z), off = Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a));
     if (Math.abs(off) < 0.15) { inp.a = 'throw'; return inp; }
   }
+  if (mode === 'near' && roomOf(p) === roomOf(o) && edgeDist(o, p) < 1) return inp;
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
   if (mode === 'pray' ? t?.o.feature === 'pray' : t?.o === o) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
   // el camino se vuelve a pensar dos veces por segundo

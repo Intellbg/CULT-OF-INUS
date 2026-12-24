@@ -21,7 +21,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## A
 - [x] **A11. Base de la fase 1.** Religión a elegir, ratón, menús, modelos y texturas fáciles de cambiar, fe de los fieles y rezar.
-- [ ] **A12. Ritual con marcador.** Más corto y gracioso, y al acabar dice quién ha dado más fe. *Prueba: haz un ritual entre dos.*
+- [x] **A12. Ritual con marcador.** Más corto y gracioso, y al acabar dice quién ha dado más fe. *Prueba: haz un ritual entre dos.*
 
 ## B
 - [ ] **B10. Comida y charla** (`talk`). Quien tiene hambre come primero; después eliges qué frase decirle, según su carácter. *Prueba: da un plato a alguien y acierta la frase.*

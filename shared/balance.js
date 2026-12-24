@@ -12,7 +12,7 @@ export const BAL = {
   potServings: 4,                       // raciones que da cada olla
   gardenGrow: 5, cookTime: 7, burnTime: 18,
   mealFaith: 6, convertFaith: 2, candleFaith: 3.5, leaveFaith: -8, passiveFaith: 0.02,
-  coinValue: 2, candlePrice: 6, candlesMax: 9, ritualRange: 3, ritualTime: 3,
+  coinValue: 2, candlePrice: 6, candlesMax: 9, ritualRange: 3,
   visitorEvery: 22, visitorWait: 28,
   chickens: 3, maxChickens: 12, voteTime: 20, idleTime: 12,
   // índice = número de jugadores
@@ -24,7 +24,7 @@ export const BAL = {
 export const PARTS = {
   dawn: { icon: '🌅', name: 'Amanecer', time: 45, skip: true },
   work: { icon: '☀️', name: 'Jornada', time: 240 },
-  ritual: { icon: '🌇', name: 'Ritual', time: 45 },
+  ritual: { icon: '🌇', name: 'Ritual', time: 35 },
   night: { icon: '🌙', name: 'Noche', time: 90, skip: true },
 };
 // en la sala se practica todo; en partida, las tareas solo funcionan durante la jornada

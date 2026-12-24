@@ -115,6 +115,5 @@ export function canTake(st, s) {
 export function canWork(st, s) {
   if (st.type === 'garden') return !!plantOf(st) && st.grow <= 0;
   if (st.type === 'board') return !!cutOf(st.item);
-  if (st.type === 'altar') return st.n > 0 && (s.phase !== 'play' || s.part === 'ritual');
   return !!RECIPES[st.type] && st.item === RECIPES[st.type].in;
 }

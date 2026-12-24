@@ -12,6 +12,7 @@ export const days = {
   goPart(part) {
     this.part = part; this.time = PARTS[part].time;
     for (const p of this.players) p.ready = false;
+    this.mod.ritual = null;
     if (part === 'ritual') this.visitors = [];
     if (part === 'night') this.openVote();
     this.emit('part', null, { part });
@@ -31,11 +32,12 @@ export const days = {
     this.time = Math.max(0, this.time - STEP);
     if (this.part === 'work') { this.community(); run('tick', this); }
     if (!this.live) return; // una novedad puede terminar la partida
+    if (this.part === 'ritual') this.ritualTick();
     if (this.vote) this.voting();
     if (!this.followers.length) { this.finish('lose', 'Todos los seguidores se han marchado.'); return; }
     const altar = this.stations.find((s) => s.type === 'altar');
     const skip = PARTS[this.part].skip && !this.vote && this.players.every((p) => p.ready);
-    // sin velas (o ya ofrecidas) no queda nada que hacer en el ritual
-    if (this.time <= 0 || skip || (this.part === 'ritual' && altar.n === 0)) this.nextPart();
+    // sin velas (o ya ofrecidas) no queda nada que hacer en el ritual; empezado, se deja acabar
+    if ((this.time <= 0 && !this.mod.ritual) || skip || (this.part === 'ritual' && altar.n === 0)) this.nextPart();
   },
 };

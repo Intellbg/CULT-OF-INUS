@@ -32,9 +32,10 @@ test('velas y ritual: hacen falta todos los jugadores activos', () => {
     at(a, fac); act(g, a, 'use'); work(g, [a], 2.2); act(g, a, 'use'); assert.equal(a.held, 'candle');
     at(a, altar, 1.6); act(g, a, 'use');
   }
-  assert.equal(altar.n, 3); work(g, [a], 4); assert.equal(g.stats.rituals, 0);
-  g.goPart('ritual'); b.idle = 0; at(a, altar, 1.6); b.x = -7; b.z = 1; work(g, [a, b], 4); assert.equal(g.stats.rituals, 0);
-  at(b, altar, -1.6); work(g, [a, b], 3.3); assert.equal(g.stats.rituals, 1); assert.equal(altar.n, 0); assert.equal(g.part, 'night');
+  assert.equal(altar.n, 3); g.goPart('ritual'); a.idle = b.idle = 0; at(a, altar, 1.6); b.x = -6; b.z = 5; run(g, 1); assert.ok(!g.mod.ritual);
+  at(b, altar, -1.6); const before = g.faith; run(g, 0.1); assert.ok(g.mod.ritual);
+  for (const p of [a, b]) g.act(p, `ritual:${g.mod.ritual.ask}`);
+  run(g, 25); assert.equal(g.stats.rituals, 1); assert.equal(altar.n, 0); assert.ok(g.faith > before); assert.equal(g.part, 'night'); assert.ok(g.mod.score[a.id].day > 0);
 });
 test('dos jugadores no pueden coger el mismo objeto', () => {
   const [g, a, b] = setup(2); g.spawn('egg', 0, 2); Object.assign(a, { x: -0.7, z: 2, a: 1.57 }); Object.assign(b, { x: 0.7, z: 2, a: -1.57 });

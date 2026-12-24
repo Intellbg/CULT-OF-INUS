@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, kindOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { cleaning } from './cleaning.js';
 import { entry } from './entry.js';
 
@@ -30,7 +30,7 @@ export const tasks = {
 
   put(st, k) {
     if (!accepts(st, k) || isLocked(st, this)) return false;
-    if (st.type === 'altar') { st.n++; st.prog = 0; }
+    if (st.type === 'altar') st.n++;
     else if (st.type === 'garden') {
       if (plantOf(st) && st.grow <= 0) this.spawn(plantOf(st), st.x, st.z + st.d / 2 + 0.4); // lo que ya estaba listo no se pierde
       this.plant(st, ITEMS[k].seedOf); st.prog = 0;
@@ -56,7 +56,7 @@ export const tasks = {
   /** Da de comer a alguien con hambre. `p` es quien le ha dado el plato, si sigue en la partida */
   feed(f, p) {
     f.hungry = false; this.stats.meals++;
-    this.addFaith(BAL.mealFaith, f); run('fed', p, f, this);
+    this.addFaith(BAL.mealFaith, f, p); run('fed', p, f, this);
     this.spawn('coin', f.x + (this.rng() - 0.5), f.z - 1.3);
   },
 
@@ -71,10 +71,10 @@ export const tasks = {
       p.busy = true;
       const own = rate * mult('skill', p, t.o, this);
       if (t.kind === 'visitor') {
-        p.busy = this.welcome(t.o, own);
+        t.o.by = p.id; p.busy = this.welcome(t.o, own);
       } else if (t.kind === 'stain') this.scrub(p, t.o.id, own);
       else if (t.kind === 'feature') run('work', p, t.o, own, this);
-      else if (t.o.type !== 'altar') {
+      else {
         const st = t.o, rec = RECIPES[st.type];
         st.prog += own / rec.time;
         if (st.prog < 1) continue;
@@ -86,20 +86,6 @@ export const tasks = {
         for (let i = 0; i < gives; i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
       }
     }
-    const altar = this.stations.find((s) => s.type === 'altar');
-    if (!canWork(altar, this)) return;
-    // el ritual exige a todos los jugadores activos
-    const need = this.players.filter((p) => p.idle < BAL.idleTime);
-    const ready = need.filter((p) => p.work && edgeDist(altar, p) < BAL.ritualRange - 1);
-    if (need.length && ready.length === need.length) {
-      altar.prog += rate / BAL.ritualTime;
-      if (altar.prog >= 1) {
-        const candles = altar.n;
-        altar.prog = 0; altar.n = 0; this.stats.rituals++;
-        this.addFaith(candles * BAL.candleFaith * (this.has('floor') ? LAW.floorRitual : 1) * (kindOf(this).ritual ?? 1), altar);
-        this.emit('ritual', altar);
-      }
-    } else altar.prog = Math.max(0, altar.prog - STEP / 2);
   },
 
   cook() {
