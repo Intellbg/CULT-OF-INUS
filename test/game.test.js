@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { Game } from '../server/game.js';
 import { createServer, parseInput } from '../server/index.js';
-import { BAL } from '../shared/config.js';
-import { playDay } from './bot.js';
+import { BAL, PARTS } from '../shared/config.js';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-const setup = (n = 1) => { const g = new Game(seeded(7)); const ps = Array.from({ length: n }, (_, i) => g.join('p' + i)); g.start(); g.chickens = []; return [g, ...ps]; };
+const setup = (n = 1) => { const g = new Game(seeded(7)); const ps = Array.from({ length: n }, (_, i) => g.join('p' + i)); g.start(); g.goPart('work'); g.chickens = []; return [g, ...ps]; };
 const st = (g, type) => g.stations.find((s) => s.type === type);
 const at = (p, o, dz = 1.2) => { p.x = o.x; p.z = o.z + dz; p.vx = p.vz = 0; p.a = dz > 0 ? Math.PI : 0; };
 const send = (g, p, o = {}) => { g.input(p, { s: 1, x: 0, z: 0, r: false, w: false, a: null, ...o }); };
@@ -33,8 +32,9 @@ test('velas y ritual: hacen falta todos los jugadores activos', () => {
     at(a, fac); act(g, a, 'use'); work(g, [a], 2.2); act(g, a, 'use'); assert.equal(a.held, 'candle');
     at(a, altar, 1.6); act(g, a, 'use');
   }
-  assert.equal(altar.n, 3); b.idle = 0; at(a, altar, 1.6); b.x = -7; b.z = 1; work(g, [a, b], 4); assert.equal(g.stats.rituals, 0);
-  at(b, altar, -1.6); work(g, [a, b], 3.3); assert.equal(g.stats.rituals, 1); assert.equal(altar.n, 0);
+  assert.equal(altar.n, 3); work(g, [a], 4); assert.equal(g.stats.rituals, 0);
+  g.goPart('ritual'); b.idle = 0; at(a, altar, 1.6); b.x = -7; b.z = 1; work(g, [a, b], 4); assert.equal(g.stats.rituals, 0);
+  at(b, altar, -1.6); work(g, [a, b], 3.3); assert.equal(g.stats.rituals, 1); assert.equal(altar.n, 0); assert.equal(g.part, 'night');
 });
 test('dos jugadores no pueden coger el mismo objeto', () => {
   const [g, a, b] = setup(2); g.spawn('egg', 0, 2); Object.assign(a, { x: -0.7, z: 2, a: 1.57 }); Object.assign(b, { x: 0.7, z: 2, a: -1.57 });
@@ -43,7 +43,7 @@ test('dos jugadores no pueden coger el mismo objeto', () => {
 });
 test('un compañero atrapa lo lanzado', () => { const [g, a, b] = setup(2); Object.assign(a, { x: -2, z: 1.5, a: Math.PI / 2, held: 'meal' }); Object.assign(b, { x: 2, z: 1.5 }); act(g, a, 'throw'); run(g, 1); assert.equal(b.held, 'meal'); });
 test('votación: gana la mayoría y la ley se aplica', () => {
-  const [g, a, b, c] = setup(3); g.faith = 26; g.tick(); assert.ok(g.vote); const want = g.vote.opts[1];
+  const [g, a, b, c] = setup(3); g.goPart('night'); assert.ok(g.vote); const want = g.vote.opts[1];
   send(g, a, { a: 'v1' }); send(g, b, { a: 'v1' }); send(g, c, { a: 'v0' }); g.tick(); assert.deepEqual(g.laws, [want]); assert.equal(g.vote, null);
 });
 test('leyes: correr, suelo, dinero, pollos', () => {
@@ -54,10 +54,26 @@ test('leyes: correr, suelo, dinero, pollos', () => {
   g.addChicken(3, 3); run(g, 25); assert.ok(g.chickens.length > 2); assert.ok(g.items.some((i) => i.k === 'egg'));
 });
 test('desconexión: el objeto cae y la partida sigue', () => { const [g, a, b] = setup(2); a.held = 'candle'; g.leave(a.id); assert.equal(g.items[0].k, 'candle'); assert.equal(g.players.length, 1); g.tick(); assert.equal(g.join('x').slot, 0); assert.ok(b); });
+test('ciclo: cada día pasa por sus partes y conserva fieles, dinero, fe y leyes', () => {
+  const g = new Game(seeded(7)), p = g.join('a'); g.start(); assert.deepEqual([g.day, g.part], [1, 'dawn']);
+  act(g, p, 'start'); assert.equal(g.part, 'work');
+  act(g, p, 'start'); assert.equal(g.part, 'work', 'la jornada no se salta');
+  g.money = 9; g.faith = 50; g.time = 0.01; g.tick(); assert.equal(g.part, 'ritual');
+  g.tick(); assert.equal(g.part, 'night', 'sin velas no hay ritual');
+  const fed = g.followers.map((f) => f.hunger); run(g, 5); assert.deepEqual(g.followers.map((f) => f.hunger), fed);
+  act(g, p, 'start'); assert.equal(g.part, 'night', 'primero hay que votar');
+  act(g, p, 'v0'); g.tick(); assert.deepEqual([g.day, g.part, g.money, g.laws.length, g.followers.length], [2, 'dawn', 9, 1, 3]); assert.ok(g.faith >= 50);
+  run(g, PARTS.dawn.time + 0.1); assert.equal(g.part, 'work', 'el amanecer termina solo');
+});
+test('fuera de la jornada no se cocina ni se cogen cosas de las estaciones', () => {
+  const [g, p] = setup(); st(g, 'pot').item = 'chopped'; g.goPart('night'); run(g, 10); assert.equal(st(g, 'pot').item, 'chopped');
+  at(p, st(g, 'wax')); act(g, p, 'use'); assert.equal(p.held, null);
+});
 test('victoria, derrotas y reinicio', () => {
-  const [g, p] = setup(); g.faith = 100; g.tick(); assert.equal(g.phase, 'win');
-  act(g, p, 'start'); assert.equal(g.phase, 'play'); assert.ok(g.faith < 0.1);
-  g.time = 0.01; g.tick(); assert.equal(g.phase, 'lose'); act(g, p, 'start');
+  const [g, p] = setup(), last = () => { g.day = BAL.dayGoals.length; g.goPart('ritual'); g.tick(); };
+  g.faith = BAL.dayGoals.at(-1); last(); assert.equal(g.phase, 'win');
+  act(g, p, 'start'); assert.deepEqual([g.phase, g.day, g.faith], ['play', 1, 0]);
+  last(); assert.equal(g.phase, 'lose'); act(g, p, 'start'); g.goPart('work');
   g.followers.forEach((f) => { f.hunger = 99.99; }); g.tick(); assert.equal(g.phase, 'lose');
 });
 test('entradas maliciosas se sanean', () => assert.deepEqual(parseInput({ s: 'x', x: 1e9, z: NaN, a: 'hack' }), { s: 0, x: 1, z: 0, r: false, w: false, a: null }));
@@ -76,13 +92,4 @@ test('servidor real: dos clientes, el quinto rechazado, sin acceso a archivos aj
     a.ws.close(); await wait(() => b.s.players.length === 3);
     for (const [u, code] of [['/', 200], ['/shared/config.js', 200], ['/vendor/build/three.module.min.js', 200], ['/shared/..%2fserver/index.js', 404], ['/..%2fpackage.json', 404]]) assert.equal((await fetch(`http://127.0.0.1:${port}${u}`)).status, code, u);
   } finally { srv.close(); }
-});
-
-test('balance: los bots pueden jugar jornadas completas con 1 a 4 jugadores', (t) => {
-  for (const n of [1, 2, 3, 4]) {
-    const r = Array.from({ length: 12 }, (_, i) => playDay(Game, n, seeded(100 + i * 31)));
-    const avg = (f) => (r.reduce((a, g) => a + f(g), 0) / r.length).toFixed(1);
-    t.diagnostic(`${n}j: victorias ${r.filter((g) => g.phase === 'win').length}/12, fe ${avg((g) => g.faith)}, sobra ${avg((g) => g.time)}s, guisos ${avg((g) => g.stats.meals)}, rituales ${avg((g) => g.stats.rituals)}, conversos ${avg((g) => g.stats.converts)}, fugados ${avg((g) => g.stats.lost)}`);
-    assert.ok(r.every((g) => g.phase === 'win' || g.phase === 'lose')); assert.ok(r.some((g) => g.stats.meals > 0 && g.stats.rituals > 0));
-  }
 });

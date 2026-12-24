@@ -1,0 +1,34 @@
+// Ciclo de días: amanecer -> jornada -> ritual -> noche. Archivo de A.
+import { STEP, BAL, PARTS } from '../../shared/config.js';
+
+export const days = {
+  startDay(n) { this.day = n; this.goPart('dawn'); },
+
+  goPart(part) {
+    this.part = part; this.time = PARTS[part].time;
+    for (const p of this.players) p.ready = false;
+    if (part === 'ritual') this.visitors = [];
+    if (part === 'night') this.openVote();
+    this.emit('part', null, { part });
+  },
+
+  nextPart() {
+    if (this.part === 'dawn') this.goPart('work');
+    else if (this.part === 'work') this.goPart('ritual');
+    else if (this.part === 'night') this.startDay(this.day + 1);
+    else if (this.day < BAL.dayGoals.length) this.goPart('night');
+    else if (this.faith >= this.goal) this.finish('win', '¡La Rana Suprema existe de verdad!');
+    else this.finish('lose', 'Acabó el último día y la Rana sigue siendo mentira.');
+  },
+
+  dayTick() {
+    this.time = Math.max(0, this.time - STEP);
+    if (this.part === 'work') this.community();
+    if (this.vote) this.voting();
+    if (!this.followers.length) { this.finish('lose', 'Todos los seguidores se han marchado.'); return; }
+    const altar = this.stations.find((s) => s.type === 'altar');
+    const skip = PARTS[this.part].skip && !this.vote && this.players.every((p) => p.ready);
+    // sin velas (o ya ofrecidas) no queda nada que hacer en el ritual
+    if (this.time <= 0 || skip || (this.part === 'ritual' && altar.n === 0)) this.nextPart();
+  },
+};

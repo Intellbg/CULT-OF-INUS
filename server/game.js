@@ -1,6 +1,7 @@
 // Simulación autoritativa: estado y orden de cada tick. Las reglas están en systems/. Archivo de A.
 // No sabe nada de la red: recibe entradas y expone estado.
-import { STEP, BAL, STATIONS, MAX_PLAYERS, stepPlayer } from '../shared/config.js';
+import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer } from '../shared/config.js';
+import { days } from './systems/days.js';
 import { faith } from './systems/faith.js';
 import { votes } from './systems/votes.js';
 import { tasks } from './systems/tasks.js';
@@ -26,9 +27,12 @@ export class Game {
 
   get live() { return this.phase === 'play'; }
 
+  /** Fe que se pide hoy */
+  get goal() { return BAL.dayGoals[this.day - 1]; }
+
   reset(phase) {
-    this.phase = phase; this.time = BAL.dayTime; this.faith = 0; this.money = 0; this.reason = '';
-    this.laws = []; this.vote = null; this.votesDone = 0; this.visitorT = 7; this.breedT = 8;
+    this.phase = phase; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
+    this.laws = []; this.vote = null; this.visitorT = 7; this.breedT = 8;
     this.items = []; this.visitors = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0 }));
@@ -37,11 +41,11 @@ export class Game {
     for (const p of this.players) this.place(p);
   }
 
-  start() { if (!this.live && this.players.length) this.reset('play'); }
+  start() { if (!this.live && this.players.length) { this.reset('play'); this.startDay(1); } }
 
   name() { return NAMES[Math.floor(this.rng() * NAMES.length)]; }
 
-  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 1, vx: 0, vz: 0, a: 0, held: null, slow: 0, bump: 0, work: false, idle: 0 }); }
+  place(p) { Object.assign(p, { x: -3 + p.slot * 2, z: 1, vx: 0, vz: 0, a: 0, held: null, slow: 0, bump: 0, work: false, idle: 0, ready: false }); }
 
   join(name) {
     if (this.players.length >= MAX_PLAYERS) return null;
@@ -69,7 +73,7 @@ export class Game {
     else if (a === 'throw') this.throwItem(p);
     else if (a === 'emote') this.emit('emote', p, { id: p.id, e: EMOTES[Math.floor(this.rng() * EMOTES.length)] });
     else if (a === 'v0' || a === 'v1') { if (this.vote) this.vote.by[p.id] = a === 'v0' ? 0 : 1; }
-    else if (a === 'start') this.start();
+    else if (a === 'start') { if (!this.live) this.start(); else if (PARTS[this.part].skip) p.ready = true; }
   }
 
   tick() {
@@ -87,17 +91,18 @@ export class Game {
       p.slow = Math.max(0, p.slow - STEP); p.bump = Math.max(0, p.bump - STEP);
     }
     this.bumps(); this.work(); this.cook(); this.physics(); this.birds();
-    if (this.live) this.community();
+    if (this.live) this.dayTick();
   }
 
   finish(phase, reason) { this.phase = phase; this.reason = reason; this.vote = null; }
 
   snapshot() {
     const s = {
-      t: 's', phase: this.phase, reason: this.reason, time: Math.ceil(this.time), faith: r2(this.faith), money: this.money,
+      t: 's', phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
+      day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money,
       laws: this.laws, stats: this.stats,
       vote: this.vote && { opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
-      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, s: p.seq })),
+      players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, s: p.seq })),
       stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow) })),
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger) })),
@@ -111,4 +116,4 @@ export class Game {
 }
 
 // cada sistema añade sus métodos a Game: dentro de ellos, `this` es la partida
-for (const system of [faith, votes, tasks, physics, chickens]) Object.assign(Game.prototype, system);
+for (const system of [days, faith, votes, tasks, physics, chickens]) Object.assign(Game.prototype, system);

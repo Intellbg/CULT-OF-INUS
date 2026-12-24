@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  STEP, MAP, COLORS, BAL, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
+  STEP, MAP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
   stepPlayer, useTarget, workTarget, visitorPos,
 } from '/shared/config.js';
 import * as M from './models.js';
@@ -98,6 +98,10 @@ function onSnap(m) {
 }
 
 const LAW_TOAST = (l) => `${COMMANDMENTS[l].icon} NUEVA LEY DIVINA: ${COMMANDMENTS[l].name}`;
+const PART_TOAST = {
+  dawn: '🌅 Amanece. Repartíos las tareas', work: '☀️ ¡A trabajar!',
+  ritual: '🌇 ¡Ritual! Todos junto al altar, mantened Espacio', night: '🌙 Cae la noche. Hora de decidir',
+};
 function onEvent(e) {
   const at = (t, c) => pop(t, e.x, e.z, c);
   switch (e.k) {
@@ -113,6 +117,7 @@ function onEvent(e) {
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} se marcha hambriento...`); break;
     case 'ritual': toast('🐸 «CROAC.» La Rana Suprema os escucha'); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
+    case 'part': toast(PART_TOAST[e.part], 4000); break;
     case 'law': toast(LAW_TOAST(e.law), 4500); flash = 1; break;
   }
 }
@@ -135,13 +140,16 @@ function burst(x, z, c, n, y = 0.6) {
 let panelKey = '';
 function hud() {
   const s = snap;
-  $('#fv').textContent = Math.floor(s.faith); $('#fb b').style.width = `${s.faith}%`;
-  const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.time < 45 ? '#ff8d8a' : '';
+  $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
+  const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
+  const part = PARTS[s.part];
+  $('#part').textContent = part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
+  $('#ready').textContent = part?.skip ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${BAL.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small></div>`; }).join(''));
   const v = $('#vote'); v.style.display = s.vote ? 'block' : 'none';
   if (s.vote) {
-    $('#vt').textContent = `📜 VOTAD UN MANDAMIENTO · ${s.vote.t}s`;
+    $('#vt').textContent = `📜 VOTAD UN DOGMA · ${s.vote.t}s`;
     v.querySelectorAll('button').forEach((b, i) => {
       const c = COMMANDMENTS[s.vote.opts[i]], n = Object.values(s.vote.by).filter((x) => x === i).length;
       b.className = s.vote.by[me] === i ? 'me' : '';
@@ -156,7 +164,7 @@ function hud() {
   p.className = s.phase === 'lobby' ? 'side' : '';
   if (s.phase === 'lobby') {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica antes de empezar</p>
-    <ul><li>🌱 Huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲</li><li>🧈 Cera → 🕯️ fábrica → 🐸 altar. Con 3 velas, <b>todos</b> mantenéis Espacio junto al altar</li><li>Convence a los visitantes con Espacio</li><li>Llega a <b>100 de fe</b> en 5 minutos</li></ul>
+    <ul><li>🌱 Huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲</li><li>🧈 Cera → 🕯️ fábrica → 🐸 altar. Al atardecer, <b>todos</b> mantenéis Espacio junto a él: más velas, más fe</li><li>Convence a los visitantes con Espacio</li><li>Dura <b>${s.days} días</b>. Cada día pide más fe</li></ul>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br><kbd>E</kbd> coger/dejar <kbd>Espacio</kbd> trabajar<br><kbd>F</kbd> lanzar <kbd>Q</kbd> gesto</p>
     ${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button>`;
   } else if (s.phase !== 'play') {
@@ -176,13 +184,14 @@ document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('
 
 // ---------- controles ----------
 const keys = new Set();
+const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
 const KEYS = { KeyE: 'use', KeyF: 'throw', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
   if (me === null) return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (!e.repeat) {
     if (KEYS[e.code]) actions.push(KEYS[e.code]);
-    if (e.code === 'Enter' && snap && snap.phase !== 'play') { e.preventDefault(); actions.push('start'); }
+    if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); actions.push('start'); }
   }
   keys.add(e.code);
 });
@@ -198,7 +207,7 @@ function readInput() {
     if (Math.hypot(g.axes[0], g.axes[1]) > 0.2) { i.x = g.axes[0]; i.z = g.axes[1]; }
     const b = (n) => !!g.buttons[n]?.pressed;
     i.r ||= b(5) || b(7); i.w ||= b(2);
-    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || snap?.phase !== 'play')) actions.push(PAD[n]); padOld[n] = b(n); }
+    for (const n in PAD) { if (b(n) && !padOld[n] && (PAD[n] !== 'start' || canStart())) actions.push(PAD[n]); padOld[n] = b(n); }
   }
   return i;
 }
@@ -313,14 +322,14 @@ function draw(dt, t) {
     }
     if (u.plant) u.plant.scale.setScalar(Math.max(0.12, 1 - st.grow / BAL.gardenGrow));
     if (u.glow) u.glow.visible = !!st.item && st.item !== 'burnt';
-    if (u.frog) { const z = 0.55 + s.faith / 100 * 1.1; u.frog.scale.set(z, z * (1 + Math.sin(t * 2.5) * 0.04), z); u.candles.forEach((c, n) => { c.visible = n < st.n; }); }
+    if (u.frog) { const z = 0.55 + Math.min(1, s.faith / BAL.dayGoals.at(-1)) * 1.1; u.frog.scale.set(z, z * (1 + Math.sin(t * 2.5) * 0.04), z); u.candles.forEach((c, n) => { c.visible = n < st.n; }); }
     let h = info.icon ? `<i>${info.icon} ${info.name}</i>` : '', y = 1.5;
     if (st.type === 'pot') {
       y = 2.1;
       if (st.item === 'burnt') { h = '<div class="bub bad">💀</div>'; if (Math.random() < dt * 5) burst(st.x, st.z, '#2a2430', 1, 1.5); }
       else if (st.item === 'meal') h = `<div class="bub ${st.prog > 0.5 ? 'bad' : ''}">${st.prog > 0.5 ? '🔥' : '🍲'}</div>${bar(1 - st.prog, '#EF5350')}`;
       else if (st.item) h += bar(st.prog, '#FFC857');
-    } else if (st.type === 'altar') { y = 3.3; h = st.n >= BAL.candlesNeeded ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesNeeded}</i>`; }
+    } else if (st.type === 'altar') { y = 3.3; h = st.n && s.part === 'ritual' ? `<div class="bub">¡RITUAL! todos: Espacio</div>${bar(st.prog, '#c99bff')}` : `<i>🕯️ ${st.n}/${BAL.candlesMax}</i>`; }
     else if (st.type === 'shop') y = 2.4;
     else if (st.prog > 0) h += bar(st.prog);
     setHTML(v.tag, h); project(v.tag, st.x, y, st.z);

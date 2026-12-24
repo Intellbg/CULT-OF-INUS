@@ -16,7 +16,7 @@ export const faith = {
   addFaith(v, o) {
     if (!this.live) return;
     if (v > 0) v *= BAL.faithByPlayers[this.players.length] ?? 1;
-    this.faith = Math.max(0, Math.min(BAL.goal, this.faith + v));
+    this.faith = Math.max(0, this.faith + v);
     if (o) this.emit('faith', o, { v: r2(v) });
   },
 
@@ -27,8 +27,8 @@ export const faith = {
     this.emit('convert', v, { n: v.name });
   },
 
+  // solo durante la jornada: de noche nadie pasa hambre
   community() {
-    this.time = Math.max(0, this.time - STEP);
     this.addFaith((this.followers.length * BAL.passiveFaith + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
 
     const rate = 100 / BAL.hungerTime * (BAL.hungerByPlayers[this.players.length] ?? 1) * (this.has('nowork') ? LAW.workHunger : 1);
@@ -48,10 +48,5 @@ export const faith = {
     }
     for (const v of this.visitors) v.wait -= STEP;
     this.visitors = this.visitors.filter((v) => v.wait > 0);
-
-    this.voting();
-    if (this.faith >= BAL.goal) this.finish('win', '¡La Rana Suprema existe de verdad!');
-    else if (!this.followers.length) this.finish('lose', 'Todos los seguidores se han marchado.');
-    else if (this.time <= 0) this.finish('lose', 'Se acabó el día y la Rana sigue siendo mentira.');
   },
 };

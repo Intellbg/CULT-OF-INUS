@@ -1,6 +1,6 @@
 // Movimiento y selección de objetivos, iguales en servidor y cliente (sin red ni gráficos). Archivo de A.
 // Reúne también los datos: todos importan desde aquí.
-import { STEP, BAL, MAP } from './balance.js';
+import { STEP, BAL, MAP, isOpen } from './balance.js';
 import { STATIONS, accepts, canTake, canWork } from './tasks.js';
 
 export * from './balance.js';
@@ -58,15 +58,20 @@ function best(p, list) {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stationC = (p, list) => list.map((o) => ({ kind: 'station', o, d: edgeDist(o, p), reach: 1 }));
 
+// estaciones utilizables ahora: en el ritual solo queda el altar
+const usable = (s) => s.stations.filter((st) => isOpen(s) || (s.part === 'ritual' && st.type === 'altar'));
+
 export function useTarget(p, s) {
-  const c = p.held
-    ? [...stationC(p, s.stations.filter((st) => accepts(st, p.held))),
-      ...(p.held === 'meal' ? s.followers.filter((f) => f.hunger > BAL.hungry).map((o) => ({ kind: 'follower', o, d: dist(o, p), reach: 1.8 })) : [])]
-    : [...stationC(p, s.stations.filter((st) => canTake(st, s))),
-      ...s.items.filter((i) => !i.air && i.k !== 'coin').map((o) => ({ kind: 'item', o, d: dist(o, p), reach: 1.3 }))];
-  return best(p, c);
+  const open = isOpen(s);
+  if (p.held) {
+    const eaters = open && p.held === 'meal' ? s.followers.filter((f) => f.hunger > BAL.hungry) : [];
+    return best(p, [...stationC(p, usable(s).filter((st) => accepts(st, p.held))),
+      ...eaters.map((o) => ({ kind: 'follower', o, d: dist(o, p), reach: 1.8 }))]);
+  }
+  return best(p, [...stationC(p, usable(s).filter((st) => canTake(st, s))),
+    ...s.items.filter((i) => !i.air && i.k !== 'coin').map((o) => ({ kind: 'item', o, d: dist(o, p), reach: 1.3 }))]);
 }
 export function workTarget(p, s) {
-  return best(p, [...stationC(p, s.stations.filter(canWork)).map((c) => (c.o.type === 'altar' ? { ...c, reach: BAL.ritualRange - 1 } : c)),
-    ...s.visitors.map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 }))]);
+  return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))).map((c) => (c.o.type === 'altar' ? { ...c, reach: BAL.ritualRange - 1 } : c)),
+    ...(isOpen(s) ? s.visitors : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 }))]);
 }

@@ -36,7 +36,7 @@ export function accepts(st, k) {
     case 'counter': return !st.item;
     case 'board': case 'factory': return !st.item && RECIPES[st.type].in === k;
     case 'pot': return !st.item && COOKABLE.includes(k);
-    case 'altar': return k === 'candle' && st.n < BAL.candlesNeeded;
+    case 'altar': return k === 'candle' && st.n < BAL.candlesMax;
   }
   return false;
 }
@@ -49,8 +49,8 @@ export function canTake(st, s) {
   }
   return false;
 }
-export function canWork(st) {
+export function canWork(st, s) {
   if (st.type === 'garden') return st.grow <= 0;
-  if (st.type === 'altar') return st.n >= BAL.candlesNeeded;
+  if (st.type === 'altar') return st.n > 0 && (s.phase !== 'play' || s.part === 'ritual');
   return !!RECIPES[st.type] && st.item === RECIPES[st.type].in;
 }

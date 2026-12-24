@@ -10,12 +10,14 @@
 El enlace cambia cada vez y funciona mientras la ventana siga abierta. Puede entrar cualquiera que lo tenga (máximo 4).
 
 ## Objetivo
-100 de fe en 5 minutos. Se pierde si acaba el tiempo o se van todos los seguidores.
+Sobrevivir 3 días y llegar a la fe que se pide el último. Pierdes si se van todos los seguidores.
+
+Cada día: 🌅 amanecer → ☀️ jornada (4 min) → 🌇 ritual → 🌙 noche. En amanecer y noche, **Enter** cuando estéis listos.
 
 - 🌱 huerto → 🔪 tabla → 🍳 olla → seguidor con 🍲. La olla se quema si la olvidas.
-- 🧈 cera → 🕯️ fábrica → 🐸 altar. Con 3 velas, todos mantenéis Espacio junto al altar.
+- 🧈 cera → 🕯️ fábrica → 🐸 altar. Al atardecer, todos mantenéis Espacio junto al altar: más velas, más fe.
 - Sermón (Espacio) a los visitantes. Si un seguidor se marcha hambriento, pierdes mucha fe.
-- Con 25 y 60 de fe se vota un mandamiento que cambia las reglas.
+- Cada noche se vota un dogma que cambia las reglas.
 - Correr contra un compañero le tira lo que lleva. Los pollos se comen la comida del suelo.
 
 | Acción | Teclado | Mando (Xbox / PS) |
@@ -28,3 +30,5 @@ El enlace cambia cada vez y funciona mientras la ventana siga abierta. Puede ent
 | Votar | 1 / 2 | Cruceta izq. / dcha. |
 
 Pruebas: `npm test` (incluye bots que miden el balance).
+
+Para programar: `DISENO.md` (el juego) y `TAREAS.md` (quién hace qué).

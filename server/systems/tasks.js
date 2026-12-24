@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, SERMON_TIME, accepts, canTake, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, SERMON_TIME, isOpen, accepts, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 
 export const tasks = {
   use(p) {
@@ -60,21 +60,23 @@ export const tasks = {
       }
     }
     const altar = this.stations.find((s) => s.type === 'altar');
-    if (altar.n < BAL.candlesNeeded) return;
+    if (!canWork(altar, this)) return;
     // el ritual exige a todos los jugadores activos
     const need = this.players.filter((p) => p.idle < BAL.idleTime);
     const ready = need.filter((p) => p.work && edgeDist(altar, p) < BAL.ritualRange - 1);
     if (need.length && ready.length === need.length) {
       altar.prog += rate / BAL.ritualTime;
       if (altar.prog >= 1) {
+        const candles = altar.n;
         altar.prog = 0; altar.n = 0; this.stats.rituals++;
-        this.addFaith(BAL.ritualFaith * (this.has('floor') ? LAW.floorRitual : 1), altar);
+        this.addFaith(candles * BAL.candleFaith * (this.has('floor') ? LAW.floorRitual : 1), altar);
         this.emit('ritual', altar);
       }
     } else altar.prog = Math.max(0, altar.prog - STEP / 2);
   },
 
   cook() {
+    if (!isOpen(this)) return;
     const slow = this.has('nowork') ? LAW.workMult : 1;
     for (const st of this.stations) {
       if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP);
