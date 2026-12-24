@@ -11,7 +11,7 @@ No empieces una fila hasta que la anterior de los tres esté en `main`.
 | **C: pantalla** | todo `public/` |
 | Todos | `test/`: cada uno añade pruebas de lo suyo en un archivo nuevo · marcar su casilla aquí |
 
-¿Necesitas un archivo de otro? Para y pídeselo a esa persona.
+¿Necesitas un archivo de otro? Pídeselo por escrito en `mensajes/` (cada uno en su archivo) y avísale.
 Si B añade una estación u objeto, C le hace el modelo; mientras tanto sale una mesa o una bola blanca.
 B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `game.js`).
 
@@ -21,7 +21,7 @@ B avisa a A cuando un dato nuevo deba llegar a la pantalla (`snapshot()` en `gam
 - [x] **C1. Reloj y noche.** Que se distinga cada parte del día por la luz, y una pantalla de noche clara con la votación. *Prueba: alguien nuevo sabe qué hacer sin preguntar.*
 
 ## Fila 2
-- [ ] **A2. Votar cómo se entra en la fe.** La noche 1 ofrece Puertas abiertas o La Gran Prueba (ver DISENO.md).
+- [x] **A2. Votar cómo se entra en la fe.** La noche 1 ofrece Puertas abiertas o La Gran Prueba (ver DISENO.md).
 - [ ] **B2. Sus dos tareas.** Recibir a la multitud y el circuito del candidato. Necesita A2 en `main`.
 - [ ] **C2. Pantalla de votación.** Ventaja, castigo y quién ha votado qué. Necesita A2 en `main`.
 

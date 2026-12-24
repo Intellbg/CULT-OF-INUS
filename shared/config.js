@@ -7,7 +7,8 @@ export * from './balance.js';
 export * from './dogmas.js';
 export * from './tasks.js';
 
-export const seatPos = (i) => ({ x: -5.6 + i * 1.6, z: 5 });
+// 8 sitios delante y, con Puertas abiertas, otra fila detrás
+export const seatPos = (i) => (i < 8 ? { x: -5.6 + i * 1.6, z: 5 } : { x: -4.8 + (i - 8) * 1.6, z: 6.1 });
 export const visitorPos = (i) => ({ x: 9, z: i ? 4.6 : 2.4 });
 
 // ---------- movimiento ----------

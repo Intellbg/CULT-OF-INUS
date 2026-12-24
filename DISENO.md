@@ -28,13 +28,13 @@ La completa tendrá 10 días 💤.
 
 ## Dogmas
 Se votan de noche y son permanentes. Cada uno cambia **lo que se hace con las manos**, no solo los números.
-Ahora se votan las 5 leyes del prototipo; pasarán a ser dogmas menores.
+Las 5 leyes del prototipo son ahora dogmas menores: salen al azar las demás noches.
 
-**Noche 1: ¿cómo se entra en la fe?** 🔨
+**Noche 1: ¿cómo se entra en la fe?** ✅ votación y efectos · 🔨 tareas nuevas (B2)
 | Dogma | Tarea nueva | Ventaja | Castigo |
 |---|---|---|---|
-| Puertas abiertas | Recibir a una multitud en la entrada | Muchos fieles, rápido | Se van fácilmente |
-| La Gran Prueba | Circuito absurdo para el candidato | Fieles muy leales | Ocupa a dos jugadores |
+| Puertas abiertas | Recibir a una multitud en la entrada | Llega el doble de gente, caben 12 fieles en vez de 8 y perder a uno resta 2 de fe en vez de 8 | Pasan hambre un 25% más rápido |
+| La Gran Prueba | Circuito absurdo para el candidato | Pasan hambre un 35% más despacio | Llega la mitad de gente y ocupa a dos jugadores |
 
 **Noche 4: ¿qué pasa al morir?** 💤 Vuelven como pollos · Fiesta eterna · Siguen trabajando.
 

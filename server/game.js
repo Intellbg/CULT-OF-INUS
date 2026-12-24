@@ -100,13 +100,13 @@ export class Game {
     const s = {
       t: 's', phase: this.phase, reason: this.reason, time: Math.ceil(this.time),
       day: this.day, days: BAL.dayGoals.length, part: this.part, goal: this.goal, faith: r2(this.faith), money: this.money,
-      laws: this.laws, stats: this.stats,
-      vote: this.vote && { opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
+      laws: this.laws, seats: this.seats, stats: this.stats,
+      vote: this.vote && { ask: this.vote.ask, opts: this.vote.opts, by: this.vote.by, t: Math.ceil(this.vote.t) },
       players: this.players.map((p) => ({ id: p.id, slot: p.slot, name: p.name, x: p.x, z: p.z, vx: p.vx, vz: p.vz, a: r2(p.a), held: p.held, slow: r2(p.slow), busy: !!p.busy, ready: p.ready, s: p.seq })),
       stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow) })),
-      items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air })),
+      items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, hunger: Math.round(f.hunger) })),
-      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait) })),
+      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0 })),
       chickens: this.chickens.map((c) => ({ id: c.id, x: r2(c.x), z: r2(c.z), a: r2(c.a) })),
       ev: this.events,
     };
@@ -116,4 +116,4 @@ export class Game {
 }
 
 // cada sistema añade sus métodos a Game: dentro de ellos, `this` es la partida
-for (const system of [days, faith, votes, tasks, physics, chickens]) Object.assign(Game.prototype, system);
+for (const system of [days, faith, votes, tasks, physics, chickens]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(system));

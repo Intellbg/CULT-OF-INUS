@@ -1,12 +1,13 @@
 // Votaciones. Archivo de A.
-import { STEP, BAL, COMMANDMENTS } from '../../shared/config.js';
+import { STEP, BAL, COMMANDMENTS, NIGHT_QUESTION } from '../../shared/config.js';
 
 export const votes = {
   openVote() {
-    const pool = Object.keys(COMMANDMENTS).filter((k) => !this.laws.includes(k));
+    const ask = NIGHT_QUESTION[this.day] ?? null; // sin pregunta: dos dogmas menores al azar
+    const pool = Object.keys(COMMANDMENTS).filter((k) => (COMMANDMENTS[k].ask ?? null) === ask && !this.has(k));
     if (pool.length < 2) return;
     const pick = () => pool.splice(Math.floor(this.rng() * pool.length), 1)[0];
-    this.vote = { opts: [pick(), pick()], by: {}, t: BAL.voteTime };
+    this.vote = { ask, opts: ask ? pool.slice(0, 2) : [pick(), pick()], by: {}, t: BAL.voteTime };
     this.emit('vote');
   },
 
