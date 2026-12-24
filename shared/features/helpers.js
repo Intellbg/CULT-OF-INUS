@@ -1,6 +1,7 @@
 // Fieles que ayudan: reglas. De noche se pide un ayudante con Espacio, se paga al amanecer y limpia manchas... a su manera. Tarea B3.
 import { STEP, BAL, MAP } from '../balance.js';
 import { RECIPES, STAIN } from '../tasks.js';
+import { fences } from './zones.js';
 
 export const HELPERS = {
   price: 20, max: 2, hold: 1,        // precio, ayudantes como mucho y segundos de Espacio para pedirlo
@@ -21,11 +22,11 @@ export function noHire(s) {
 /** La última noche no hay mañana en la que trabajar */
 export const lastDay = (s) => s.day >= BAL.dayGoals.length;
 
-// ---------- caminar rodeando los muebles ----------
+// ---------- caminar rodeando los muebles y las zonas cerradas ----------
 const CELL = 0.5, NX = Math.floor(MAP.x * 2 / CELL), NZ = Math.floor(MAP.z * 2 / CELL);
 const cellOf = (o) => [Math.max(0, Math.min(NX - 1, Math.floor((o.x + MAP.x) / CELL))), Math.max(0, Math.min(NZ - 1, Math.floor((o.z + MAP.z) / CELL)))];
 const center = (i, j) => ({ x: (i + 0.5) * CELL - MAP.x, z: (j + 0.5) * CELL - MAP.z });
-const blocked = (g, o) => g.stations.some((s) => Math.abs(o.x - s.x) < s.w / 2 + 0.35 && Math.abs(o.z - s.z) < s.d / 2 + 0.35);
+const blocked = (g, o) => [...fences(g), ...g.stations].some((s) => Math.abs(o.x - s.x) < s.w / 2 + 0.35 && Math.abs(o.z - s.z) < s.d / 2 + 0.35);
 function clear(g, a, b) {
   const n = Math.ceil(dist(a, b) / 0.2);
   for (let i = 1; i < n; i++) if (blocked(g, { x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n })) return false;
