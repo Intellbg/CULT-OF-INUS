@@ -111,6 +111,21 @@ const WRONG = {
 // (en el taller hay que llevar en la mano lo que pide: n.mod.temple.order)
 const JOBS = { garden: { time: 2.5, verb: () => 'enseñarle a cosechar' }, workshop: { time: 0.4, verb: (n) => `darle: ${ITEMS[n.mod.temple.order].name}` }, school: { time: 4, verb: () => 'dar catequesis a todos' } };
 
+// lecciones de la catequesis: lo que pregunta quien da la clase, la fórmula de la pizarra ({yo} es el símbolo del grupo) y lo que contesta cada alumno.
+// En los textos vale todo lo de say(). Para añadir una lección, una línea más y ya sale
+export const LESSONS = [
+  { ask: '¿Cuántas croquetas caben en el infinito?', board: '{yo} + 🧆 = ♾️', say: ['¡Las que sobren!', 'Mi madre lo sabe', 'Depende del táper'] },
+  { ask: '¿Quién hizo el lunes, y por qué?', board: '{yo} ≠ 📅', say: ['¡Yo no fui!', 'Alguien sin amigos', 'Eso fue un becario'] },
+  { ask: 'Si {dios} estornuda, ¿qué se dice?', board: '{yo} 🤧 = 🌪️', say: ['«Salud», y a correr', 'Nada. Te agachas', '¿Eso fue el huracán?'] },
+  { ask: '¿Por qué {dios} no contesta los mensajes?', board: '{yo} 📵 ✓✓', say: ['¡Está sin batería!', 'A mí me dejó en visto', 'No le va el wifi'] },
+  { ask: '¿Qué había antes de que hubiera algo?', board: '❓ → {yo} → 🌍', say: ['Una cola larguísima', 'Obras', 'Un cartel de «vuelvo en 5 minutos»'] },
+  { ask: '¿Adónde van los calcetines perdidos?', board: '🧦 − 🧦 = {yo}', say: ['¡Al más allá!', 'Los míos, al perro', 'Se jubilan'] },
+  { ask: '¿{Dios} ronca?', board: '{yo} 💤 = ⛈️', say: ['Por eso hay truenos', 'Solo boca arriba', '¡Como mi marido!'] },
+  { ask: '¿Se puede rezar con la boca llena?', board: '🙏 + 🍲 = {yo}❤️', say: ['Yo lo eftoy hafiendo', 'Si es sopa, sí', '¿Hay sopa?'] },
+  { ask: '¿Cuánto mide el alma?', board: '{yo} = 📏 × 3', say: ['Dos palmos y medio', 'La mía encogió al lavarla', 'Sin zapatos, menos'] },
+  { ask: 'Si nadie mira a {dios}, ¿qué hace?', board: '🙈 → {yo}💃', say: ['¡Baila!', 'Se come lo de la nevera', 'Lo mismo que yo: nada'] },
+];
+
 const DOOR = place('temple', 0, 7.1), ALTAR = place('temple', 0, 1.6);
 const QUEUE = [[0, 4], [-2.2, 4.8], [2.2, 4.8], [-3.6, 5.8], [3.6, 5.8]].map(([x, z]) => place('temple', x, z));
 export const CHAIRS = [2.9, 4.2, 5.5, 6.8].flatMap((x) => [[x, 2.6], [x, -0.2]]);
@@ -232,7 +247,7 @@ function table(g) {
   g.feed(n, g.players.find((p) => p.id === by));
 }
 
-const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0 }; };
+const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0, lesson: g.mod.temple?.lesson ?? 0 }; }; // lesson: la última de LESSONS que se ha dado
 
 export default {
   start(g) { g.mod.temple = null; clear(g); },
@@ -280,6 +295,8 @@ export default {
     if (one?.mod.temple?.st !== 'there') return;
     // la catequesis es para todos los que estén sentados
     const group = want === 'school' ? mine(g).filter((q) => q.mod.temple.st === 'there' && q.mod.temple.want === 'school') : [one];
+    // clase nueva, lección nueva: nunca la misma dos veces seguidas
+    if (want === 'school' && group.every((q) => !q.mod.temple.prog)) g.mod.temple.lesson = ((g.mod.temple.lesson ?? 0) + 1 + Math.floor(g.rng() * (LESSONS.length - 1))) % LESSONS.length;
     for (const n of group) {
       const t = n.mod.temple;
       if ((t.prog += rate / JOBS[want].time) < 1) continue;
