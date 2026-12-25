@@ -25,7 +25,13 @@ div:has(>.bub.top){z-index:3}
 #track div{flex:1;font-size:15px;line-height:20px;opacity:.45}#track div.on{opacity:1;font-size:19px}#track div.past{opacity:.75}
 #track u{display:block;height:7px;border-radius:7px;background:#0008;overflow:hidden;margin-top:2px}
 #track b{display:block;height:100%;width:0;background:#FFC857}
-#help{position:fixed;left:12px;bottom:12px;max-width:min(300px,30vw);font-size:15px;pointer-events:none;background:#302047e6;border-radius:14px;padding:7px 14px}
+#left{position:fixed;left:12px;bottom:12px;display:grid;gap:7px;justify-items:start;pointer-events:none;z-index:2}
+#info{width:min(270px,30vw);padding:8px 13px;border-radius:14px;font-size:14px;line-height:1.3}#info:empty{display:none}
+#info .who{display:block;font-size:16px;color:#c99bff}#info .do{color:#FFC857;margin-top:3px}#info .more,#info .key{display:block;margin-top:4px}#info .key{opacity:.85}#info .key kbd{padding:0 6px}
+#info .meter{display:flex;align-items:center;gap:7px;margin-top:3px}#info .bar{flex:1;width:auto;margin:0}
+#info .faq{border-top:2px solid #6b4aa3;margin-top:7px;padding-top:5px;font-size:13px}#info .faq p{margin-top:5px}#info .faq b{color:#56D6A0}
+#info.open{width:min(340px,40vw);max-height:calc(100vh - 160px);overflow:hidden}body:has(#info.open:not(:empty)) #mods{display:none}
+#help{max-width:min(300px,30vw);font-size:15px;background:#302047e6;border-radius:14px;padding:7px 14px}
 #todo{color:#FFC857}#todo:empty,#help:has(#todo:empty){display:none}
 #faithbox{width:min(38vw,420px)}
 #fn{display:inline-block;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
@@ -99,7 +105,7 @@ h1{font-size:42px;color:#FFC857;letter-spacing:2px}
   <div class="card" id="clock"><div id="time"></div><div><small id="part"></small><div id="track"></div></div></div>
   <div class="card" id="res"></div>
 </div>
-<div id="mods"></div><div id="side"><div id="laws"></div><div id="notices"></div></div><div id="help"><div id="todo"></div><small id="ready"></small></div>
+<div id="mods"></div><div id="side"><div id="laws"></div><div id="notices"></div></div><div id="left"><div id="info" class="card"></div><div id="help"><div id="todo"></div><small id="ready"></small></div></div>
 <div id="night"><div class="card">
   <h2>🌙 <span id="nt"></span></h2><div id="ng"></div><div id="vq"></div><span id="vt"></span>
   <div id="vote"><button><div></div><div class="by"></div></button><button><div></div><div class="by"></div></button></div>

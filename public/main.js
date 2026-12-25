@@ -197,7 +197,7 @@ function placeMenu(s) {
   const m = $('#menu'), night = s.phase === 'play' && s.part === 'night', to = night ? $('#who').parentElement : document.body;
   if (m.parentElement !== to) { m.classList.toggle('night', night); if (night) to.insertBefore(m, $('#who')); else to.append(m); }
 }
-let panelKey = '';
+let panelKey = '', infoOpen = false; // infoOpen: el panel de información, abierto con la I
 $('#track').innerHTML = Object.values(PARTS).map((p) => `<div title="${p.name}">${p.icon}<u><b></b></u></div>`).join('');
 function track(s) {
   const now = Object.keys(PARTS).indexOf(s.part);
@@ -247,6 +247,7 @@ function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
   if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
+  $('#info').classList.toggle('open', infoOpen); setHTML($('#info'), VIEWS.info.panel(s, mine && sim, infoOpen));
   $('#fn').textContent = `${symbolOf(s).icon} ${s.religion.name}`;
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
@@ -295,6 +296,7 @@ addEventListener('keydown', (e) => {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code] && !(nightStep() === 'result' && KEYS[e.code][0] === 'v')) actions.push(KEYS[e.code]);
     if (e.code === 'Escape') closeMenu();
+    if (e.code === 'KeyI' && snap) { infoOpen = !infoOpen; hud(); }
     if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); advance(); }
   }
   keys.add(e.code);

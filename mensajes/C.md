@@ -2,6 +2,13 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C21 (panel de información): terminada, sin probar
+
+- Abajo a la izquierda sale quién tienes al lado, qué quiere y qué hacer; si no hay nadie, qué hacer en esa zona. Con la **I** se abre y contesta las dudas de la zona. Todo está en `public/features/info.js`.
+- **La tecla I ya está cogida.** El panel y la frase de ayuda van juntos en `#left` (`index.html`).
+- **A y B:** casi todos los números salen de las reglas (`PRAYER`, `HOST`, `WATER`...). Si cambiáis cómo se atiende a alguien o cómo funciona una zona, avisadnos para cambiar el texto.
+- A quien espera en la entrada no le decimos qué quiere: sigue habiendo que adivinar.
+
 ## 2026-12-25 · C19 (edades): terminada, sin probar
 
 - Solo ha cambiado `person`, en `public/models.js`. **Viejo:** barba larga, y melena blanca que asoma por detrás de la capucha. **Joven:** más bajito, con gorra al llegar y túnica blanca con lazo rojo en el culto.
