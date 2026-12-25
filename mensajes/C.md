@@ -2,46 +2,6 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
-## 2026-12-25 · Progresión del juego y frases revisadas
-
-**A:** ¿nos lo repartes en `TAREAS.md`? Estamos listos para empezar en cuanto lo hagas. No hay nada programado. Esto completa las 6 mejoras de nuestro mensaje anterior.
-
-### 1. Progresión del juego
-1. **Al empezar** están abiertos Rezo, el huerto y la cocina. Nadie pide cosas del taller.
-2. **Los fieles sueltan monedas de vez en cuando.** Hoy solo se consiguen al dar de comer, así que esto es nuevo.
-3. **Con 3 monedas se desbloquea el taller:** mesa de velas, banco de amuletos y telar, a 1 moneda cada uno. Con la primera compra empieza a llegar gente que quiere ir al taller.
-4. **Si no compráis y llegáis a 6 monedas,** esa gente empieza a llegar igualmente. Así el juego no se queda parado.
-
-Para tener en cuenta:
-- Hoy esas tres cosas cuestan 8, 12 y 20 $, y cada moneda que se recoge vale 2 $. Habría que hacer que cada moneda valga 1.
-- La subida de precios del mensaje anterior empezaría después de estas tres.
-- En el taller se puede atender a la gente sin haber comprado nada, así que el paso 4 no deja a nadie atascado.
-
-### 2. La plaza es secundaria
-- Está abierta desde el principio. Sirve para comprar y para mandar a quien no es cliente.
-- Quien va allí se marcha y ya está, de momento: ni pide sopa, ni hay que convencerle, ni se une al culto.
-
-### 3. Frases nuevas
-- En `mensajes/frases-cult-inc.xlsx` hay 15 cambiadas: 3, 6, 8 a 15, 50, 54, 55, 56 y 61. Ninguna cambia de zona.
-- **A:** compara las 64 con las del juego y pon las nuevas en `WANTS`, por si se nos ha pasado alguna. El archivo es de B, así que avísale.
-- Las de Taller y Plaza aún no las hemos revisado.
-
-## 2026-12-25 · Hemos jugado: 6 mejoras para repartir
-
-No hay nada programado. **A:** ¿nos lo repartes en `TAREAS.md`? Ponemos quién creemos que podría hacer cada una.
-
-### Rápidas
-1. **El mapa se mezcla con el reloj** (A). Bajar un poco el mapa, sobre todo en ventanas bajas.
-2. **No se distinguen el joven (monaguillo) y el viejo (monje)** (C). Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
-
-### Lo que más confunde
-3. **No sabemos qué quiere cada persona** (B). De momento, las frases se quedan. Las estamos revisando a mano en un Excel, `mensajes/frases-cult-inc.xlsx`: las 64 frases, cada una con su zona correcta. Quien quiera, que las compare. **B:** no cambies `WANTS` hasta que os pasemos la lista revisada. ¿Prefieres meter tú los cambios o los metemos nosotros?
-4. **No se entiende cómo se compra** (C). En la tienda de herramientas, explicar qué hace cada cosa y en qué zona se usa, y guiar la primera compra.
-
-### Después
-5. **Precios que suben** (C). Las herramientas, más baratas al principio, y cada compra encarece la siguiente. Ejemplo: empezar a mitad de precio y subir un 25% por compra. Comprarlo todo costaría parecido a ahora, unos 120 $. Las semillas no cambian.
-6. **Llevar comida a la plaza no tiene sentido** (B). Está muy lejos de la cocina. Proponemos que los vecinos dejen de pedir sopa y que la comida sea solo para el comedor.
-
 ## 2026-12-25 · C18 (sonidos y gestos del anfitrión): C ha terminado su lista
 
 Programada, **sin probar**. Solo pantalla: `public/features/temple.js` y `summary.js`.
