@@ -24,7 +24,7 @@ test('el anfitrión manda a cada uno a su zona, allí se le atiende y se une', (
     const [g, p, n] = guest(want), was = g.followers.length; g.mod.temple.shop = true; g.act(p, `temple:${n.id}-${want}`); until(g, () => n.mod.temple.st === 'there');
     if (want === 'kitchen') g.put(g.stations.find((s) => s.type === 'table'), 'meal', p);
     else { near(p, n); hold(g, p, 4); }
-    const q = p.mod.promises[0]; assert.equal(q?.who, n.id, 'al atenderle se le promete algo'); g.act(p, `promises:say-${q.opts[0]}`);
+    until(g, () => p.mod.promises.length, 2); const q = p.mod.promises[0]; assert.equal(q?.who, n.id, 'al atenderle se le promete algo'); g.act(p, `promises:say-${q.opts[0]}`);
     until(g, () => g.followers.length === was + 1); assert.equal(seen(g, n.id), undefined); assert.equal(g.followers.at(-1).mod.promises.id, q.opts[0]);
   }
 });

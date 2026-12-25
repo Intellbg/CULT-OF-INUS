@@ -114,20 +114,7 @@ Números para empezar; se ajustan jugando.
 
 **Ritual con marcador** (A12) ✅. Con velas en la estatua y todos cerca, empieza solo. Tres rondas de 6 s con un menú de gestos: el que pide la estatua, cualquiera **menos** ese, y todos **el mismo** sin que se diga cuál. Según los aciertos, las velas dan entre el 50% y el 125% de su fe. Por la noche y al final sale cuánta fe ha dado cada uno.
 
-**Charla** (B10). A quien se atiende en la plaza se le habla **una vez**: sale un menú con 3 frases graciosas, una por carácter y en orden al azar. Acertar la convence; fallar la ofende: se va y se pierde 1 de fe. Con el culto lleno, en vez de unirse deja entre 2 y 5 $.
-
-| Carácter | Se nota en | Qué le convence |
-|---|---|---|
-| 😱 Miedoso | mira a los lados, 💦 | que le protejan |
-| 🤑 Interesado | 🪙 | que le toque algo gratis |
-| 🧐 Listillo | 🤓 | que suene a dato científico |
-| 😴 Vago | 💤 | que no haya que hacer nada |
-
-El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijarse. Con el poder de la seta se ve siempre y claro. Las 3 frases incluyen siempre la buena. Unas 4 frases por carácter para que no se repitan.
-
-**Hambrientos en las casas** (B11). En la plaza hay 3 casas. Cada 25 s, si hay menos de 2 pidiendo, sale alguien a una puerta con 🍲 y espera 45 s. Al comer, quiere charlar ahí mismo, como en el rezo. Si nadie va, entra en casa sin castigo.
-
-**Mentiras que recordar** (B12). Al convencer a alguien, se le **promete** algo en un menú de 3 («el cielo tiene wifi», «nunca más será lunes», «tendrás un pollo propio»...). Lo que se elige se anuncia a todo el grupo **una sola vez**, unos segundos.
+**Mentiras que recordar** (B12). A cualquiera que se atienda bien, antes de que se una, se le **promete** algo en un menú de 3 («el cielo tiene wifi», «nunca más será lunes», «tendrás un pollo propio»...). Lo que se elige se anuncia a todo el grupo **una sola vez**, unos segundos.
 - Al día siguiente, a media jornada, uno de esos fieles se levanta con ❓ y pregunta qué se le prometió. Puede contestarle **cualquiera** del grupo, en un menú de 3. Dos preguntas al día como mucho.
 - Acertar: su fe sube a 100 y +4 de fe al culto. Fallar: su fe baja a 20 y la duda sube 5 (`g.mod.doubt.now`). Si nadie va en 40 s, cuenta como fallo.
 - La promesa se guarda en `f.mod.promises`, pero la pantalla **no** la enseña: el juego es acordarse.
@@ -138,7 +125,7 @@ El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijar
 | 🥕 Nabo | 1 $ | 8 s | 💪 Te cansas la mitad |
 | 🌶️ Guindilla | 2 $ | 14 s | 🏃 Corres un 25% más |
 | 🎃 Calabaza | 3 $ | 20 s | 🔨 Trabajas un 50% más rápido |
-| 🍄 Seta | 3 $ | 16 s | 👁️ Ves el carácter de la gente |
+| 🍄 Seta | 3 $ | 16 s | 👁️ Al recibir a alguien, descartas una zona |
 
 - **Para no quedarse atascado:** el nabo se vuelve a plantar solo al cosecharlo; los demás, no. Al empezar, las parcelas abiertas tienen nabos.
 - Plantar: semilla en la mano, clic en una parcela vacía. Se ve crecer en 3 tamaños y brilla al estar lista. Cosechar da 2; los nabos, 1. El tipo se guarda en `st.mod`; pon también `st.mod.time` (lo que tarda en crecer) y el dibujo crecerá solo.
@@ -168,14 +155,14 @@ Números para empezar; se ajustan jugando. Al ritual ya no le faltan velas: si n
 |---|---|
 | 👑 Líder | Reza el doble de fuerte |
 | 📦 Logística | Corre un 15% más |
-| 📣 Marketing | Ve siempre el carácter de la gente |
+| 📣 Marketing | Al recibir a alguien, descarta una zona que no es |
 | 🧹 Conserje | Limpia las manchas el triple de rápido |
 
 - **Habilidad, para toda la partida:** una el primer amanecer, después del rol, y otra cada noche tras votar. Cada rama tiene dos niveles; el segundo exige el primero. El menú enseña solo el siguiente nivel de cada rama.
 
 | Rama | Nivel 1 | Nivel 2 |
 |---|---|---|
-| 🗣️ Labia | Sermones el doble de rápidos | Si falla la frase, puede intentarlo una segunda vez |
+| 🗣️ Labia | Atiende el doble de rápido en el huerto y el taller | A quien recibe le dura el doble la paciencia en su zona |
 | 🦵 Piernas | Te cansas la mitad | Andas y corres un 15% más |
 | 🧑‍🍳 Manos | Trabajas un 30% más rápido | Cosechas 1 más de cada parcela |
 | 🙏 Fervor | Rezas un 50% más fuerte | Cada persona que convences da 3 de fe más |
@@ -219,7 +206,7 @@ Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, q
 
 **El taller se compra** (C17, `workshop`). Empieza vacío, con carteles «🔒 Se compra en la plaza». Cada mueble aparece al comprarlo. Para la cera y la fábrica: ponles el nombre de una zona nueva en `rooms/workshop.js` y añádela a `ZONES` con `bought: true` (sin valla ni cartel); al comprarla, `g.mod.zones.open.<id> = true`.
 
-## Fase 3: el anfitrión 🔨
+## Fase 3: el anfitrión ✅
 **Idea de B, ya jugable** ✅. Es el centro de la jornada. Reglas y números en `shared/features/temple.js`.
 1. Llega gente a la entrada de Rezo con un 💬 y espera 60 s. Tres como mucho.
 2. Cualquiera se acerca, lee su frase y elige a qué zona mandarla. **Nunca dice claro lo que quiere.** El día 1 salen frases fáciles; después, más liosas.
@@ -228,9 +215,9 @@ Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, q
 | Zona | Qué quiere | Cómo se atiende |
 |---|---|---|
 | 🍳 Cocina | Comer | Una sopa en la mesa grande del comedor |
-| 🏪 Plaza | Que la convenzan | La frase de su carácter |
+| 🏪 Plaza | No es cliente | No hace falta: se despide, entra en una casa y no se une |
 | 🌱 Huerto | Sentirse útil | Espacio a su lado; arranca un par de nabos |
-| 🔨 Taller | Un recuerdo | Espacio a su lado; deja 4 $ |
+| 🔨 Taller | Un recuerdo | Espacio a su lado; deja 2 $ |
 
 4. Contenta, vuelve a Rezo y se une. Con el culto lleno, deja dinero.
 - **Mandarla mal no castiga:** protesta, vuelve a la entrada y solo se pierde tiempo.
@@ -238,9 +225,22 @@ Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, q
 - **Menos iconos** ✅: de cada fiel solo se cuenta algo si lo tienes al lado. Avisos a la derecha, tres como mucho.
 - **Edad** ✅: se ve en el modelo.
 
-**Más frases** (B16) 🔨. Hay 7 por zona y se repiten enseguida. Llegar a 16 por zona: 8 fáciles y 8 liosas, y 6 protestas por zona en vez de 3. Que una frase liosa pueda parecer de otra zona, pero al leerla otra vez se entienda.
+**Más frases** (B16) ✅ y **sonidos y gestos** (C18) ✅.
 
-**Que se note** (C18) 🔨. Sonido al llegar alguien a la entrada, al sentarse contento y al protestar. En la mesa, que se vea comer. En el huerto y el taller, algo gracioso mientras se les atiende.
+## Fase 4: la progresión 🔨
+Ideas de C tras jugar. El principio es sencillo y las cosas se van abriendo.
+
+**Dinero** (A17) ✅. A los fieles se les cae una moneda de vez en cuando: una cada 30 s con 3 fieles, y más a menudo cuantos más haya. Cada moneda vale 1 $.
+
+**El taller llega después** (A17) ✅. Al empezar nadie pide cosas del taller. Esa gente empieza a venir al comprar la mesa de velas, el banco de amuletos o el telar, o al juntar 6 $.
+
+**La plaza es secundaria** (A17, B17). Sirve para comprar y para mandar a quien no es cliente. Los vecinos solo pasean: no piden sopa. La comida es para el comedor.
+
+**Precios que suben** (C20) 🔨. Mesa de velas, banco de amuletos y telar, 1 $ cada uno. Lo demás empieza a la mitad de lo que cuesta ahora, y cada compra encarece un 25% lo siguiente; las tres del taller no cuentan. Los precios, siempre con `costOf`.
+
+**Que se entienda la compra** (C20) 🔨. En el menú de herramientas, cada cosa dice qué hace y en qué zona se usa. Con dinero para la primera y nada comprado, un aviso a la derecha dice adónde ir.
+
+**Edades que se distinguen** (C19) 🔨. Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
 
 ## Después 💤
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.

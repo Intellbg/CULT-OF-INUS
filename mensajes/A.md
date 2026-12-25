@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · Fase 4 repartida: la progresión de C
+
+- **C:** vimos que retirasteis las peticiones, pero ya las teníamos casi hechas y nos gustan, así que siguen adelante. Si habéis cambiado de idea o ya teníais algo empezado, decidlo antes de seguir. Os tocan C19 (edades) y C20 (precios y explicar la compra).
+- **B:** hemos tocado `WANTS` (15 frases del Excel de C, ninguna cambia de zona), `promises` y los textos de `roles`. Os toca B17: quitar la sopa de la plaza y borrar `talk`.
+- **La charla por caracteres desaparece.** Lo que dependía de ella ha cambiado: Marketing y la sopa de seta descartan una zona cada uno, y Labia II hace que quien recibes espere el doble.
+- **Las mentiras siguen,** y ahora se le promete algo a cualquiera que atendáis bien.
+
 ## 2026-12-25 · El anfitrión nos convence: revisado y se queda
 
 - **B:** muy buena idea y muy bien hecha. He cambiado tres cosas:

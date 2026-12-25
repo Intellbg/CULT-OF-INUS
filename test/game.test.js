@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { Game } from '../server/game.js';
 import { createServer, parseInput } from '../server/index.js';
-import { BAL, PARTS } from '../shared/config.js';
+import { BAL, LAW, PARTS } from '../shared/config.js';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const setup = (n = 1) => { const g = new Game(seeded(7)); const ps = Array.from({ length: n }, (_, i) => g.join('p' + i)); g.start(); g.goPart('work'); g.chickens = []; return [g, ...ps]; };
@@ -51,7 +51,7 @@ test('leyes: correr, suelo, dinero, pollos', () => {
   const [g, p] = setup(); g.laws = ['norun', 'floor', 'impure', 'chickens']; p.x = -6; p.z = 2;
   for (let i = 0; i < 30; i++) { send(g, p, { x: 1, r: true }); g.tick(); } assert.ok(p.vx <= BAL.walk + 0.01);
   p.held = 'wax'; act(g, p, 'use'); assert.equal(g.items.length, 0);
-  g.spawn('coin', p.x, p.z); g.tick(); assert.equal(g.money, 6); assert.ok(p.slow > 0);
+  g.spawn('coin', p.x, p.z); g.tick(); assert.equal(g.money, BAL.coinValue * LAW.impureMult); assert.ok(p.slow > 0);
   g.addChicken(3, 3); run(g, 25); assert.ok(g.chickens.length > 2); assert.ok(g.items.some((i) => i.k === 'egg'));
 });
 test('desconexión: el objeto cae y la partida sigue', () => { const [g, a, b] = setup(2); a.held = 'candle'; g.leave(a.id); assert.equal(g.items[0].k, 'candle'); assert.equal(g.players.length, 1); g.tick(); assert.equal(g.join('x').slot, 0); assert.ok(b); });
