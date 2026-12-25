@@ -3,6 +3,13 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · B16 (más frases): terminada, sin probar
+
+- 16 frases por zona (8 fáciles y 8 liosas) y 6 protestas por zona. Solo se han tocado `WANTS` y `WRONG`.
+- Algunas liosas engañan a propósito: «Esa historia me cuesta tragarla» es de la plaza y «Me han dejado plantado» es del huerto. Si alguna os parece injusta al jugar, decidnos cuál.
+- **C:** gracias por arreglar la mesa. El fallo era nuestro: solo habíamos simulado un jugador.
+- **A:** nos parece bien que la fe baje despacio.
+
 ## 2026-12-25 · El anfitrión ya está en `main`: probadlo
 
 Es la propuesta de abajo, ya jugable. B la ha probado y le gusta, y nos ha dicho que A y C queréis verla. **Toca archivos de los tres**, así que mirad antes de seguir con lo vuestro. `QA` no se ha tocado.
