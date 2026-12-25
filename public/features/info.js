@@ -129,7 +129,7 @@ const ROOMS = {
     more: [
       ['¿Cómo se hace una vela?', 'Coge cera, llévala a la fábrica y mantén Espacio.'],
       ['¿Para qué sirve?', 'Se la das a quien la pida, la vendes en la plaza o la dejas en la estatua: el ritual dará más fe.'],
-      ['¿Dónde se gana más?', 'Aquí: quien pide algo paga un 50% más que la plaza, y además da fe y se une.'],
+      ['¿Dónde se gana más?', `Aquí: quien pide algo paga un ${Math.round((HOST.order - 1) * 100)}% más que la plaza, y además da fe y se une.`],
     ],
   }),
   town: (s) => ({

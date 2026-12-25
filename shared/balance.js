@@ -5,8 +5,8 @@ export const MAP = { x: 6.5, z: 7.5 }; // medio ancho y medio fondo del templo; 
 export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
 
 export const BAL = {
-  dayGoals: [40, 100, 180, 290, 420],   // fe acumulada que se pide cada día; hay tantos días como metas
-  dayTimes: [240, 215, 190, 170, 150],  // segundos de jornada de cada día: cada vez menos
+  dayGoals: [50, 120, 200, 275, 350],   // fe acumulada que se pide cada día; hay tantos días como metas
+  dayTimes: [240, 220, 200, 180, 165],  // segundos de jornada de cada día: cada vez menos
   startStains: 5, seats: 6,             // manchas con que empieza el templo; sitios para fieles (hay más al comprar bancos: upgrades.js)
   walk: 4.4, run: 7, accel: 14, radius: 0.4,
   zealTime: 600, zealLow: 25,           // fe de cada fiel, de 100 a 0: segundos de jornada en vaciarse y desde cuándo avisa
@@ -18,7 +18,8 @@ export const BAL = {
   chickens: 3, maxChickens: 12, voteTime: 30, idleTime: 12,
   // índice = número de jugadores
   zealByPlayers: [1, 0.6, 0.8, 0.9, 1],
-  faithByPlayers: [1, 1.4, 0.75, 0.65, 0.6],
+  faithByPlayers: [1, 1.4, 0.8, 0.65, 0.6],
+  priceByPlayers: [1, 1, 1.35, 1.9, 2.5], // cuantos más sois, más dinero entra: mejoras y zonas cuestan más
 };
 
 // partes del día, en orden. skip: termina antes si todos pulsan Enter

@@ -1,6 +1,7 @@
 // Menú para comprar o elegir, igual para todo: tienda, nevera, cajas, roles, qué decirle a alguien... Archivo de A.
 // Una novedad lo enseña con el gancho `menu(s, me)` (ver features/index.js) y el servidor recibe lo elegido en `pick`.
 // Puede llevar pestañas (`tabs`: [{ icon, name, on, hot, go }]), `first` (sale antes que los demás) y `onClose`. Una opción con `look` no se elige, pero se lee bien.
+// Con `shop: { money, note }` es una tienda: ventana grande con tarjetas. Cada opción puede llevar `gain` (lo que mejora), `state` ('buy', 'own', 'lock', 'poor', 'look') y `foot` (qué hacer).
 // Los textos se ponen como texto, nunca como HTML: aquí los nombres de jugadores son seguros.
 import { menu } from './features/index.js';
 
@@ -22,23 +23,35 @@ export function updateMenu(s, me) {
   key = k; box.style.display = now ? 'block' : 'none';
   if (!now) return;
   const x = el('button', 'x', '✕'); x.title = 'Cerrar (Esc)'; x.onclick = closeMenu;
-  box.classList.toggle('wide', !!now.tabs);
+  const { shop } = now; box.classList.toggle('wide', !!now.tabs); box.classList.toggle('shop', !!shop);
   const tabs = el('div', 'tabs');
   for (const t of now.tabs ?? []) {
-    const b = el('button', `${t.on ? 'me' : ''}${t.hot ? ' hot' : ''}`, t.icon); b.title = t.name;
-    if (t.on) b.append(el('small', '', t.name));
+    const b = el('button', `${t.on ? 'me' : ''}${t.hot ? ' hot' : ''}${t.done ? ' done' : ''}`, t.icon); b.title = t.name;
+    if (t.on || shop) b.append(el('small', '', t.name));
     b.onclick = () => { t.go(); b.blur(); };
     tabs.append(b);
   }
-  const list = el('div', 'opts');
+  const list = el('div', 'opts'); if (shop) list.style.setProperty('--n', Math.max(3, Math.min(4, now.options.length)));
   now.options.forEach((o, i) => {
+    if (shop) { list.append(cardOf(o, i, shop.money)); return; }
     const b = el('button', o.on ? 'me' : o.look ? 'look' : ''); b.disabled = !!o.off;
     const price = o.price === undefined ? '' : ` · ${o.price} $`;
     b.append(el('kbd', '', i + 1), el('em', '', o.icon ?? ''), el('b', '', o.name + price), el('small', '', o.off || o.text || ''));
     b.onclick = () => { choose(i); b.blur(); };
     list.append(b);
   });
-  box.replaceChildren(x, el('h3', '', now.title), ...(now.text ? [el('p', '', now.text)] : []), ...(now.tabs ? [tabs] : []), list);
+  box.replaceChildren(x, el('h3', '', now.title), ...(shop ? [el('div', 'purse', `🪙 ${shop.money} $`)] : []), ...(now.text ? [el('p', shop?.note ? 'note' : '', now.text)] : []), ...(now.tabs ? [tabs] : []), list);
+}
+
+/** Tarjeta de una tienda: qué es, qué mejora, cuánto cuesta y qué falta para tenerlo */
+function cardOf(o, i, money) {
+  const b = el('button', o.state); b.disabled = !!o.off;
+  const price = o.price === undefined || o.state === 'own' ? [] : [el('strong', money >= o.price ? 'yes' : 'no', `${o.price} $`)];
+  b.append(...(o.state === 'buy' ? [el('kbd', '', i + 1)] : []), ...price, el('em', '', o.icon ?? ''), el('b', '', o.name), el('small', '', o.text ?? ''), ...(o.gain ? [el('u', '', o.gain)] : []));
+  if (o.state === 'poor') { const bar = el('div', 'save'), part = el('i', ''); part.style.width = `${Math.min(100, money / o.price * 100)}%`; bar.append(part); b.append(bar); }
+  b.append(el('span', 'foot', o.foot ?? ''));
+  b.onclick = () => { choose(i); b.blur(); };
+  return b;
 }
 
 /** Elige la opción n (0 = la primera). Devuelve false si no hay menú abierto */

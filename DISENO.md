@@ -247,7 +247,7 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Taller con llave** (A18) ✅. Una puerta que se abre por 5 $ desde Rezo o la plaza. Incluye la mesa de velas; amuletos y telar se compran aparte (`DOORS`, en `zones.js`).
 
-**Pedidos** (A18) ✅. Quien va al taller pide una vela, un amuleto o una túnica (solo lo que se puede fabricar). Se lo llevas en la mano y paga un 50% más que en la plaza; cuanto más vale, más fe da.
+**Pedidos** (A18) ✅. Quien va al taller pide una vela, un amuleto o una túnica (solo lo que se puede fabricar). Se lo llevas en la mano y paga un 75% más que en la plaza; cuanto más vale, más fe da.
 
 **Catequesis** (A18, B19) ✅. Los que dudan ya no van a la plaza, sino a una esquina de Rezo. Caben 3, y quien da la clase convence a la vez a todos los que estén sentados. B19 le da gracia: pizarra con dibujos del dios del grupo y preguntas absurdas.
 
@@ -255,9 +255,13 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Panel de información** (C21) ✅. Abajo a la izquierda, encima de la frase de ayuda: la persona o el fiel que tienes más cerca. Nombre, edad, qué quiere, cuánta paciencia o fe le queda y **qué hacer**. Una tecla lo abre para leer más. En Rezo tiene que contestar a lo que nadie entiende: cuánto hay que rezar, si ayuda que sean varios y por qué se enfada la gente.
 
-**Menú de compras** (C22) ✅. Una tecla lo abre desde cualquier sitio, con pestañas por zona: Rezo, Cocina, Huerto, Taller y Para todos. Cada cosa dice qué hace y cuánto cuesta. **Mirar, donde sea; comprar, solo en la plaza.** Precios que suben un 25% con cada compra, menos amuletos y telar. Un aviso cuando ya llega para la primera compra.
+**Menú de compras** (C22) ✅. Una tecla lo abre desde cualquier sitio, con pestañas por zona: Rezo, Cocina, Huerto, Taller y Para todos. Cada cosa dice qué hace y cuánto cuesta. **Mirar, donde sea; comprar, solo en la plaza.** Precios que suben un 20% con cada compra, menos amuletos y telar. Un aviso cuando ya llega para la primera compra.
 
 **Rezo crece** (C23) ✅. Empieza con 6 sitios. Se compran, en orden: más alfombrillas (ya está: `pews`, 6 sitios más), altar mejor (rezar cunde más) y vidrieras (la gente espera más). Cada una cambia cómo se ve el templo, y las alfombrillas sin comprar no se dibujan.
+
+**Equilibrio** (A19) ✅. Medido con bots torpes, que se paran y se equivocan: cuatro jugadores lo compraban todo el día 2 y uno solo no compraba nada. Ahora mejoras y zonas cuestan más cuantos más seáis (`priceByPlayers`), las propinas bajan a 1-2 $, los pedidos del taller pagan un 75% más que la plaza y cada compra encarece las demás un 20%. Metas de fe: 50, 120, 200, 275 y 350. Jornadas: 240, 220, 200, 180 y 165 s. **Falta comprobarlo con personas.**
+
+**Ventana de compras** (A19) ✅. Grande y en el centro, con tarjetas: qué mejora (antes → después), cuánto cuesta y cuánto os falta.
 
 **Menú de inicio** (C24) ✅. Una ventana grande en el centro que se abre y se cierra con una tecla o un botón. Pestañas: jugar, controles y cómo se juega.
 

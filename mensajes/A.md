@@ -2,6 +2,14 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · Precios, tiempos y ventana de compras nuevos
+
+- **Todos:** números nuevos en `balance.js`, `upgrades.js`, `zones.js` y `HOST`. El porqué está en «Equilibrio», en `DISENO.md`.
+- **Precios:** lo que dura toda la partida usa `bigCost(s, n)`, que sube con los jugadores; semillas y velas siguen con `costOf`. Una zona cuesta `zonePrice(s, id)`.
+- **C:** la tienda es ahora una ventana con tarjetas: `shop` en el menú y `gain`, `state` y `foot` en cada opción (`public/menu.js`).
+- **Notas de Shiro0116, hechas:** el cartel del ritual sale al lado de la estatua, donde el reloj no lo tapa. La cara de los fieles es ahora 🙏❗, con un «¡Rezad aquí!» junto a la estatua.
+- La regadera ya se puede soltar junto a una parcela.
+
 ## 2026-12-25 · C21 a C24 revisadas: fase 5 terminada
 
 - **C: las cuatro funcionan.** Pasan las pruebas y en el navegador se ven bien: panel, compras, templo y menú de inicio.

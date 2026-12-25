@@ -55,6 +55,17 @@ div:has(>.bub.top){z-index:3}
 #menu em{display:block;font-style:normal;font-size:32px;line-height:1.2}#menu small{display:block;font-size:13px;margin-top:2px}
 #menu.wide{width:min(350px,94vw)}#menu .tabs{display:flex;gap:4px;margin-top:8px}#menu .tabs button{position:relative;flex:1;font-size:20px;padding:3px 0}#menu .tabs small{font-size:11px;margin:0}
 #menu .tabs .me{flex:2;background:#9254DE;border-color:#FFC857}#menu .tabs .hot::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#56D6A0}#menu .opts button.look:disabled{opacity:.88;background:#3a2a58}
+#menu.shop{left:50%;right:auto;top:88px;bottom:auto;transform:translateX(-50%);width:min(720px,94vw);max-height:calc(100vh - 100px);padding:12px 18px 16px;z-index:4}
+#menu.shop .purse{position:absolute;left:16px;top:12px;font-size:20px;color:#FFC857}#menu.shop p{font-size:14px;opacity:.9}#menu.shop p.note{display:inline-block;background:#FFC857;color:#302047;border-radius:10px;padding:2px 12px;opacity:1}
+#menu.shop .tabs button,#menu.shop .tabs .me{flex:1;padding:4px 0}#menu.shop .tabs small{font-size:13px}
+#menu.shop .opts{grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-top:12px}
+#menu.shop .opts button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 10px 0;min-height:204px;overflow:hidden}
+#menu.shop .opts button:disabled{opacity:1}#menu.shop .opts kbd{position:absolute;left:8px;top:8px;font-size:15px}#menu.shop .opts em{font-size:44px}#menu.shop .opts b{font-size:17px}#menu.shop .opts small{font-size:13px}
+#menu.shop .opts strong{position:absolute;right:8px;top:8px;border-radius:9px;padding:1px 9px;font-size:16px}#menu.shop .yes{background:#56D6A0;color:#17382b}#menu.shop .no{background:#0005;color:#ff8d8a}
+#menu.shop .opts u{text-decoration:none;color:#56D6A0;font-size:14px}#menu.shop .foot{margin:auto -10px 0;align-self:stretch;padding:6px 8px;background:#0003;font-size:14px}
+#menu.shop .buy{border-color:#56D6A0}#menu.shop .buy .foot{background:#56D6A0;color:#17382b;font-size:16px}#menu.shop .opts .own{background:#2c4a4a;border-color:#3f7a68}#menu.shop .opts :is(.lock,.look){background:#3a2a58;border-style:dashed}#menu.shop .lock :is(em,b,small,u){opacity:.55}
+#menu.shop .save{width:80%;height:8px;border-radius:8px;background:#0006;overflow:hidden;margin:3px 0 5px}#menu.shop .save i{display:block;height:100%;background:#FFC857}
+@media(max-width:640px){#menu.shop .opts{grid-template-columns:1fr 1fr}}
 #menu .x{position:absolute;right:10px;top:9px;padding:2px 9px}#menu.night .x{display:none}
 .faith{background:#0003;border-radius:14px;padding:8px;margin:8px 0}.faith>p{color:#FFC857;margin:0 0 5px!important}
 .faith .row{display:flex;gap:6px}.faith input{flex:1;min-width:0;font-size:14px!important;padding:6px 8px!important}.faith .dice{font-size:18px;padding:0 8px}

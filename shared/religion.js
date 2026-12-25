@@ -1,5 +1,6 @@
 // La religión del grupo: nombre, símbolo y tipo de fe. Se elige en la sala, antes de empezar. Archivo de A.
 // Todo es inventado: aquí no se nombra ni se imita ninguna religión real.
+import { BAL } from './balance.js';
 
 // símbolo = la estatua (public/models.js, `statue`). Para añadir uno: una línea aquí y su modelo allí.
 export const SYMBOLS = {
@@ -31,6 +32,9 @@ export const kindOf = (s) => KINDS[s.religion?.kind] ?? KINDS.one;
 
 /** Precio de algo que se compra, ya con el descuento de la ciencia. Vale en el servidor y en la pantalla */
 export const costOf = (s, n) => Math.ceil(n * (kindOf(s).price ?? 1));
+
+/** Precio de lo que dura toda la partida (mejoras y zonas): sube con los jugadores, que también ganan más */
+export const bigCost = (s, n) => costOf(s, Math.round(n * (BAL.priceByPlayers[s.players?.length] ?? 1)));
 
 /** Pone la religión en un texto: {nombre}, {dios} (la Gran Rana), {Dios} (La Gran Rana) y {uno} (una rana) */
 export function say(text, s) {

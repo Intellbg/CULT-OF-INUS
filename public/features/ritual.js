@@ -19,8 +19,8 @@ export default {
     const m = s.mod.ritual;
     const h = !m ? '🌇 <small>¡Todos junto a la estatua!</small>'
       : m.show ? `${m.show[0] === m.show[1] ? '🎉' : m.show[0] ? '😅' : '🙈'} <small>${m.show[0]} de ${m.show[1]}</small>`
-        : `<span style="font-size:42px">${ask(m)[0]}</span>`;
-    sign('ritual', `<div class="bub">${h}</div>${m && !m.show ? `<div class="bar"><b style="width:${m.t / RITUAL.round * 100}%;background:#FFC857"></b></div>` : ''}`, altar.x, 4.4, altar.z);
+        : `<span style="font-size:36px">${ask(m)[0]}</span><br><small>${ask(m)[1]}</small>`;
+    sign('ritual', `<div class="bub">${h}</div>${m && !m.show ? `<div class="bar"><b style="width:${m.t / RITUAL.round * 100}%;background:#FFC857"></b></div>` : ''}`, altar.x - 3.1, 1.6, altar.z); // a un lado de la estatua: encima lo tapa el reloj
   },
   hud: (s) => (s.part === 'ritual' && s.mod.ritual ? say('🙇 {Dios} os está mirando', s) : ''),
 };

@@ -16,10 +16,10 @@ export const HOST = {
   wait: 60, serve: 70,                    // paciencia en la entrada y en la zona a la que van
   reach: 1.9, walk: 3.6, oops: 2.6,       // distancia para hablarle, velocidad y segundos que protesta
   faith: 5,                               // fe por atender en el huerto, el taller y la catequesis
-  money: [2, 4],                          // lo que deja quien ya no cabe en el culto
-  rush: [1, 0.9, 0.8, 0.72, 0.65],        // cada día llega gente más seguido
+  money: [1, 2],                          // lo que deja quien ya no cabe en el culto
+  rush: [1, 0.92, 0.84, 0.77, 0.7],       // cada día llega gente más seguido
   hard: [0, 0.3, 0.55, 0.75, 0.9],        // parte de frases difíciles, cada día
-  order: 1.5,                             // en el taller pagan esto por el precio de la plaza
+  order: 1.75,                            // en el taller pagan esto por el precio de la plaza
 };
 // easy: el día 1 solo salen estas; hard: se mezclan desde el día 2, y el último día salen casi siempre
 // school es la catequesis: una esquina de Rezo donde se convence a los que dudan

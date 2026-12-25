@@ -61,7 +61,7 @@ Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y p
 - Los bots siempre adivinan a la primera a qué zona va cada uno: ganan siempre y no miden la dificultad.
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
 - El ritual espera a todos los jugadores activos (quien lleva 12 s quieto no cuenta); a 15 s del final empieza con los que haya. Siempre hay al menos una vela. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
-- Las metas de fe (`dayGoals`) son provisionales y fáciles: los bots las superan siempre. Ajustar con personas.
+- Las metas de fe (`dayGoals`) y los precios se ajustaron con bots torpes (se paran el 45% del tiempo y se equivocan): pasan justos. Los bots de `test/bot.js` ganan siempre. Falta comprobarlo con personas.
 - Con Puertas abiertas, perder a un fiel resta 2 y no 8: con 8, los bots perdían siempre, porque entra y sale mucha gente.
 
 ## Paso a Godot (si divierte)

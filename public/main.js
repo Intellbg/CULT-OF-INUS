@@ -439,6 +439,7 @@ function frame(now) {
 const v3c = new THREE.Color('#9254DE');
 
 // carteles de las novedades: el que no se pide en un fotograma desaparece
+const pray = tag(); // junto a la estatua, cuando algún fiel pierde la fe
 const signs = new Map();
 function sign(id, h, x, y, z) {
   let e = signs.get(id);
@@ -493,10 +494,13 @@ function draw(dt, t) {
     return e;
   };
   // de cada fiel solo se cuenta algo si lo tienes al lado; en un milagro, nada
+  const weak = s.part === 'work' ? s.followers.filter((f) => f.zeal < BAL.zealLow).length : 0, statue = STATIONS.find((q) => q.type === 'altar');
+  if (!weak) pray.style.display = 'none';
+  else { pray.style.display = ''; setHTML(pray, `<div class="bub"><small>🙏 <b>¡Rezad aquí!</b><br>${weak === 1 ? '1 fiel pierde' : `${weak} fieles pierden`} la fe</small></div>`); project(pray, statue.x - 3.1, 1.6, statue.z); }
   const show = !!running(s), close = s.followers.map((f) => [Math.hypot(f.x - sim.x, f.z - sim.z), f]).sort((a, b) => a[0] - b[0])[0];
   for (const f of s.followers) {
     const e = npc(f, false), by = close[1] === f && close[0] < 1.4;
-    label(e, show ? '' : html('follower', f, s, by) + (f.zeal < BAL.zealLow ? '<div class="bub"><small>😕</small></div>' : ''), 2);
+    label(e, show ? '' : html('follower', f, s, by) + (f.zeal < BAL.zealLow && s.part === 'work' ? '<div class="bub"><small>🙏❗</small></div>' : ''), 2);
   }
 
   for (const n of s.npcs) {

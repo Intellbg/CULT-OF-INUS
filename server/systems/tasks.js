@@ -11,8 +11,8 @@ export const tasks = {
     if (p.held) {
       if (t?.kind === 'station') { if (this.put(t.o, p.held, p)) this.spend(p); }
       else if (t?.kind === 'person') { this.feed(t.o, p); this.spend(p); }
-      // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer
-      else if (this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
+      // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer. La regadera sí: siempre se acaba al lado de una parcela
+      else if (p.held !== 'can' && this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
       else { const k = p.held; this.spend(p); this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
       return;
     }

@@ -1,5 +1,5 @@
 // Zonas cerradas: pantalla. Valla de tablones y cartel con el precio; desaparecen al abrir. Tarea A4.
-import { DOORS, GATES, ZONES, isShut } from '../../shared/features/zones.js';
+import { DOORS, GATES, ZONES, isShut, zonePrice } from '../../shared/features/zones.js';
 import { costOf } from '../../shared/religion.js';
 
 const planks = []; // tablones de cada puerta cerrada
@@ -33,8 +33,8 @@ export default {
       const closed = !m?.open[id];
       built[id].visible = closed;
       if (!closed) continue;
-      const prog = m?.prog[id] ?? 0, enough = s.money >= costOf(s, z.price);
-      sign('zone-' + id, `<i>🔒 ${z.icon} <span class="${enough ? 'g' : 'r'}">${costOf(s, z.price)} $</span></i>${prog ? `<div class="bar"><b style="width:${Math.min(100, prog * 100)}%"></b></div>` : ''}`, z.x, 1.3, z.z + 0.5);
+      const prog = m?.prog[id] ?? 0, enough = s.money >= zonePrice(s, id);
+      sign('zone-' + id, `<i>🔒 ${z.icon} <span class="${enough ? 'g' : 'r'}">${zonePrice(s, id)} $</span></i>${prog ? `<div class="bar"><b style="width:${Math.min(100, prog * 100)}%"></b></div>` : ''}`, z.x, 1.3, z.z + 0.5);
     }
   },
 };
