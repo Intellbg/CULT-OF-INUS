@@ -1,14 +1,19 @@
-// Compras: reglas. Se compra en la plaza; lo comprado es de todos y dura toda la partida. Tareas C14 y C22.
+// Compras: reglas. Se compra en la plaza; lo comprado es de todos y dura toda la partida. Tareas C14, C22 y C23.
+import { STEP } from '../balance.js';
 import { costOf } from '../religion.js';
 import { place, roomOf } from '../rooms/index.js';
+import { calm } from './temple.js';
 
 export const TOOLS = { ...place('town', -8.2, -4.2), w: 1.6, d: 1.2 }; // el puesto; ya corta el paso en rooms/town.js
 const REACH = 1; // metros hasta el borde del puesto
 
 export const RISE = 0.25; // lo que sube el precio con cada compra
-// tab: pestaña del menú, que es la zona donde se usa ('all' = para todos); fixed: ni sube de precio ni hace subir a los demás
+export const TEMPLE = { pray: 1.5, calm: 0.25 }; // altar: cuánto más cunde rezar; vidrieras: paciencia que recupera cada segundo quien espera
+// tab: pestaña del menú, que es la zona donde se usa ('all' = para todos); fixed: ni sube de precio ni hace subir a los demás; after: lo que hay que comprar antes
 export const UPGRADES = {
   pews: { tab: 'temple', icon: '🪑', name: 'Más alfombrillas', price: 8, text: 'Caben 6 fieles más' },
+  altar: { tab: 'temple', after: 'pews', icon: '✨', name: 'Altar de lujo', price: 10, text: 'Rezar cunde un 50% más' },
+  glass: { tab: 'temple', after: 'altar', icon: '🪟', name: 'Vidrieras', price: 12, text: 'La gente aguanta más esperando, en todas las zonas' },
   fridge: { tab: 'kitchen', icon: '🧊', name: 'Nevera', price: 8, text: 'Guarda picados, huevos y sopas' },
   bigpot: { tab: 'kitchen', icon: '🫕', name: 'Olla grande', price: 10, text: '6 raciones por olla en vez de 4' },
   safepot: { tab: 'kitchen', icon: '🧯', name: 'Olla segura', price: 6, text: 'La comida tarda el doble en quemarse' },
@@ -19,6 +24,8 @@ export const UPGRADES = {
 };
 /** ¿Lo tiene ya el grupo? Vale para la partida y para la pantalla */
 export const owns = (s, id) => !!s.mod?.upgrades?.has.includes(id);
+/** Lo que hay que comprar antes que esto; '' = nada */
+export const needs = (s, id) => { const { after } = UPGRADES[id]; return after && !owns(s, after) ? after : ''; };
 /** Lo que cuesta ahora mismo: cada compra encarece las siguientes */
 export const toolPrice = (s, id) => {
   const { price, fixed } = UPGRADES[id], n = fixed ? 0 : (s.mod?.upgrades?.has ?? []).filter((k) => !UPGRADES[k]?.fixed).length;
@@ -34,12 +41,14 @@ export default {
   start(g) { g.mod.upgrades = { has: [] }; },
 
   pick(p, id, g) {
-    if (!Object.hasOwn(UPGRADES, id) || owns(g, id) || !canBuy(p, g)) return;
+    if (!Object.hasOwn(UPGRADES, id) || owns(g, id) || needs(g, id) || !canBuy(p, g)) return;
     const cost = toolPrice(g, id);
     if (g.money < cost) { g.emit('nope', p); return; }
     g.money -= cost; g.mod.upgrades.has.push(id);
     g.emit('done', TOOLS);
   },
+
+  tick(g) { if (owns(g, 'glass')) calm(g, TEMPLE.calm * STEP); },
 
   seats: (g) => (owns(g, 'pews') ? 6 : 0),
   servings: (st, g) => (owns(g, 'bigpot') ? 1.5 : 1),

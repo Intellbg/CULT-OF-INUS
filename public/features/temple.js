@@ -4,6 +4,7 @@ import { place } from '../../shared/rooms/index.js';
 import { pending } from '../../shared/features/promises.js';
 import { roleOf } from '../../shared/features/roles.js';
 import { hasPower } from '../../shared/features/soups.js';
+import { owns } from '../../shared/features/upgrades.js';
 import { say, symbolOf } from '../../shared/religion.js';
 import { CHAIRS, DESTINY, LESSONS, crowds, guest, noRoom, placeInfo, ruledOut } from '../../shared/features/temple.js';
 
@@ -57,6 +58,33 @@ function classroom({ s, scene, M, t, sign }) {
   if (!list.length) return;
   const { ask, board: sum } = lessonOf(s), icon = symbolOf(s).icon;
   sign('school-board', on ? `<div class="bub"><small>${say(ask, s)}<br>${sum.replaceAll('{yo}', icon)}</small></div>` : `<i>📖 Catequesis: ${list.length}/3 sentados</i>`, BOARD.x - 0.4, on ? 4.2 : 2.5, BOARD.z);
+}
+
+// ---------- el templo crece con las compras (C23) ----------
+const SEATS_X = [-0.9, 0.9, -2.5, 2.5, -4.1, 4.1]; // en el orden en que se sientan: seatPos, en shared/config.js
+const GLASS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857', '#c99bff'];
+const rugs = [], grown = {}; // alfombrillas, una por sitio; y lo que solo se ve al comprarlo: { altar, glass }
+function grow(g, M) {
+  for (let i = 0; i < 18; i++) g.add(rugs[i] = M.box(1.2, 0.05, 0.9, '#b8433f', SEATS_X[i % 6], 0.03, -2.9 + Math.floor(i / 6) * 1.35));
+  // altar de lujo: escalón dorado, dos columnas y un halo detrás de la estatua
+  const altar = grown.altar = M.box(2.7, 0.1, 2.7, '#FFC857', 0, 0.05, -5.9);
+  for (const k of [-1, 1]) altar.add(M.cyl(0.13, 0.16, 2.3, '#fff7e0', k * 0.85, 1.4, -0.85), M.ball(0.2, '#FFC857', k * 0.85, 2.65, -0.85, 0.4));
+  for (let i = 0; i < 11; i++) { const a = i / 10 * Math.PI; altar.add(M.ball(0.09, '#FFE680', Math.cos(a) * 0.85, 2.65 + Math.sin(a) * 0.8, -0.85, 1.2)); }
+  // vidrieras: cuatro ventanales sobre la pared del fondo
+  const glass = grown.glass = M.box(11.6, 0.12, 0.3, '#4b3570', 0, 1.42, -7.75);
+  [-4.8, -2.7, 2.7, 4.8].forEach((x, n) => {
+    glass.add(M.box(1.5, 2.1, 0.14, '#4b3570', x, 1.05, 0), M.cyl(0.75, 0.75, 0.14, '#4b3570', x, 2.1, 0));
+    glass.children.at(-1).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) glass.add(M.box(0.58, 0.56, 0.1, GLASS[(i * 2 + n) % 5], x + (i % 2 ? 0.32 : -0.32), 0.42 + Math.floor(i / 2) * 0.62, 0.06, 0.55));
+    glass.add(M.ball(0.26, GLASS[(n + 3) % 5], x, 2.4, 0.06, 0.7));
+    const light = M.box(1.1, 0.01, 2.2, GLASS[n], x, -1.37, 1.75, 0.25); light.castShadow = false; glass.add(light); // la luz de color en el suelo
+  });
+  g.add(altar, glass); altar.visible = glass.visible = false;
+}
+/** Enseña solo lo que ya tiene el grupo */
+function growth(s) {
+  rugs.forEach((r, i) => { r.visible = i < s.seats; });
+  for (const id of Object.keys(grown)) grown[id].visible = owns(s, id);
 }
 
 const props = new Map(); // id de la persona -> lo que se dibuja a su lado
@@ -139,7 +167,7 @@ export default {
 
   draw(api) {
     const { s, scene, M } = api;
-    gestures(api); classroom(api);
+    gestures(api); classroom(api); growth(s);
     const dishes = s.stations[at].mod?.dishes ?? [], key = dishes.map((d) => d.k).join();
     if (key === shown) return;
     shown = key; plates.forEach((g) => scene.remove(g));
@@ -147,9 +175,9 @@ export default {
   },
 
   build(g, M) {
-    // estatua al fondo, tres filas de alfombrillas para los fieles, pasillo y recibidor
+    // estatua al fondo, alfombrillas para los fieles, pasillo y recibidor
     g.add(M.box(8, 0.04, 2.6, '#5b3f8f', 0, 0.02, -5.6), M.box(1, 0.04, 9, '#b8433f', 0, 0.021, 2.6), M.box(8.6, 0.04, 3, '#56D6A0', 0, 0.02, 5));
-    for (const x of [-4.1, -2.5, -0.9, 0.9, 2.5, 4.1]) for (const z of [-2.9, -1.55, -0.2]) g.add(M.box(1.2, 0.05, 0.9, '#b8433f', x, 0.03, z));
+    grow(g, M);
     // la esquina de la catequesis: alfombra y tres cojines; la pizarra la pone classroom()
     g.add(M.box(4.2, 0.04, 1.9, '#4a7fb5', 4.2, 0.022, 1.3));
     for (const x of [2.9, 4.2, 5.5]) g.add(M.box(0.9, 0.06, 0.8, '#FFC857', x, 0.04, 1.3));

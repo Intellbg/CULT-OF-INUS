@@ -1,7 +1,7 @@
 // Compras: pantalla. El puesto de la plaza y el menú con pestañas, que se abre con la T desde cualquier sitio. Tareas C14 y C22.
 import { costOf } from '../../shared/religion.js';
 import { room, roomOf } from '../../shared/rooms/index.js';
-import { TOOLS, UPGRADES, atTools, canBuy, owns, toolPrice } from '../../shared/features/upgrades.js';
+import { TOOLS, UPGRADES, atTools, canBuy, needs, owns, toolPrice } from '../../shared/features/upgrades.js';
 import { DOORS, ZONES, isShut } from '../../shared/features/zones.js';
 
 const TABS = { ...Object.fromEntries(['temple', 'kitchen', 'garden', 'workshop'].map((id) => [id, { icon: room(id).icon, name: room(id).name }])), all: { icon: '🎒', name: 'Para todos' } };
@@ -12,6 +12,7 @@ let open = false, fresh = false, tab = 'temple'; // open: abierto con la T; fres
 
 export function openShop() { open = fresh = true; }
 const missing = (s) => Object.keys(UPGRADES).filter((id) => !owns(s, id));
+const ready = (s) => missing(s).filter((id) => !needs(s, id)); // lo que ya se puede comprar, si hay dinero
 const canLook = (s) => s.phase === 'play' && ['dawn', 'work'].includes(s.part);
 /** Lo que se paga en su sitio y no en la plaza: aquí solo se cuenta */
 const places = (s, id) => [
@@ -25,7 +26,7 @@ function options(s, me) {
   return [...list.map((id) => {
     const { icon, name, text } = UPGRADES[id];
     if (owns(s, id)) return { id, icon, name, text, off: `✅ Ya lo tenéis. ${text}`, look: true };
-    const price = toolPrice(s, id), why = s.money < price ? `Os falta${price - s.money === 1 ? '' : 'n'} ${price - s.money} $` : canBuy(me, s) ? '' : `Ya os llega: compradlo en ${PLAZA}`;
+    const price = toolPrice(s, id), first = needs(s, id), why = first ? `Antes hay que comprar: ${UPGRADES[first].name}` : s.money < price ? `Os falta${price - s.money === 1 ? '' : 'n'} ${price - s.money} $` : canBuy(me, s) ? '' : `Ya os llega: compradlo en ${PLAZA}`;
     return { id, icon, name, price, text, off: why && `${text}. ${why}`, look: !!why };
   }), ...places(s, tab)];
 }
@@ -53,7 +54,7 @@ export default {
     return {
       first: open, title: '🛒 Compras',
       text: canBuy(me, s) ? `Tenéis ${s.money} $ · vale para todos y toda la partida · Tab: otra pestaña` : `Tenéis ${s.money} $ · aquí solo se mira: se compra en ${PLAZA} · Tab: otra pestaña`,
-      tabs: Object.entries(TABS).map(([id, q]) => ({ ...q, on: id === tab, hot: missing(s).some((k) => UPGRADES[k].tab === id && toolPrice(s, k) <= s.money), go: () => { tab = id; } })),
+      tabs: Object.entries(TABS).map(([id, q]) => ({ ...q, on: id === tab, hot: ready(s).some((k) => UPGRADES[k].tab === id && toolPrice(s, k) <= s.money), go: () => { tab = id; } })),
       options: options(s, me), onClose: () => { open = false; },
     };
   },
@@ -63,7 +64,7 @@ export default {
     const list = Object.keys(UPGRADES).filter((id) => owns(s, id)), have = `🛒 <kbd>T</kbd> ${list.length ? list.map((id) => UPGRADES[id].icon).join(' ') : 'compras'}`;
     if (performance.now() < until) return `${have}<br><span class="g">¡${UPGRADES[bought].name}!</span> <small>${TABS[UPGRADES[bought].tab].icon} ${TABS[UPGRADES[bought].tab].name}</small>`;
     // la primera compra, guiada: sale en cuanto llega el dinero
-    if (!list.length && missing(s).some((id) => toolPrice(s, id) <= s.money)) return `${have}<br><span class="g">¡Ya os llega para algo!</span><br><small>Miradlo con la T y compradlo en ${PLAZA}</small>`;
+    if (!list.length && ready(s).some((id) => toolPrice(s, id) <= s.money)) return `${have}<br><span class="g">¡Ya os llega para algo!</span><br><small>Miradlo con la T y compradlo en ${PLAZA}</small>`;
     return have;
   },
 
@@ -72,6 +73,6 @@ export default {
     notice(s);
     if (!canLook(s)) open = false;
     const left = missing(s);
-    sign('tools', `<i>🛒 Compras<br>${left.length ? `Desde ${Math.min(...left.map((id) => toolPrice(s, id)))} $` : 'Ya lo tenéis todo'}</i>`, TOOLS.x, 2.5, TOOLS.z);
+    sign('tools', `<i>🛒 Compras<br>${left.length ? `Desde ${Math.min(...ready(s).map((id) => toolPrice(s, id)))} $` : 'Ya lo tenéis todo'}</i>`, TOOLS.x, 2.5, TOOLS.z);
   },
 };

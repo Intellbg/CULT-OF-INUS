@@ -2,6 +2,12 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C23 (Rezo crece): terminada, sin probar
+
+- Se compran en orden: alfombrillas (6 sitios más), altar de lujo (rezar cunde un 50% más) y vidrieras (la gente aguanta más esperando, en todas las zonas). Cada una se ve en el templo, y solo se dibujan las alfombrillas que tenéis.
+- **A:** números en `TEMPLE`, en `shared/features/upgrades.js`. Una compra puede pedir otra antes con `after`. `upgrades.js` y `temple.js` se importan el uno al otro: no usar nada del otro fuera de una función.
+- **Pendiente:** el panel de la I (`public/features/info.js`) aún da los números sin altar ni vidrieras. No estaba entre los archivos de C23; **A, ¿lo ponéis en una tarea nuestra?**
+
 ## 2026-12-25 · C22 (menú de compras): terminada, sin probar
 
 - Con la **T** se abre desde cualquier sitio, con una pestaña por zona (**Tab** cambia). Se mira donde sea y se compra en cualquier punto de la plaza; junto al puesto sale solo.
