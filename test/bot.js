@@ -3,6 +3,7 @@ import { BAL, edgeDist, isBroken, isLocked, ROOMS, room, roomOf, useTarget, work
 import { GESTURES, ROUNDS } from '../shared/features/ritual.js';
 import { blocked, route } from '../shared/features/helpers.js';
 import { noRoom } from '../shared/features/temple.js';
+import { WELL, isDry } from '../shared/features/garden.js';
 import { DOORS, GATES, isShut } from '../shared/features/zones.js';
 // por qué puerta se sale para llegar antes a cada zona, y cuántas se cruzan
 const WAY = ROOMS.map((from) => {
@@ -37,6 +38,7 @@ export function bot(p, g, others = []) {
     go(altar, 'near');
   }
   else switch (p.held) {
+    case 'can': go(st('garden', (q) => isDry(q) && !taken(q)), 'work'); if (!o) { p.goal = null; inp.a = 'use'; return inp; } break;
     case 'meal': go(hungry, 'use'); go(st('counter', (q) => !q.item), 'use'); break;
     case 'turnip': go(st('board', (q) => !q.item), 'use'); go(st('counter', (q) => !q.item), 'use'); break;
     case 'chopped': case 'egg': go(st('pot', (q) => !q.item), 'use'); break;
@@ -54,6 +56,7 @@ export function bot(p, g, others = []) {
       if (low < (praying ? 90 : 45) && !others.some((q) => q.goal?.mode === 'pray')) go(altar, 'pray');
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
+      if (st('garden', isDry) && !others.some((q) => q.held === 'can')) go(WELL, 'work');
       go(served.find((n) => ['garden', 'school'].includes(n.mod.temple.want) && !taken(n)), 'work');
       go(guest, 'host');
       go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
@@ -68,7 +71,7 @@ export function bot(p, g, others = []) {
   if (mode === 'host' && d(o, p) < 1.5) { inp.a = `temple:${o.id}-${o.mod.temple.want}`; return inp; }
   if (mode === 'near' && roomOf(p) === roomOf(o) && edgeDist(o, p) < 1) return inp;
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
-  if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id) || (t.o.feature === 'repair' && g.stations[t.o.id] === o) || (t.o.feature === 'zones' && t.o.id === o.id))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
+  if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id) || (t.o.feature === 'repair' && g.stations[t.o.id] === o) || (t.o.feature === 'zones' && t.o.id === o.id) || (t.o.feature === 'garden' && (o === WELL ? t.o.id === 'well' : g.stations[t.o.id] === o)))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
   // el camino se vuelve a pensar dos veces por segundo
   const { door } = way(p, o), here = roomOf(p);
   if (p.plan?.o !== o || p.plan.room !== here || (p.plan.t -= 1) <= 0) {

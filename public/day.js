@@ -24,7 +24,7 @@ export function lightAt(s) {
 export function todo(s) {
   switch (s.part) {
     case 'dawn': return 'Repartíos las tareas';
-    case 'work': return s.day === 1 && s.stations?.some((q) => q.mod?.broken) ? 'Limpiad Rezo, arreglad la cocina y el huerto, y recibid a la gente' : 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
+    case 'work': return s.day === 1 && s.stations?.some((q) => q.mod?.broken) ? 'Limpiad Rezo, arreglad la cocina, arreglad y regad el huerto, y recibid a la gente' : 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
     case 'ritual': return 'Todos junto a la estatua: haced los gestos que pide';
     case 'night': return s.vote ? 'Votad un dogma' : 'Leed el dogma y seguid';
   }

@@ -57,7 +57,7 @@ test('multiplicadores nuevos: bandeja, quemado, crecimiento, habilidad y precios
   const [g, p] = setup(), pot = g.stations.find((s) => s.type === 'pot'), plot = g.stations.find((s) => s.type === 'garden');
   const f = { carry: () => 2, burn: () => 0.5, grow: () => 2, skill: () => 3 }; FEATURES.push(f);
   try {
-    Object.assign(pot, { item: 'meal', n: 3, prog: 0 }); plot.grow = 2; for (let i = 0; i < 30; i++) g.tick();
+    Object.assign(pot, { item: 'meal', n: 3, prog: 0 }); plot.grow = 2; plot.mod.wet = true; for (let i = 0; i < 30; i++) g.tick();
     assert.ok(Math.abs(pot.prog - 0.5 / BAL.burnTime) < 0.01); assert.ok(plot.grow < 0.05);
     Object.assign(p, { x: pot.x, z: pot.z + 1.1, vx: 0, vz: 0, a: Math.PI }); g.act(p, 'use'); assert.equal(p.held, 'meal'); assert.equal(p.more, 1); assert.equal(pot.n, 1);
     for (const x of [-3, 3]) { const q = g.addNpc({ x, z: 1.5 }); q.hungry = true; Object.assign(p, { x: q.x, z: q.z - 1, a: 0 }); g.act(p, 'use'); assert.equal(q.hungry, false); } assert.equal(p.held, null);
