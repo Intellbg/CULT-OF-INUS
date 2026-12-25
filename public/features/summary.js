@@ -1,4 +1,4 @@
-// Resumen del día y sonido: solo pantalla. Tarea C3. Ganchos disponibles: ver index.js.
+// Resumen del día y sonido: solo pantalla. Tareas C3 y C18. Ganchos disponibles: ver index.js.
 // Los sonidos se fabrican en el navegador: no hay archivos de audio.
 import { isMeal } from '../../shared/tasks.js';
 import { roomOf } from '../../shared/rooms/index.js';
@@ -48,6 +48,13 @@ export const SOUNDS = {
   burning: [[1175, 0, 0.09, 0.14, 'square'], [1175, 0.16, 0.09, 0.14, 'square']],
   tick: [[1000, 0, 0.04, 0.2, 'triangle']],
   cluck: [[520, 0, 0.05, 0.07, 'square', 380], [560, 0.11, 0.05, 0.07, 'square', 400], [500, 0.22, 0.14, 0.07, 'square', 820]],
+  // la gente del anfitrión
+  knock: [[988, 0, 0.25, 0.14, 'triangle'], [784, 0.16, 0.45, 0.14, 'triangle']],
+  seated: [[392, 0, 0.09, 0.2, 'triangle', 523], [659, 0.1, 0.22, 0.2, 'triangle', 784]],
+  protest: [[260, 0, 0.13, 0.14, 'sawtooth', 340], [310, 0.16, 0.12, 0.14, 'sawtooth', 220], [230, 0.31, 0.32, 0.14, 'sawtooth', 120]],
+  munch: [0, 0.22, 0.44].flatMap((t) => [[240, t, 0.05, 0.25, 'square', 90], [500, t + 0.07, 0.06, 0.1, 'triangle', 260]]),
+  dig: [[190, 0, 0.09, 0.22, 'sawtooth', 70], [420, 0.11, 0.08, 0.12, 'triangle', 760]],
+  hammer: [[1400, 0, 0.07, 0.12, 'square', 1100], [1500, 0.17, 0.09, 0.1, 'square', 1150]],
   lose: [[294, 0, 0.35, 0.25, 'triangle'], [262, 0.35, 0.35, 0.25, 'triangle'], [196, 0.7, 1, 0.25, 'triangle', 147]],
 };
 const PART_SOUND = { dawn: 'dawn', work: 'work', ritual: 'evening', night: 'night' };
@@ -79,6 +86,27 @@ export function changes(a, b, me) {
   if (rises('followers', (f) => -f.zeal, -30)) out.push('hungry'); // cuando a un fiel le queda poca fe
   if (rises('stations', (q) => (isMeal(q.item) ? q.prog : 0), 0.5)) out.push('burning'); // la olla empieza a quemarse
   if (b.part === 'work' && b.time <= 10 && b.time > 0 && b.time !== a.time) out.push('tick');
+  return out;
+}
+
+const HEARD = new Set(['knock', 'seated', 'protest']); // interesan a quien los ha mandado, esté donde esté
+const JOB = { garden: 'dig', workshop: 'hammer' };
+/** Sonidos de la gente del anfitrión: llega a la entrada, se sienta contenta, protesta, come o la están atendiendo */
+export function guests(a, b, here) {
+  const out = [];
+  if (!a || a.phase !== b.phase || a.part !== b.part) return out;
+  for (const n of b.npcs ?? []) {
+    const now = n.mod?.temple, old = a.npcs?.find((q) => q.id === n.id)?.mod?.temple;
+    if (!now || !old) continue;
+    const add = (name) => { if (HEARD.has(name) || !here || roomOf(n).id === here) out.push(name); };
+    if (old.st !== now.st) {
+      if (now.st === 'wait' && !now.tried.length) add('knock');
+      if (old.st === 'go' && now.st === 'there') add('seated');
+      if (now.st === 'oops') add('protest');
+      if (now.st === 'join' && now.want === 'kitchen') add('munch');
+    }
+    if (now.st === 'there' && JOB[now.want] && [0, 0.25, 0.5, 0.75].some((q) => old.prog <= q && now.prog > q)) add(JOB[now.want]);
+  }
   return out;
 }
 
@@ -121,7 +149,7 @@ export default {
   },
   draw({ s, me, dt }) {
     zone = roomOf(me).id;
-    if (s !== before) { changes(before, s, me.id).filter((n) => n !== 'scrub' || zone === 'temple').forEach(play); before = s; } // las manchas solo salen en el templo
+    if (s !== before) { guests(before, s, zone).forEach(play); changes(before, s, me.id).filter((n) => n !== 'scrub' || zone === 'temple').forEach(play); before = s; } // las manchas solo salen en el templo
     if (s.part === 'work' && s.chickens.some((c) => roomOf(c).id === zone) && (cluckIn -= dt) <= 0) { cluckIn = 8 + Math.random() * 12; play('cluck'); }
     if (phase === 'play' && (s.phase === 'win' || s.phase === 'lose')) play(s.phase);
     phase = s.phase;

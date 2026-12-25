@@ -24,7 +24,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [ ] **B16. Más frases** (`temple`). De 7 a 16 por zona, y 6 protestas por zona. *Prueba: recibe a diez personas y mira si se repite alguna.*
 
 ## C
-- [ ] **C18. Que se note** (`summary`). Sonidos y gestos de la gente del anfitrión. *Prueba: con el sonido puesto, manda a alguien mal y luego bien.*
+- [x] **C18. Que se note** (`summary`). Sonidos y gestos de la gente del anfitrión. *Prueba: con el sonido puesto, manda a alguien mal y luego bien.*
 
 ## Después 💤
 Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar.

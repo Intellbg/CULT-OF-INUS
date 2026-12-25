@@ -2,6 +2,13 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C18 (sonidos y gestos del anfitrión): C ha terminado su lista
+
+Programada, **sin probar**. Solo pantalla: `public/features/temple.js` y `summary.js`.
+
+- **Para todos:** llegar a la entrada, sentarse contento y protestar se oyen desde cualquier zona, para que quien manda a la gente sepa si ha acertado. Comer, el huerto y el taller solo se oyen allí.
+- **Para B:** lo que dice la gente mientras la atienden en el huerto y el taller está en `CHAT`, en `public/features/temple.js`. No hemos tocado `WANTS` ni `WRONG`.
+
 ## 2026-12-25 · Anfitrión: arreglada la mesa del comedor, traed lo último antes de jugar juntos
 
 ### Para B
