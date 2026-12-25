@@ -238,7 +238,7 @@ Ideas de C tras jugar. El principio es sencillo y las cosas se van abriendo.
 
 **Edades que se distinguen** (C19) ✅. Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
 
-## Fase 5: empezar de cero 🔨
+## Fase 5: empezar de cero ✅
 Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de aquí.
 
 **De cero** (A18) ✅. Sin fieles, con el templo sucio y los pollos en el huerto. Quedarse sin fieles ya no acaba la partida. Dura **5 días**, cada uno con la jornada más corta, más gente y frases más difíciles (`dayTimes` y `dayGoals` en `balance.js`; `HOST.rush` y `HOST.hard` en `temple.js`).
@@ -253,13 +253,13 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Regar** (B18) ✅. Nada crece sin agua. Un pozo en el huerto; se llena la regadera con Espacio, se lleva en la mano (`can`) y se riega la parcela con Espacio. Cada riego dura una cosecha, y una regadera da para 3 parcelas. Se tiene que ver cuál está seca.
 
-**Panel de información** (C21) 🔨. Abajo a la izquierda, encima de la frase de ayuda: la persona o el fiel que tienes más cerca. Nombre, edad, qué quiere, cuánta paciencia o fe le queda y **qué hacer**. Una tecla lo abre para leer más. En Rezo tiene que contestar a lo que nadie entiende: cuánto hay que rezar, si ayuda que sean varios y por qué se enfada la gente.
+**Panel de información** (C21) ✅. Abajo a la izquierda, encima de la frase de ayuda: la persona o el fiel que tienes más cerca. Nombre, edad, qué quiere, cuánta paciencia o fe le queda y **qué hacer**. Una tecla lo abre para leer más. En Rezo tiene que contestar a lo que nadie entiende: cuánto hay que rezar, si ayuda que sean varios y por qué se enfada la gente.
 
-**Menú de compras** (C22) 🔨. Una tecla lo abre desde cualquier sitio, con pestañas por zona: Rezo, Cocina, Huerto, Taller y Para todos. Cada cosa dice qué hace y cuánto cuesta. **Mirar, donde sea; comprar, solo en la plaza.** Precios que suben un 25% con cada compra, menos amuletos y telar. Un aviso cuando ya llega para la primera compra.
+**Menú de compras** (C22) ✅. Una tecla lo abre desde cualquier sitio, con pestañas por zona: Rezo, Cocina, Huerto, Taller y Para todos. Cada cosa dice qué hace y cuánto cuesta. **Mirar, donde sea; comprar, solo en la plaza.** Precios que suben un 25% con cada compra, menos amuletos y telar. Un aviso cuando ya llega para la primera compra.
 
-**Rezo crece** (C23) 🔨. Empieza con 6 sitios. Se compran, en orden: más alfombrillas (ya está: `pews`, 6 sitios más), altar mejor (rezar cunde más) y vidrieras (la gente espera más). Cada una cambia cómo se ve el templo, y las alfombrillas sin comprar no se dibujan.
+**Rezo crece** (C23) ✅. Empieza con 6 sitios. Se compran, en orden: más alfombrillas (ya está: `pews`, 6 sitios más), altar mejor (rezar cunde más) y vidrieras (la gente espera más). Cada una cambia cómo se ve el templo, y las alfombrillas sin comprar no se dibujan.
 
-**Menú de inicio** (C24) 🔨. Una ventana grande en el centro que se abre y se cierra con una tecla o un botón. Pestañas: jugar, controles y cómo se juega.
+**Menú de inicio** (C24) ✅. Una ventana grande en el centro que se abre y se cierra con una tecla o un botón. Pestañas: jugar, controles y cómo se juega.
 
 ## Después 💤
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.

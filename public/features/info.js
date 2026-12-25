@@ -11,6 +11,7 @@ import { PRAYER } from '../../shared/features/pray.js';
 import { PROMISE, asker } from '../../shared/features/promises.js';
 import { isBroken } from '../../shared/features/repair.js';
 import { HOST, isFull, orderPrice, placeInfo } from '../../shared/features/temple.js';
+import { TEMPLE, owns } from '../../shared/features/upgrades.js';
 import { stageOf } from '../../shared/features/veterans.js';
 import { DOORS, isLocked, isShut } from '../../shared/features/zones.js';
 import { costOf } from '../../shared/religion.js';
@@ -87,17 +88,19 @@ function followerCard(f, s) {
 }
 
 // ---------- cómo funciona cada zona ----------
+/** Fe que sube a cada fiel un segundo de rezo: más con el altar de lujo */
+const zealUp = (s) => PRAYER.zeal * (owns(s, 'altar') ? TEMPLE.pray : 1);
 /** Cuánto falta por rezar ahora, en segundos de una sola persona */
-const toPray = (s) => Math.ceil(Math.max(0, ...s.followers.map((f) => PRAYER.enough - f.zeal)) / PRAYER.zeal);
+const toPray = (s) => Math.ceil(Math.max(0, ...s.followers.map((f) => PRAYER.enough - f.zeal)) / zealUp(s));
 const ROOMS = {
   temple: (s) => {
     const n = toPray(s);
     return {
       now: !s.followers.length ? 'Aún no tenéis fieles: recibid a quien llegue con 💬' : n ? `Falta rezar unos ${n} s entre los que recéis` : 'Los fieles están bien: ahora no hace falta rezar',
       more: [
-        ['¿Cuánto hay que rezar?', `Hasta que todos los fieles pasen del ${PRAYER.enough}%. Cada segundo sube un ${PRAYER.zeal}% a todos. ${n ? `Ahora: unos ${n} s.` : 'Ahora no hace falta.'}`],
+        ['¿Cuánto hay que rezar?', `Hasta que todos los fieles pasen del ${PRAYER.enough}%. Cada segundo sube un ${zealUp(s)}% a todos. ${n ? `Ahora: unos ${n} s.` : 'Ahora no hace falta.'}`],
         ['¿Ayuda que sean varios?', 'Sí: dos personas rezando van el doble de rápido, y tres, el triple. El rol de Líder reza por dos.'],
-        ['¿Por qué se enfada la gente?', `Por esperar. Aguantan más o menos ${Math.round(HOST.wait / hurry(s))} s en la entrada y ${Math.round(HOST.serve / hurry(s))} s en su zona. Si se cansan, se van sin unirse. Rezar les devuelve paciencia.`],
+        ['¿Por qué se enfada la gente?', `Por esperar. Aguantan más o menos ${Math.round(HOST.wait / hurry(s))} s en la entrada y ${Math.round(HOST.serve / hurry(s))} s en su zona. Si se cansan, se van sin unirse. Rezar les devuelve paciencia${owns(s, 'glass') ? ', y las vidrieras también, poco a poco' : ''}.`],
         ['¿Por qué se marcha un fiel?', `Su fe baja sola, muy despacio. Al llegar a 0% se va y perdéis ${Math.abs(BAL.leaveFaith * (s.laws.includes('open') ? LAW.openLeave : 1))} de fe.`],
       ],
     };

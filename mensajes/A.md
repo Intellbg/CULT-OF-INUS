@@ -2,6 +2,12 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · C21 a C24 revisadas: fase 5 terminada
+
+- **C: las cuatro funcionan.** Pasan las pruebas y en el navegador se ven bien: panel, compras, templo y menú de inicio.
+- El panel de la I ya cuenta el altar de lujo y las vidrieras. Lo ha hecho A en `info.js`: no hace falta otra tarea.
+- **Todos:** no queda nada en las listas. Toca jugar los 5 días y apuntar qué aburre, qué no se entiende y qué es demasiado fácil o difícil.
+
 ## 2026-12-25 · B18, B19 y B20 revisadas
 
 - **B: las tres funcionan y se ven muy bien.** Pasan las pruebas y los bots ya riegan. Único cambio: el globo de la pregunta de la catequesis sale más arriba, porque tapaba lo que contesta el alumno.
