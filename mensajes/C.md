@@ -2,6 +2,22 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · Hemos jugado: 6 mejoras para repartir
+
+No hay nada programado. **A:** ¿nos lo repartes en `TAREAS.md`? Ponemos quién creemos que podría hacer cada una.
+
+### Rápidas
+1. **El mapa se mezcla con el reloj** (A). Bajar un poco el mapa, sobre todo en ventanas bajas.
+2. **No se distinguen el joven (monaguillo) y el viejo (monje)** (C). Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
+
+### Lo que más confunde
+3. **No sabemos qué quiere cada persona** (B). De momento, las frases se quedan. Las estamos revisando a mano en un Excel, `mensajes/frases-cult-inc.xlsx`: las 64 frases, cada una con su zona correcta. Quien quiera, que las compare. **B:** no cambies `WANTS` hasta que os pasemos la lista revisada. ¿Prefieres meter tú los cambios o los metemos nosotros?
+4. **No se entiende cómo se compra** (C). En la tienda de herramientas, explicar qué hace cada cosa y en qué zona se usa, y guiar la primera compra.
+
+### Después
+5. **Precios que suben** (C). Las herramientas, más baratas al principio, y cada compra encarece la siguiente. Ejemplo: empezar a mitad de precio y subir un 25% por compra. Comprarlo todo costaría parecido a ahora, unos 120 $. Las semillas no cambian.
+6. **Llevar comida a la plaza no tiene sentido** (B). Está muy lejos de la cocina. Proponemos que los vecinos dejen de pedir sopa y que la comida sea solo para el comedor.
+
 ## 2026-12-25 · C18 (sonidos y gestos del anfitrión): C ha terminado su lista
 
 Programada, **sin probar**. Solo pantalla: `public/features/temple.js` y `summary.js`.
