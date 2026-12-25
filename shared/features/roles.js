@@ -11,7 +11,7 @@ export const ROLES = {
 };
 // levels: lo que da cada nivel; para el segundo hace falta el primero
 export const SKILLS = {
-  talk: { icon: '🗣️', name: 'Labia', levels: ['Das los sermones el doble de rápido', 'Si fallas la frase, tienes un segundo intento'] },
+  talk: { icon: '🗣️', name: 'Labia', levels: ['Atiendes a la gente en el huerto y el taller el doble de rápido', 'Si fallas la frase, tienes un segundo intento'] },
   legs: { icon: '🦵', name: 'Piernas', levels: ['Te cansas la mitad', 'Andas y corres un 15% más'] },
   hands: { icon: '🧑‍🍳', name: 'Manos', levels: ['Trabajas un 30% más rápido', 'Cosechas 1 más de cada parcela'] },
   zeal: { icon: '🙏', name: 'Fervor', levels: ['Rezas un 50% más fuerte', 'Cada persona que convences da 3 de fe más'] },
@@ -49,7 +49,7 @@ export default {
 
   skill(p, o) {
     if (o.feature === 'pray') return (roleOf(p) === 'leader' ? POWER.leader : 1) * (levelOf(p, 'zeal') ? POWER.pray : 1);
-    if (!o.type && !o.feature) return levelOf(p, 'talk') ? POWER.sermon : 1; // un visitante
+    if (o.feature === 'temple' || (!o.type && !o.feature)) return levelOf(p, 'talk') ? POWER.sermon : 1; // un visitante
     return (levelOf(p, 'hands') ? POWER.hands : 1) * (o.type === 'stain' && roleOf(p) === 'janitor' ? POWER.janitor : 1);
   },
   speed: (p, inp, s) => (roleOf(p) === 'logistics' && running(p, inp, s) ? POWER.logistics : 1) * (levelOf(p, 'legs') >= 2 ? POWER.legs : 1),

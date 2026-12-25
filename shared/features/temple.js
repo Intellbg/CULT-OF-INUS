@@ -1,4 +1,4 @@
-// PRUEBA DEL ANFITRIÓN (copia local de B). La gente entra con una pregunta, un jugador adivina qué quiere y la manda a una zona.
+// El anfitrión: reglas. La gente entra con una pregunta, un jugador adivina qué quiere y la manda a una zona.
 // Si acierta y la atienden allí, vuelve al templo y se une. Si falla, protesta y vuelve a la entrada: solo se pierde tiempo.
 import { STEP } from '../balance.js';
 import { place, room, roomOf } from '../rooms/index.js';

@@ -1,4 +1,4 @@
-// PRUEBA DEL ANFITRIÓN: pantalla. Qué dice cada persona, a dónde mandarla y la mesa grande con sus platos.
+// El anfitrión: pantalla. Qué dice cada persona, a dónde mandarla y la mesa grande con sus platos.
 import { room } from '../../shared/rooms/index.js';
 import { STATIONS } from '../../shared/tasks.js';
 import { roleOf } from '../../shared/features/roles.js';

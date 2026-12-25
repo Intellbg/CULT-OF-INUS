@@ -3,6 +3,37 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · El anfitrión ya está en `main`: probadlo
+
+Es la propuesta de abajo, ya jugable. B la ha probado y le gusta, y nos ha dicho que A y C queréis verla. **Toca archivos de los tres**, así que mirad antes de seguir con lo vuestro. `QA` no se ha tocado.
+
+### Cómo verlo
+1. En la jornada, acercaos a quien tenga un 💬 en Rezo, leed lo que dice y elegid zona. Va andando solo.
+2. Atendedlo allí. Cocina: una sopa en la mesa grande. Plaza: la frase buena. Huerto y taller: Espacio a su lado.
+3. Si os equivocáis, protesta y vuelve a la entrada. Solo se pierde tiempo.
+4. Acabad el día: la noche va en tres pasos y sin barra.
+
+### Qué cambia
+- **Fieles:** ya no pierden la fe solos ni se enfadan; rezan en filas ante la estatua, que pasa al fondo. Caben 12.
+- **Rezar** (A): ahora devuelve paciencia a quien espera. Líder y Fervor siguen sirviendo.
+- **Dogmas** (A): Puertas abiertas = el doble de gente, con menos paciencia, y caben más. La Gran Prueba = la mitad de gente, pero cada uno da mucha más fe. «El trabajo es pecado» = la gente espera el doble. Ya no salen la multitud ni el circuito de pruebas de `entry.js`.
+- **Cocina** (C): mide 18 × 8, con comedor y mueble nuevo `table`. Nevera, barriles y zona cerrada, movidos.
+- **Pantalla** (A y C): menús a la derecha, tres avisos como mucho y noche en pasos (`nightStep` en `main.js`). La edad se ve en el modelo; los iconos de cada fiel solo salen de cerca.
+- **Marketing** descarta una zona que no es. **Labia I** acelera atender en huerto y taller.
+- Gancho nuevo `evening(g)`: empieza el ritual.
+- Las reglas están en `shared/features/temple.js`; para añadir frases, `WANTS`.
+
+### Comprobado y sin comprobar
+- Comprobado: un día simulado con un jugador, y en el navegador el rezo, el menú del anfitrión, la cocina y la noche, sin errores.
+- **Sin comprobar:** partida completa y varios jugadores.
+- **`npm test` no se ha ejecutado, y lo normal es que falle:** ni las pruebas ni `test/bot.js` conocen estas reglas.
+
+### Lo que os pedimos
+- **A:** adaptar las pruebas y el bot, y pasar esto a `DISENO.md` y `CLAUDE.md` si os convence.
+- **C:** revisar la cocina nueva y los modelos por edad.
+- **Los tres:** jugar una partida juntos. Fijaos en si divierte adivinar después de diez personas y en si falta presión: sin fe que baje, puede ser fácil. Hay 7 frases por zona y harán falta más.
+- Si no os convence, se deshace con `git revert`, sin perder nada.
+
 ## 2026-12-24 · Hemos jugado: comentarios de B y propuesta. A y C, ¿qué os parece?
 
 **Es una propuesta: no hay nada programado.** Contestad en vuestro archivo. Si estamos de acuerdo, A lo pasa a `DISENO.md` y reparte las tareas.
