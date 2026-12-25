@@ -48,19 +48,27 @@ export function texture(k, put) {
 const group = (...m) => { const g = new THREE.Group(); g.add(...m); return g; };
 
 export function person(color, { hood = true, scale = 1, age = 'adult' } = {}) {
-  if (age === 'young') scale *= 0.8;
+  const kid = age === 'young', old = age === 'old';
+  if (kid) scale *= 0.74;
   const skin = '#ffd9b0';
   const footL = ball(0.13, '#4a3427', -0.15, 0.1, 0.05), footR = ball(0.13, '#4a3427', 0.15, 0.1, 0.05);
   const handL = ball(0.14, skin, -0.42, 0.55, 0.12), handR = ball(0.14, skin, 0.42, 0.55, 0.12);
   const body = group(cyl(0.2, 0.4, 0.65, color, 0, 0.47, 0), cyl(0.33, 0.35, 0.08, '#FFC857', 0, 0.42, 0));
   const head = group(ball(0.38, skin, 0, 1.08, 0.06));
   if (hood) { const h = ball(0.44, color, 0, 1.14, -0.08); const tip = cyl(0.02, 0.2, 0.34, color, 0, 1.55, -0.24); tip.rotation.x = -0.6; head.add(h, tip); }
-  else head.add(ball(0.2, '#6b4a35', 0, 1.42, -0.02));
+  else if (!kid && !old) head.add(ball(0.2, '#6b4a35', 0, 1.42, -0.02));
   for (const s of [-1, 1]) head.add(ball(0.1, '#ffffff', s * 0.14, 1.12, 0.38), ball(0.055, '#20142f', s * 0.14, 1.12, 0.47));
-  if (age === 'young') head.scale.setScalar(1.12);
-  if (age === 'old') { // barba blanca, cejas y bastón
-    const beard = ball(0.24, '#f4f1ea', 0, 0.86, 0.3); beard.scale.set(1, 1.25, 0.6); head.add(beard);
-    for (const s of [-1, 1]) head.add(box(0.18, 0.06, 0.08, '#f4f1ea', s * 0.15, 1.27, 0.4));
+  if (kid) { // el joven: bajito, cabezón y con flequillo. En el culto, túnica blanca por encima y lazo rojo: por detrás también se nota. Antes, gorra
+    head.scale.setScalar(1.18); head.add(box(0.42, 0.13, 0.12, '#8a4f2a', 0, 1.36, 0.31));
+    if (!hood) head.add(ball(0.4, '#8a4f2a', 0, 1.17, -0.06));
+    if (hood) body.add(cyl(0.24, 0.42, 0.36, '#ffffff', 0, 0.6, 0), ball(0.08, '#EF5350', -0.08, 0.74, 0.27), ball(0.08, '#EF5350', 0.08, 0.74, 0.27));
+    else head.add(cyl(0.3, 0.41, 0.2, '#EF5350', 0, 1.42, -0.04), box(0.42, 0.05, 0.3, '#EF5350', 0, 1.35, 0.4));
+  }
+  if (old) { // el viejo: melena y barba blancas hasta la cintura, cejas y bastón. La melena asoma por detrás de la capucha
+    const white = '#f4f1ea', beard = ball(0.24, white, 0, 0.88, 0.3), tip = cyl(0.2, 0.03, 0.62, white, 0, 0.56, 0.4), mane = ball(0.28, white, 0, 0.8, -0.4);
+    beard.scale.set(1.1, 1, 0.65); tip.scale.z = 0.6; mane.scale.set(1.15, 1.35, 0.55); head.add(beard, tip, mane);
+    if (!hood) head.add(ball(0.4, white, 0, 1.15, -0.07));
+    for (const s of [-1, 1]) head.add(box(0.18, 0.06, 0.08, white, s * 0.15, 1.27, 0.4));
     body.add(cyl(0.04, 0.04, 0.95, '#6b432c', 0.55, 0.48, 0.2));
   }
   const g = group(body, head, footL, footR, handL, handR);

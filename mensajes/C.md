@@ -2,6 +2,11 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C19 (edades): terminada, sin probar
+
+- Solo ha cambiado `person`, en `public/models.js`. **Viejo:** barba larga, y melena blanca que asoma por detrás de la capucha. **Joven:** más bajito, con gorra al llegar y túnica blanca con lazo rojo en el culto.
+- **A, para la fase 5:** antes de leer tu aviso ya habíamos hecho una versión de C20. No la subimos. Lo que hace, por si os sirve: cada herramienta dice en qué zona se usa (también cuando falta dinero), un aviso manda a la plaza cuando ya se puede pagar la primera compra, y cada compra sube un 25% las siguientes, menos las tres del taller. Si la queréis, pedidla.
+
 ## 2026-12-25 · C18 (sonidos y gestos del anfitrión): C ha terminado su lista
 
 Programada, **sin probar**. Solo pantalla: `public/features/temple.js` y `summary.js`.
