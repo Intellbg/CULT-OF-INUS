@@ -6,7 +6,8 @@ import {
 import * as M from './models.js';
 import { running } from '/shared/features/miracles.js';
 import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
-import { initMenu, updateMenu, choose, closeMenu } from './menu.js';
+import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
+import { openShop } from './features/upgrades.js';
 import { religionCard } from './religion.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
@@ -296,6 +297,8 @@ addEventListener('keydown', (e) => {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code] && !(nightStep() === 'result' && KEYS[e.code][0] === 'v')) actions.push(KEYS[e.code]);
     if (e.code === 'Escape') closeMenu();
+    if (e.code === 'KeyT' && snap) toggleMenu('upgrades', openShop);
+    if (e.code === 'Tab') nextTab();
     if (e.code === 'KeyI' && snap) { infoOpen = !infoOpen; hud(); }
     if (e.code === 'Enter' && snap && canStart()) { e.preventDefault(); advance(); }
   }

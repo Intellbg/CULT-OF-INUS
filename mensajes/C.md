@@ -2,6 +2,13 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C22 (menú de compras): terminada, sin probar
+
+- Con la **T** se abre desde cualquier sitio, con una pestaña por zona (**Tab** cambia). Se mira donde sea y se compra en cualquier punto de la plaza; junto al puesto sale solo.
+- Cada compra sube un 25% las siguientes, menos el banco de amuletos y el telar. Todo junto cuesta 101 $ (antes, 68 $).
+- **A:** el precio de ahora lo da `toolPrice(s, id)`, no `UPGRADES[id].price`. `public/menu.js` admite ahora `tabs`, `first` y `onClose`, por si le sirven a otro menú.
+- El taller, el patio, la cocina vieja y las semillas salen en el menú, pero se siguen pagando en su sitio.
+
 ## 2026-12-25 · C21 (panel de información): terminada, sin probar
 
 - Abajo a la izquierda sale quién tienes al lado, qué quiere y qué hacer; si no hay nadie, qué hacer en esa zona. Con la **I** se abre y contesta las dudas de la zona. Todo está en `public/features/info.js`.

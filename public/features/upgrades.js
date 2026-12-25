@@ -1,8 +1,41 @@
-// Tienda de herramientas: pantalla. El puesto, su menú y lo que ya tenéis. Tarea C14.
+// Compras: pantalla. El puesto de la plaza y el menú con pestañas, que se abre con la T desde cualquier sitio. Tareas C14 y C22.
 import { costOf } from '../../shared/religion.js';
-import { TOOLS, UPGRADES, atTools, owns } from '../../shared/features/upgrades.js';
+import { room, roomOf } from '../../shared/rooms/index.js';
+import { TOOLS, UPGRADES, atTools, canBuy, owns, toolPrice } from '../../shared/features/upgrades.js';
+import { DOORS, ZONES, isShut } from '../../shared/features/zones.js';
 
-let stand = null;
+const TABS = { ...Object.fromEntries(['temple', 'kitchen', 'garden', 'workshop'].map((id) => [id, { icon: room(id).icon, name: room(id).name }])), all: { icon: '🎒', name: 'Para todos' } };
+const PLAZA = `${room('town').icon} ${room('town').name}`;
+const NEWS = 9000; // milisegundos que se recuerda dónde está lo último que habéis comprado
+let stand = null, had = null, bought = '', until = 0;
+let open = false, fresh = false, tab = 'temple'; // open: abierto con la T; fresh: recién abierto, empieza por la pestaña de tu zona
+
+export function openShop() { open = fresh = true; }
+const missing = (s) => Object.keys(UPGRADES).filter((id) => !owns(s, id));
+const canLook = (s) => s.phase === 'play' && ['dawn', 'work'].includes(s.part);
+/** Lo que se paga en su sitio y no en la plaza: aquí solo se cuenta */
+const places = (s, id) => [
+  ...(isShut(id, s) ? [{ icon: '🔑', name: `Abrir ${DOORS[id].name}`, price: costOf(s, DOORS[id].price), text: 'Trae ya la mesa de velas. Se paga en su puerta, con Espacio' }] : []),
+  ...Object.entries({ yard: ['garden', 'Una parcela más'], kitchen: ['kitchen', 'Una olla más'] }).filter(([z, [r]]) => r === id && !s.mod.zones?.open[z])
+    .map(([z, [, text]]) => ({ icon: '🔑', name: `Abrir ${ZONES[z].name.toLowerCase()}`, price: costOf(s, ZONES[z].price), text: `${text}. Se paga allí mismo, con Espacio` })),
+  ...(id === 'garden' ? [{ icon: '🌰', name: 'Semillas', text: `Dan sopas con poderes. Se compran en su puesto, en ${PLAZA}` }] : []),
+].map((o, i) => ({ ...o, id: `info${i}`, off: o.text, look: true }));
+function options(s, me) {
+  const list = Object.keys(UPGRADES).filter((id) => UPGRADES[id].tab === tab).sort((a, b) => owns(s, a) - owns(s, b));
+  return [...list.map((id) => {
+    const { icon, name, text } = UPGRADES[id];
+    if (owns(s, id)) return { id, icon, name, text, off: `✅ Ya lo tenéis. ${text}`, look: true };
+    const price = toolPrice(s, id), why = s.money < price ? `Os falta${price - s.money === 1 ? '' : 'n'} ${price - s.money} $` : canBuy(me, s) ? '' : `Ya os llega: compradlo en ${PLAZA}`;
+    return { id, icon, name, price, text, off: why && `${text}. ${why}`, look: !!why };
+  }), ...places(s, tab)];
+}
+/** Se fija en si hay algo nuevo, lo haya comprado quien lo haya comprado */
+function notice(s) {
+  const has = s.mod?.upgrades?.has ?? [];
+  if (had !== null && has.length > had) { bought = has.at(-1); until = performance.now() + NEWS; }
+  if (had !== null && has.length < had) until = 0; // partida nueva
+  had = has.length;
+}
 function make(M) {
   const { x, z, w, d } = TOOLS, g = M.box(w - 0.1, 0.7, d - 0.1, '#5f7fa8', x, 0.35, z);
   g.add(M.box(w, 0.16, d, '#FFF1D0', 0, 0.35, 0), M.box(w, 0.14, 0.7, '#5f7fa8', 0, 1.4, -0.2));
@@ -15,22 +48,30 @@ function make(M) {
 
 export default {
   menu(s, me) {
-    if (!atTools(me, s)) return null;
-    const left = Object.entries(UPGRADES).filter(([id]) => !owns(s, id));
-    if (!left.length) return null;
+    if (!canLook(s) || !(open || atTools(me, s))) return null;
+    if (fresh) { const { id } = roomOf(me); if (TABS[id]) tab = id; fresh = false; }
     return {
-      title: '🔧 Herramientas', text: 'Para todo el grupo y toda la partida',
-      options: left.map(([id, u]) => ({ id, icon: u.icon, name: u.name, text: u.text, price: costOf(s, u.price), off: s.money < costOf(s, u.price) ? 'No hay dinero' : '' })),
+      first: open, title: '🛒 Compras',
+      text: canBuy(me, s) ? `Tenéis ${s.money} $ · vale para todos y toda la partida · Tab: otra pestaña` : `Tenéis ${s.money} $ · aquí solo se mira: se compra en ${PLAZA} · Tab: otra pestaña`,
+      tabs: Object.entries(TABS).map(([id, q]) => ({ ...q, on: id === tab, hot: missing(s).some((k) => UPGRADES[k].tab === id && toolPrice(s, k) <= s.money), go: () => { tab = id; } })),
+      options: options(s, me), onClose: () => { open = false; },
     };
   },
 
   hud(s) {
-    const list = Object.keys(UPGRADES).filter((id) => s && owns(s, id));
-    return list.length ? `🔧 ${list.map((id) => UPGRADES[id].icon).join(' ')}` : '';
+    if (!s || !canLook(s)) return '';
+    const list = Object.keys(UPGRADES).filter((id) => owns(s, id)), have = `🛒 <kbd>T</kbd> ${list.length ? list.map((id) => UPGRADES[id].icon).join(' ') : 'compras'}`;
+    if (performance.now() < until) return `${have}<br><span class="g">¡${UPGRADES[bought].name}!</span> <small>${TABS[UPGRADES[bought].tab].icon} ${TABS[UPGRADES[bought].tab].name}</small>`;
+    // la primera compra, guiada: sale en cuanto llega el dinero
+    if (!list.length && missing(s).some((id) => toolPrice(s, id) <= s.money)) return `${have}<br><span class="g">¡Ya os llega para algo!</span><br><small>Miradlo con la T y compradlo en ${PLAZA}</small>`;
+    return have;
   },
 
   draw({ s, scene, M, sign }) {
     if (!stand) scene.add(stand = make(M));
-    sign('tools', `<i>🔧 Herramientas${Object.keys(UPGRADES).every((id) => owns(s, id)) ? '<br>Ya lo tenéis todo' : ''}</i>`, TOOLS.x, 2.5, TOOLS.z);
+    notice(s);
+    if (!canLook(s)) open = false;
+    const left = missing(s);
+    sign('tools', `<i>🛒 Compras<br>${left.length ? `Desde ${Math.min(...left.map((id) => toolPrice(s, id)))} $` : 'Ya lo tenéis todo'}</i>`, TOOLS.x, 2.5, TOOLS.z);
   },
 };

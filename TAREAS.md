@@ -32,7 +32,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## C
 - [x] **C21. Panel de información** (`info`). *Prueba: acércate a alguien en cada zona y entiende qué hacer sin preguntar.*
-- [ ] **C22. Menú de compras** (`upgrades`). Aprovechad lo que ya teníais de C20. *Prueba: ábrelo desde el huerto; compra desde la plaza.*
+- [x] **C22. Menú de compras** (`upgrades`). Aprovechad lo que ya teníais de C20. *Prueba: ábrelo desde el huerto; compra desde la plaza.*
 - [ ] **C23. Rezo crece** (`upgrades`). *Prueba: compra las tres mejoras y mira cómo cambia el templo.*
 - [ ] **C24. Menú de inicio** *Prueba: ábrelo y ciérralo en plena partida.*
 
