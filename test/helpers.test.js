@@ -1,7 +1,8 @@
 // Pruebas de B3: fieles que ayudan.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { BAL } from '../shared/balance.js';
+import { Game } from './ready.js';
 import { HELPERS, isHelper, route } from '../shared/features/helpers.js';
 import view from '../public/features/helpers.js';
 import { STAIN, edgeDist, stepPlayer } from '../shared/config.js';
@@ -34,7 +35,7 @@ test('no se contrata sin dinero, de día, la última noche ni más del máximo',
   g.money = 500; g.goPart('work'); order(g, p); assert.equal(p.mod.helpers.want, false);
   for (let d = 2; d < 6; d++) { g.day = 1; g.goPart('night'); g.vote = null; order(g, p); g.startDay(2); }
   assert.equal(g.followers.filter(isHelper).length, HELPERS.max); assert.equal(g.money, 500 - HELPERS.price * HELPERS.max);
-  const [h, q] = setup(); h.money = 500; h.day = 3; order(h, q); assert.equal(q.mod.helpers.want, false);
+  const [h, q] = setup(); h.money = 500; h.day = BAL.dayGoals.length; order(h, q); assert.equal(q.mod.helpers.want, false);
 });
 test('entre varios solo se paga uno, y el de la noche 2 llega el día 3', () => {
   const [g, a, b] = setup(2); g.money = 100; order(g, a); order(g, b); g.startDay(2); assert.equal(g.money, 100 - HELPERS.price);
@@ -88,5 +89,5 @@ test('partida nueva: sin ayudantes ni pedidos', () => {
 test('la pantalla explica cada caso', () => {
   const [g, p] = setup(); const text = () => { const s = JSON.parse(JSON.stringify(g.snapshot())); return view.night(s, s.players[0]); };
   assert.match(text(), /Os faltan 20\$/); g.money = 30; assert.match(text(), /Mantén/); order(g, p); assert.match(text(), /empieza mañana/);
-  g.day = 3; assert.equal(text(), ''); assert.equal(view.follower({ mod: {} }), ''); assert.match(view.follower({ mod: { helper: { st: 'sleep' } } }), /💤/);
+  g.day = BAL.dayGoals.length; assert.equal(text(), ''); assert.equal(view.follower({ mod: {} }), ''); assert.match(view.follower({ mod: { helper: { st: 'sleep' } } }), /💤/);
 });

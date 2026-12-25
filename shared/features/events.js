@@ -1,5 +1,5 @@
 // Imprevistos: uno distinto cada día, anunciado al amanecer. Archivo de A.
-import { PARTS } from '../balance.js';
+import { workTime } from '../balance.js';
 
 export const EVENTS = {
   plague: { icon: '🐛', name: 'Plaga de orugas', text: 'El huerto crece a la mitad de velocidad', paper: 'Las orugas, principales sospechosas de la crisis del nabo' },
@@ -22,7 +22,7 @@ export default {
   },
   tick(g) {
     const m = g.mod.events;
-    if (m.now !== 'trip' || m.came || g.time > PARTS.work.time * TRIP.at) return;
+    if (m.now !== 'trip' || m.came || g.time > workTime(g) * TRIP.at) return;
     // temple.js los deja pasar según haya sitio para rezar
     m.came = true; g.mod.temple.extra = TRIP.people; g.mod.temple.next = 0; g.emit('trip');
   },

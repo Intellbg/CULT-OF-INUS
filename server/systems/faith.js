@@ -1,12 +1,12 @@
 // Fe, seguidores y visitantes. Archivo de A.
 import { credit } from '../../shared/features/score.js';
-import { STEP, BAL, LAW, seatPos, run, mult, roomOf } from '../../shared/config.js';
+import { STEP, BAL, LAW, seatPos, run, mult, list, roomOf } from '../../shared/config.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
 export const faith = {
   /** Fieles que caben */
-  get seats() { return BAL.seats + (this.has('open') ? LAW.openSeats : 0); },
+  get seats() { return BAL.seats + (this.has('open') ? LAW.openSeats : 0) + list('seats', this).reduce((a, b) => a + b, 0); },
 
   addFollower(id, name, zeal, mod = {}) {
     const used = this.followers.map((f) => f.seat);

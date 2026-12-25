@@ -1,7 +1,7 @@
 // A4: zonas cerradas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { STATIONS, isLocked, workTarget, useTarget } from '../shared/config.js';
 import { ZONES, OPEN_TIME } from '../shared/features/zones.js';
 

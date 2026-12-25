@@ -1,7 +1,7 @@
 // Lo que las reglas comunes garantizan a la tarea B1 (limpiar la iglesia).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { useTarget, workTarget } from '../shared/config.js';
 
 const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start(); g.goPart('work'); return [g, p]; };

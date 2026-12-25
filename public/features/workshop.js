@@ -2,10 +2,9 @@
 import { ITEMS } from '../../shared/tasks.js';
 import { room } from '../../shared/rooms/index.js';
 import { BENCHES } from '../../shared/features/workshop.js';
-import { ZONES } from '../../shared/features/zones.js';
 import { UPGRADES, owns } from '../../shared/features/upgrades.js';
 
-const SPOTS = { candles: ZONES.candles, ...BENCHES }; // cosa que se compra -> su sitio
+const SPOTS = BENCHES; // cosa que se compra -> su sitio
 const benches = {}, ropes = {}; // lo que se ve comprado y sin comprar
 
 /** Hueco reservado: suelo marcado, cuatro postes y una cuerda */

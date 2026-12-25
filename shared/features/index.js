@@ -15,6 +15,7 @@
 //   skill(p, o, g)    rapidez de ese jugador al trabajar con Espacio; o es lo que trabaja (o.type, o.feature o un visitante)
 //   burn(st, g)       rapidez con que se quema una olla lista        grow(st, g)   rapidez con que crece un huerto
 //   servings(st, g)   raciones que da una olla (1.5 = la mitad más)     stain(g)   rapidez con que salen manchas
+//   seats(g)          no multiplica: sitios de más para fieles
 //   carry(p, g)       platos de comida que caben en la mano (1 = lo normal, 2 = el doble)
 // Precios: g.mod.market multiplica lo que paga la tienda de la plaza (2 = el doble). Ponlo y quítalo tú.
 // Cosas que se trabajan con Espacio en la jornada:
@@ -45,6 +46,7 @@ import veterans from './veterans.js';
 import helpers from './helpers.js';
 import doubt from './doubt.js';
 import zones from './zones.js';
+import repair from './repair.js';
 import temple from './temple.js';
 import town from './town.js';
 import kitchen from './kitchen.js';
@@ -66,7 +68,7 @@ import government from './government.js';
 import roles from './roles.js';
 import upgrades from './upgrades.js';
 
-export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news };
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news };
 export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };

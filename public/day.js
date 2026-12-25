@@ -1,5 +1,5 @@
 // Aspecto de cada parte del día y textos de la noche. Sin gráficos: se puede probar en Node. Archivo de C.
-import { PARTS, COMMANDMENTS, QUESTIONS } from '../shared/config.js';
+import { PARTS, workTime, COMMANDMENTS, QUESTIONS } from '../shared/config.js';
 
 // from -> to: la luz avanza mientras corre el reloj. sun: [x, y, z] del sol o la luna
 const look = (bg, sky, ground, hemi, sunColor, sunPower, sun, altar = 0) => ({ bg, sky, ground, hemi, sunColor, sunPower, sun, altar });
@@ -12,7 +12,7 @@ export const LIGHT = {
 const LOBBY = look('#302047', '#fff1d8', '#6a4d9a', 1.7, '#ffe2b0', 2.3, [-7, 15, 8]);
 
 /** Avance de la parte actual, de 0 a 1 */
-export const progress = (s) => (s?.part ? Math.max(0, Math.min(1, 1 - s.time / PARTS[s.part].time)) : 0);
+export const progress = (s) => (s?.part ? Math.max(0, Math.min(1, 1 - s.time / (s.part === 'work' ? workTime(s) : PARTS[s.part].time))) : 0);
 
 /** Luz que toca ahora: dos aspectos y cuánto mezclar */
 export function lightAt(s) {
@@ -24,7 +24,7 @@ export function lightAt(s) {
 export function todo(s) {
   switch (s.part) {
     case 'dawn': return 'Repartíos las tareas';
-    case 'work': return 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
+    case 'work': return s.day === 1 && s.stations?.some((q) => q.mod?.broken) ? 'Limpiad Rezo, arreglad la cocina y el huerto, y recibid a la gente' : 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
     case 'ritual': return 'Todos junto a la estatua: haced los gestos que pide';
     case 'night': return s.vote ? 'Votad un dogma' : 'Leed el dogma y seguid';
   }

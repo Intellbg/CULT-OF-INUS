@@ -1,16 +1,17 @@
 // Ciclo de días: amanecer -> jornada -> ritual -> noche. Archivo de A.
-import { STEP, BAL, PARTS, run, say } from '../../shared/config.js';
+import { STEP, BAL, PARTS, workTime, run, say } from '../../shared/config.js';
 
 export const days = {
   // lo suelto y lo que se lleva en la mano no pasa al día siguiente; lo guardado en estaciones, sí
   startDay(n) {
     this.day = n; this.items = [];
+    if (n === 1) for (let i = 0; i < BAL.startStains; i++) this.addStain(); // el templo empieza hecho un asco
     for (const p of this.players) this.place(p);
     this.goPart('dawn');
   },
 
   goPart(part) {
-    this.part = part; this.time = PARTS[part].time;
+    this.part = part; this.time = part === 'work' ? workTime(this) : PARTS[part].time;
     for (const p of this.players) p.ready = false;
     this.mod.ritual = null;
     // sin velas, siempre aparece una medio gastada en un cajón: así nunca falta el ritual
@@ -36,7 +37,6 @@ export const days = {
     if (!this.live) return; // una novedad puede terminar la partida
     if (this.part === 'ritual') this.ritualTick();
     if (this.vote) this.voting();
-    if (!this.followers.length) { this.finish('lose', 'Todos los seguidores se han marchado.'); return; }
     const altar = this.stations.find((s) => s.type === 'altar');
     const skip = PARTS[this.part].skip && !this.vote && this.players.every((p) => p.ready);
     // ofrecidas las velas, el ritual ha terminado; si está empezado, se deja acabar

@@ -1,7 +1,7 @@
 // Pruebas de B1: limpiar la iglesia.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { STAIN, STEP, RECIPES, edgeDist, useTarget } from '../shared/config.js';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

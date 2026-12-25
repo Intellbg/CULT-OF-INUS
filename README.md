@@ -10,7 +10,7 @@
 El enlace cambia cada vez y funciona mientras la ventana siga abierta. Puede entrar cualquiera que lo tenga (máximo 4).
 
 ## Objetivo
-Sobrevivir 3 días y llegar a la fe que se pide el último. Pierdes si se van todos los seguidores.
+Empezar sin nadie, aguantar 5 días y llegar a la fe que se pide el último.
 
 Cada día: 🌅 amanecer → ☀️ jornada (4 min) → 🌇 ritual → 🌙 noche. En amanecer y noche, **Enter** cuando estéis listos.
 

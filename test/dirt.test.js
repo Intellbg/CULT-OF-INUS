@@ -1,7 +1,7 @@
 // C5 y B5: suciedad que frena y veteranía. Pruebas añadidas por A al integrar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { stepPlayer } from '../shared/config.js';
 import { DIRT } from '../shared/features/dirt.js';
 import { STAGES, stageOf } from '../shared/features/veterans.js';

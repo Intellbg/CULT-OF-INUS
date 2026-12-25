@@ -1,9 +1,9 @@
 // B6, B7 y C8: gente que reza, pueblo y almacén. Pruebas añadidas por A al integrar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { BAL, ITEMS, SOLIDS, edgeDist, workTarget } from '../shared/config.js';
-import { DESTINY, HOST } from '../shared/features/temple.js';
+import { DESTINY, HOST, orderPrice } from '../shared/features/temple.js';
 import { STALLS, TOWN } from '../shared/features/town.js';
 import { GOODS } from '../shared/features/seeds.js';
 import { STORES } from '../shared/features/storage.js';
@@ -20,27 +20,31 @@ const guest = (want) => { const [g, p] = setup(seeded(3)); let n = null; run(g, 
 const until = (g, f, sec = 40) => { for (let i = 0; i < sec * 30 && !f(); i++) run(g, 0.03); assert.ok(f(), 'no ha pasado a tiempo'); };
 
 test('el anfitrión manda a cada uno a su zona, allí se le atiende y se une', () => {
-  for (const want of DESTINY.filter((id) => id !== 'town')) {
-    const [g, p, n] = guest(want), was = g.followers.length; g.mod.temple.shop = true; g.act(p, `temple:${n.id}-${want}`); until(g, () => n.mod.temple.st === 'there');
+  for (const want of DESTINY) {
+    const [g, p, n] = guest(want), was = g.followers.length; n.mod.temple.order = 'candle'; g.act(p, `temple:${n.id}-${want}`); until(g, () => n.mod.temple.st === 'there');
     if (want === 'kitchen') g.put(g.stations.find((s) => s.type === 'table'), 'meal', p);
-    else { near(p, n); hold(g, p, 4); }
+    else { near(p, n); if (want === 'workshop') p.held = 'candle'; hold(g, p, 4.3); }
     until(g, () => p.mod.promises.length, 2); const q = p.mod.promises[0]; assert.equal(q?.who, n.id, 'al atenderle se le promete algo'); g.act(p, `promises:say-${q.opts[0]}`);
     until(g, () => g.followers.length === was + 1); assert.equal(seen(g, n.id), undefined); assert.equal(g.followers.at(-1).mod.promises.id, q.opts[0]);
   }
 });
 test('si se le manda mal, protesta y vuelve a la entrada; si nadie le hace caso, se va sin castigo', () => {
-  const [g, p, n] = guest('town'), faith = g.faith; g.act(p, `temple:${n.id}-garden`); until(g, () => n.mod.temple.st === 'oops'); until(g, () => n.mod.temple.st === 'wait');
+  const [g, p, n] = guest('school'), faith = g.faith; g.act(p, `temple:${n.id}-garden`); until(g, () => n.mod.temple.st === 'oops'); until(g, () => n.mod.temple.st === 'wait');
   near(p, n); g.act(p, `temple:${n.id}-garden`); assert.equal(n.mod.temple.st, 'wait', 'ya ha estado allí');
   until(g, () => !seen(g, n.id), HOST.wait * 3); assert.ok(g.faith >= faith); assert.equal(g.stats.lost, 0);
 });
-test('a la plaza va quien no es cliente: se marcha sin unirse', () => {
-  const [g, p, n] = guest('town'), was = g.followers.length; g.act(p, `temple:${n.id}-town`); until(g, () => !seen(g, n.id)); assert.equal(g.followers.length, was);
+test('la catequesis convence a la vez a todos los que están sentados', () => {
+  const [g, p, n] = guest('school'); g.act(p, `temple:${n.id}-school`); until(g, () => n.mod.temple.st === 'there');
+  g.mod.temple.next = 0; let m = null; until(g, () => (m ??= g.npcs.find((q) => q !== n && q.mod.temple?.st === 'wait') ?? null)); g.mod.temple.next = 1e9;
+  m.mod.temple.want = 'school'; near(p, m); g.act(p, `temple:${m.id}-school`); until(g, () => m.mod.temple.st === 'there');
+  near(p, n); hold(g, p, 4.3); assert.deepEqual([n, m].map((q) => q.mod.temple.st), ['join', 'join']);
 });
-test('la gente del taller empieza a venir al comprar algo o al juntar monedas; los fieles sueltan alguna', () => {
-  const [g, p, n] = guest('garden'); g.act(p, `temple:${n.id}-workshop`); assert.equal(n.mod.temple.st, 'wait', 'cerrado');
-  assert.equal(g.mod.temple.shop, false); g.money = HOST.rich; run(g, 0.1); g.money = 0; assert.ok(g.mod.temple.shop); g.startDay(2); assert.ok(g.mod.temple.shop);
-  const [h] = setup(seeded(4)); h.players[0].x = 5; h.players[0].z = 6; run(h, 40); assert.ok(h.items.some((i) => i.k === 'coin'));
+test('en el taller se entrega lo que piden: con otra cosa no vale, y pagan más que en la plaza', () => {
+  const [g, p, n] = guest('workshop'); n.mod.temple.order = 'amulet'; g.act(p, `temple:${n.id}-workshop`); until(g, () => n.mod.temple.st === 'there');
+  near(p, n); p.held = 'candle'; hold(g, p, 1); assert.equal(n.mod.temple.st, 'there'); const was = g.money;
+  p.held = 'amulet'; hold(g, p, 1); assert.equal(n.mod.temple.st, 'join'); assert.equal(p.held, null); assert.equal(g.money - was, orderPrice('amulet')); assert.ok(orderPrice('amulet') > ITEMS.amulet.price);
 });
+test('los fieles sueltan alguna moneda', () => { const [h] = setup(seeded(4)); h.players[0].x = 5; h.players[0].z = 6; run(h, 40); assert.ok(h.items.some((i) => i.k === 'coin')); });
 test('en el pueblo se vende lo que tiene precio y se compran nabos', () => {
   const [g, p] = setup(); near(p, STALLS.sell);
   for (const k of ['candle', 'amulet', 'robe']) { const m = g.money; p.held = k; hold(g, p, TOWN.time + 0.1); assert.equal(p.held, null); assert.equal(g.money, m + ITEMS[k].price); }

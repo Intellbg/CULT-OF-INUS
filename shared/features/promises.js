@@ -1,5 +1,5 @@
 // Mentiras que recordar: reglas. Al convencer a alguien se le promete algo, y otro día pregunta qué fue. Tarea B12.
-import { PARTS, STEP } from '../balance.js';
+import { STEP, workTime } from '../balance.js';
 import { place } from '../rooms/index.js';
 
 // para añadir una promesa, una línea más y ya sale
@@ -81,7 +81,7 @@ export default {
       if (q && (q.t -= STEP) <= 0) promise(g, p, q.opts[Math.floor(g.rng() * q.opts.length)]);
     }
     const m = g.mod.promises;
-    if (!m.ask) { if (m.n < PROMISE.at.length && g.time <= PARTS.work.time * PROMISE.at[m.n]) stand(g); return; }
+    if (!m.ask) { if (m.n < PROMISE.at.length && g.time <= workTime(g) * PROMISE.at[m.n]) stand(g); return; }
     const f = asker(g);
     if (!f) m.ask = null; // ha perdido la fe mientras preguntaba
     else if ((m.ask.t -= STEP) <= 0) solve(g, f, false);

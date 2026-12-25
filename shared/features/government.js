@@ -1,5 +1,5 @@
 // El gobierno: reglas. Según los fieles que haya, manda un inspector al templo y ofrece un trato en el ayuntamiento. Tarea B14.
-import { PARTS, STEP } from '../balance.js';
+import { STEP, workTime } from '../balance.js';
 import { place } from '../rooms/index.js';
 import { isMeal } from '../tasks.js';
 import { route } from './helpers.js';
@@ -53,7 +53,7 @@ export default {
   night: reset,
 
   tick(g) {
-    const m = g.mod.government, spent = PARTS.work.time - g.time, many = g.followers.length;
+    const m = g.mod.government, spent = workTime(g) - g.time, many = g.followers.length;
     // si a esa hora aún no hay bastantes fieles, viene en cuanto los haya, siempre que le dé tiempo a esperar
     if (!m.visited && many >= VISIT.followers && spent >= VISIT.at && g.time > VISIT.wait + 10) {
       m.visited = true;

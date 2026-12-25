@@ -1,7 +1,7 @@
 // Pantalla: luz del día y textos de la noche. Archivo de C.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { PARTS, COMMANDMENTS, QUESTIONS } from '../shared/config.js';
 import { LIGHT, lightAt, nightInfo, progress, todo, voters } from '../public/day.js';
 

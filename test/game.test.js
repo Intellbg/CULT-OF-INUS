@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { createServer, parseInput } from '../server/index.js';
 import { BAL, LAW, PARTS } from '../shared/config.js';
 
@@ -75,7 +75,7 @@ test('victoria, derrotas y reinicio', () => {
   g.faith = BAL.dayGoals.at(-1); last(); assert.equal(g.phase, 'win');
   act(g, p, 'start'); assert.deepEqual([g.phase, g.day, g.faith], ['play', 1, 0]);
   last(); assert.equal(g.phase, 'lose'); act(g, p, 'start'); g.goPart('work');
-  g.followers.forEach((f) => { f.zeal = 0.001; }); g.tick(); assert.equal(g.phase, 'lose');
+  g.followers.forEach((f) => { f.zeal = 0.001; }); g.tick(); assert.deepEqual([g.phase, g.followers.length], ['play', 0], 'quedarse sin fieles no acaba la partida');
 });
 test('entradas maliciosas se sanean', () => assert.deepEqual(parseInput({ s: 'x', x: 1e9, z: NaN, a: 'hack' }), { s: 0, x: 1, z: 0, r: false, w: false, a: null }));
 

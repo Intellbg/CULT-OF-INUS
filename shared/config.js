@@ -2,7 +2,8 @@
 // Reúne también los datos: todos importan desde aquí.
 import { STEP, BAL, isOpen } from './balance.js';
 import { run, mult, list } from './features/index.js';
-import { isLocked, fences } from './features/zones.js';
+import { isLocked, isShut, fences } from './features/zones.js';
+import { isBroken } from './features/repair.js';
 import { ROOMS, SOLIDS, crossDoor, roomOf } from './rooms/index.js';
 import { STATIONS, accepts, canTake, canWork, isMeal } from './tasks.js';
 
@@ -11,8 +12,9 @@ export * from './dogmas.js';
 export * from './tasks.js';
 export * from './religion.js';
 export * from './rooms/index.js';
-export { run, mult, BY_NAME } from './features/index.js';
+export { run, mult, list, BY_NAME } from './features/index.js';
 export { isLocked } from './features/zones.js';
+export { isBroken } from './features/repair.js';
 
 // bancos a los dos lados del pasillo: dos filas de 6, y se llenan desde el centro
 const SEATS = [-0.9, 0.9, -2.5, 2.5, -4.1, 4.1];
@@ -53,7 +55,7 @@ export function stepPlayer(p, inp, s) {
   p.x += p.vx * STEP; p.z += p.vz * STEP;
   if (len > 0.15) p.a = Math.atan2(x, z);
   collide(p, BAL.radius, s);
-  crossDoor(p, BAL.radius, x, z);
+  crossDoor(p, BAL.radius, x, z, (id) => isShut(id, s));
   run('move', p, inp, s);
 }
 
@@ -74,7 +76,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stationC = (p, list) => list.map((o) => ({ kind: 'station', o, d: edgeDist(o, p), reach: 1 }));
 
 // estaciones utilizables ahora: ninguna fuera de la jornada
-const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && isOpen(s));
+const usable = (s) => s.stations.filter((st) => !isLocked(st, s) && !isBroken(st) && isOpen(s));
 
 export function useTarget(p, s) {
   const open = isOpen(s);

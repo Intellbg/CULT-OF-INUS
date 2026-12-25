@@ -1,7 +1,7 @@
 // Resumen del día y sonido. Tarea C3.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { PARTS } from '../shared/config.js';
 import view, { SOUNDS, soundFor, summary } from '../public/features/summary.js';
 

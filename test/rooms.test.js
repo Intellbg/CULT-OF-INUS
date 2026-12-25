@@ -1,7 +1,7 @@
 // El mapa de 5 zonas (A6): puertas, raciones de la olla, gente y elecciones.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { BAL, ITEMS, ROOMS, STATIONS, SOLIDS, DOOR, edgeDist, roomOf, stepPlayer } from '../shared/config.js';
 import { FEATURES } from '../shared/features/index.js';
 import { priceOf } from '../shared/features/town.js';
@@ -16,7 +16,7 @@ test('las puertas son las del dibujo y llevan de ida y vuelta; el navegador lo p
   const pairs = new Set();
   for (const r of ROOMS) for (const d of r.doors) {
     pairs.add([r.id, d.to].sort().join('-'));
-    const [g, p] = setup(); Object.assign(p, inside(r, d)); g.mod.zones.open = { yard: true, kitchen: true };
+    const [g, p] = setup(); Object.assign(p, inside(r, d)); g.mod.zones.open = { yard: true, kitchen: true, workshop: true };
     const s = JSON.parse(JSON.stringify(g.snapshot())), me = s.players[0], [x, z] = PUSH[d.side];
     const push = (a, b, until) => { for (let i = 0; i < 60 && roomOf(p).id !== until; i++) { g.input(p, inp(a, b)); g.tick(); stepPlayer(me, inp(a, b), s); assert.ok(Math.hypot(me.x - p.x, me.z - p.z) < 1e-6); } assert.equal(roomOf(p).id, until); };
     push(x, z, d.to); push(d.twin.dx, d.twin.dz, r.id);

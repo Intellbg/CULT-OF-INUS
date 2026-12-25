@@ -5,8 +5,9 @@ export const MAP = { x: 6.5, z: 7.5 }; // medio ancho y medio fondo del templo; 
 export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
 
 export const BAL = {
-  dayGoals: [60, 140, 240],            // fe acumulada que se pide cada día; hay tantos días como metas
-  startFollowers: 3, seats: 12,
+  dayGoals: [40, 100, 180, 290, 420],   // fe acumulada que se pide cada día; hay tantos días como metas
+  dayTimes: [240, 215, 190, 170, 150],  // segundos de jornada de cada día: cada vez menos
+  startStains: 6, seats: 6,             // manchas con que empieza el templo; sitios para fieles (hay más al comprar bancos: upgrades.js)
   walk: 4.4, run: 7, accel: 14, radius: 0.4,
   zealTime: 600, zealLow: 25,           // fe de cada fiel, de 100 a 0: segundos de jornada en vaciarse y desde cuándo avisa
   potServings: 4,                       // raciones que da cada olla
@@ -28,4 +29,6 @@ export const PARTS = {
   night: { icon: '🌙', name: 'Noche', time: 90, skip: true },
 };
 // en la sala se practica todo; en partida, las tareas solo funcionan durante la jornada
+/** Segundos que dura la jornada de hoy */
+export const workTime = (s) => BAL.dayTimes[Math.min(s.day, BAL.dayTimes.length) - 1];
 export const isOpen = (s) => s.phase !== 'play' || s.part === 'work';

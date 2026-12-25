@@ -1,7 +1,8 @@
 // Zonas cerradas: pantalla. Valla de tablones y cartel con el precio; desaparecen al abrir. Tarea A4.
-import { ZONES } from '../../shared/features/zones.js';
+import { DOORS, GATES, ZONES, isShut } from '../../shared/features/zones.js';
 import { costOf } from '../../shared/religion.js';
 
+const planks = []; // tablones de cada puerta cerrada
 const built = {}; // id -> valla ya creada
 
 function fence(M, z) {
@@ -15,6 +16,17 @@ function fence(M, z) {
 export default {
   draw({ s, scene, M, sign }) {
     const m = s.mod.zones;
+    GATES.forEach((q, i) => {
+      if (!planks[i]) {
+        const g = planks[i] = M.box(q.w, 0.06, q.d, '#4a3427', q.x, 0.05, q.z), side = q.d > q.w; // dos tablones cruzados
+        for (const a of [-0.35, 0.35]) { const b = M.box(side ? 0.14 : 2.5, 0.28, side ? 2.5 : 0.14, '#a8693f', 0, 0.75, 0); b.rotation[side ? 'x' : 'z'] = a; g.add(b); }
+        scene.add(g);
+      }
+      const closed = planks[i].visible = isShut(q.id, s);
+      if (!closed) return;
+      const d = DOORS[q.id], cost = costOf(s, d.price), prog = m?.prog[q.id] ?? 0;
+      sign('gate-' + i, `<i>🔒 ${d.icon} <span class="${s.money >= cost ? 'g' : 'r'}">${cost} $</span></i>${prog ? `<div class="bar"><b style="width:${Math.min(100, prog * 100)}%"></b></div>` : ''}`, q.x, 1.5, q.z);
+    });
     for (const [id, z] of Object.entries(ZONES)) {
       if (z.bought) continue;
       if (!built[id]) scene.add(built[id] = fence(M, z));

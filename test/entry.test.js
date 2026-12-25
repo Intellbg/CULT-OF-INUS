@@ -1,7 +1,7 @@
 // A2: votar cómo se entra en la fe.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { BAL, LAW, COMMANDMENTS, STATIONS, MAP, seatPos, edgeDist } from '../shared/config.js';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

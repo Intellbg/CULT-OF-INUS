@@ -1,7 +1,7 @@
 // Fe de los fieles, rezar y dar de comer a la gente
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { STATIONS } from '../shared/config.js';
 import { PRAYER } from '../shared/features/pray.js';
 

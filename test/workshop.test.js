@@ -1,7 +1,7 @@
 // A7: el taller.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { SOLIDS, ITEMS, workTarget } from '../shared/config.js';
 import { BENCHES } from '../shared/features/workshop.js';
 

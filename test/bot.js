@@ -1,8 +1,9 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, edgeDist, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
+import { BAL, edgeDist, isBroken, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
 import { GESTURES, ROUNDS } from '../shared/features/ritual.js';
 import { blocked, route } from '../shared/features/helpers.js';
 import { noRoom } from '../shared/features/temple.js';
+import { DOORS, GATES, isShut } from '../shared/features/zones.js';
 // por qué puerta se sale para llegar antes a cada zona, y cuántas se cruzan
 const WAY = ROOMS.map((from) => {
   const way = { [from.id]: { n: 0 } }, queue = [from.id];
@@ -18,7 +19,7 @@ let s = 0;
 export function bot(p, g, others = []) {
   const inp = { s: ++s, x: 0, z: 0, r: false, w: false, a: null };
   if (g.vote && g.vote.by[p.id] === undefined) { inp.a = 'v0'; return inp; }
-  const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && !isLocked(q, g) && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
+  const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && !isLocked(q, g) && !isBroken(q) && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
   const taken = (o) => others.some((q) => q.goal?.o === o);
   // la gente del anfitrión: adivina siempre a la primera, así que juega mejor que una persona
   const people = (st) => g.npcs.filter((n) => n.mod.temple?.st === st).sort((a, b) => a.mod.temple.t - b.mod.temple.t);
@@ -40,9 +41,11 @@ export function bot(p, g, others = []) {
     case 'turnip': go(st('board', (q) => !q.item), 'use'); go(st('counter', (q) => !q.item), 'use'); break;
     case 'chopped': case 'egg': go(st('pot', (q) => !q.item), 'use'); break;
     case 'wax': go(st('factory', (q) => !q.item), 'use'); go(st('trash'), 'use'); break;
-    case 'candle': if (altar.n < BAL.candlesMax) go(altar, 'use'); break;
+    case 'candle': go(served.find((n) => n.mod.temple.order === 'candle'), 'work'); if (altar.n < BAL.candlesMax) go(altar, 'use'); go(st('trash'), 'use'); break;
     case 'burnt': go(st('trash'), 'use'); break;
     default:
+      go(g.stations.filter((q) => isBroken(q) && !taken(q)).sort((a, b) => d(a, p) - d(b, p))[0], 'work');
+      if (g.money >= DOORS.workshop.price) go(GATES.find((q) => isShut(q.id, g) && !taken(q)), 'work');
       // al final de la jornada, alguna vela para el ritual aunque haya más cosas que hacer
       if (g.part === 'work' && g.time < 90 && altar.n < 2) {
         go(st('factory', (q) => q.item === 'candle'), 'use'); go(st('factory', (q) => q.item === 'wax'), 'work');
@@ -51,21 +54,21 @@ export function bot(p, g, others = []) {
       if (low < (praying ? 90 : 45) && !others.some((q) => q.goal?.mode === 'pray')) go(altar, 'pray');
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
-      go(served.find((n) => ['garden', 'workshop'].includes(n.mod.temple.want) && !taken(n)), 'work');
+      go(served.find((n) => ['garden', 'school'].includes(n.mod.temple.want) && !taken(n)), 'work');
       go(guest, 'host');
       go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
       if (st('pot', (q) => !q.item)) go(st('board', (q) => q.item === 'chopped'), 'use');
       go(st('factory', (q) => q.item === 'candle'), 'use');
       // con comida hecha para rato, mejor velas
       if (st('pot', (q) => !q.item) && !st('pot', (q) => q.item === 'meal') && !st('board', (q) => q.item) && !others.some((q) => ['turnip', 'chopped'].includes(q.held))) go(st('garden', (q) => q.grow <= 0), 'work');
-      if (altar.n < BAL.candlesMax && !st('factory', (q) => q.item) && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
+      if ((altar.n < BAL.candlesMax || served.some((n) => n.mod.temple.order === 'candle')) && !st('factory', (q) => q.item) && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
   }
   p.goal = o && { o, mode };
   if (!o) return inp;
   if (mode === 'host' && d(o, p) < 1.5) { inp.a = `temple:${o.id}-${o.mod.temple.want}`; return inp; }
   if (mode === 'near' && roomOf(p) === roomOf(o) && edgeDist(o, p) < 1) return inp;
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
-  if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
+  if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id) || (t.o.feature === 'repair' && g.stations[t.o.id] === o) || (t.o.feature === 'zones' && t.o.id === o.id))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
   // el camino se vuelve a pensar dos veces por segundo
   const { door } = way(p, o), here = roomOf(p);
   if (p.plan?.o !== o || p.plan.room !== here || (p.plan.t -= 1) <= 0) {

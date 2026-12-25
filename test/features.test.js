@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { FEATURES } from '../shared/features/index.js';
 import { VIEWS, boxes } from '../public/features/index.js';
 

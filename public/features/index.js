@@ -21,6 +21,7 @@ import veterans from './veterans.js';
 import helpers from './helpers.js';
 import doubt from './doubt.js';
 import zones from './zones.js';
+import repair from './repair.js';
 import temple from './temple.js';
 import town from './town.js';
 import kitchen from './kitchen.js';
@@ -44,7 +45,7 @@ import upgrades from './upgrades.js';
 import guide from './guide.js';
 import summary from './summary.js';
 
-export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, temple, town, kitchen, garden, workshop, gods, score, ritual, promises, seeds, soups, government, upgrades, summary, news, miracles, bag, storage };
+export const VIEWS = { team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, gods, score, ritual, promises, seeds, soups, government, upgrades, summary, news, miracles, bag, storage };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

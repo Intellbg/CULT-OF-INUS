@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   STEP, COLORS, BAL, PARTS, ITEMS, COMMANDMENTS, STATIONS, STATION_INFO, RECIPES,
-  ROOMS, DOOR, roomOf, room, isLocked, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
+  ROOMS, DOOR, roomOf, room, isLocked, isBroken, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
 } from '/shared/config.js';
 import * as M from './models.js';
 import { running } from '/shared/features/miracles.js';
@@ -266,7 +266,7 @@ function hud() {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
-    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua anima a los fieles y calma a quien espera</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua anima a los fieles y calma a quien espera</li><li>🔧 Al empezar todo está roto: arregladlo. 🔨 Pagad para abrir el taller: cera → vela → estatua, o para quien la pida. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
@@ -476,6 +476,8 @@ function draw(dt, t) {
     const v = stations[i], u = v.g.userData, info = STATION_INFO[st.type];
     v.g.visible = !isLocked(st, s);
     if (!v.g.visible) { setHTML(v.tag, ''); return; }
+    v.g.rotation.z = isBroken(st) ? 0.12 : 0;
+    if (isBroken(st)) { setHTML(v.tag, ''); return; }
     if (v.k !== st.item) {
       if (v.item) v.g.remove(v.item);
       v.item = st.item ? M.item(st.item) : null; v.k = st.item;

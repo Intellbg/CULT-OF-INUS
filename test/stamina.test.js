@@ -1,7 +1,7 @@
 // C4: energía. Prueba añadida por A al integrar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../server/game.js';
+import { Game } from './ready.js';
 import { BAL, stepPlayer } from '../shared/config.js';
 import { STAMINA } from '../shared/features/stamina.js';
 

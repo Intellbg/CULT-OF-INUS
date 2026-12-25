@@ -3,7 +3,9 @@
 import { STEP } from '../balance.js';
 import { place, room, roomOf } from '../rooms/index.js';
 import ages, { ageOf } from './ages.js';
+import { ITEMS } from '../tasks.js';
 import { owns } from './upgrades.js';
+import { isShut } from './zones.js';
 import { route } from './helpers.js';
 import { offer } from './promises.js';
 import { extraFaith, levelOf } from './roles.js';
@@ -13,11 +15,14 @@ export const HOST = {
   queue: 3, max: 9,                       // cuántas esperan en la entrada y cuántas hay a la vez en todo el mapa
   wait: 60, serve: 70,                    // paciencia en la entrada y en la zona a la que van
   reach: 1.9, walk: 3.6, oops: 2.6,       // distancia para hablarle, velocidad y segundos que protesta
-  faith: 5, gift: 2,                      // fe por atender en el huerto y el taller, y donativo por el recuerdo
+  faith: 5,                               // fe por atender en el huerto, el taller y la catequesis
   money: [2, 4],                          // lo que deja quien ya no cabe en el culto
-  rich: 6,                                // con este dinero empieza a venir gente para el taller, aunque no se haya comprado nada
+  rush: [1, 0.9, 0.8, 0.72, 0.65],        // cada día llega gente más seguido
+  hard: [0, 0.3, 0.55, 0.75, 0.9],        // parte de frases difíciles, cada día
+  order: 1.5,                             // en el taller pagan esto por el precio de la plaza
 };
 // easy: el día 1 solo salen estas; hard: se mezclan desde el día 2, y el último día salen casi siempre
+// school es la catequesis: una esquina de Rezo donde se convence a los que dudan
 export const WANTS = {
   kitchen: {
     easy: [
@@ -47,7 +52,7 @@ export const WANTS = {
       'Mañana ya no me acordaré de vosotros, y sería una pena', 'Que me protejan, sí, pero que quepa en el bolsillo',
     ],
   },
-  town: {
+  school: {
     easy: [
       'Mi cuñado dice que esto es una secta', 'No sé yo si me creo todo esto...',
       '¿Y esto quién lo ha demostrado?', 'A ver, convénceme',
@@ -56,9 +61,9 @@ export const WANTS = {
     ],
     hard: [
       'No duermo desde que vi la factura de la luz', 'He leído los comentarios de internet',
-      'Antes de firmar nada, necesito que me dé el aire', 'Mi horóscopo me ha dicho que no venga',
+      'Antes de firmar nada, quiero ver la letra pequeña', 'Mi horóscopo me ha dicho que no venga',
       'Con ese cuento ya me vendieron una enciclopedia', 'Esa historia me cuesta tragarla',
-      'Me lo creería mejor paseando', 'Seguro que tenéis respuesta para todo. A ver',
+      'Me lo creería mejor con dibujos', 'Seguro que tenéis respuesta para todo. A ver',
     ],
   },
   garden: {
@@ -77,9 +82,8 @@ export const WANTS = {
   },
 };
 export const DESTINY = Object.keys(WANTS);
-// con qué frecuencia quieren ir a cada zona. A la plaza van los que no son clientes: se marchan sin más
-const LIKELY = ['kitchen', 'kitchen', 'garden', 'garden', 'workshop', 'workshop', 'town'];
-const BYE = ['Me voy más tranquilo', 'Mejor me lo pienso. Diez años', 'Al menos hay fuente', 'Pues qué bonita la plaza'];
+// con qué frecuencia quieren ir a cada zona
+const LIKELY = ['kitchen', 'kitchen', 'garden', 'garden', 'workshop', 'workshop', 'school', 'school'];
 // lo que dicen al llegar a una zona que no era
 const WRONG = {
   kitchen: [
@@ -92,10 +96,10 @@ const WRONG = {
     'He tocado algo y se ha caído', 'Tengo cera hasta en las cejas',
     '¿Los milagros los hacéis a mano?', 'Me han dado un martillo. ¿Por qué?',
   ],
-  town: [
-    '¡Si acabo de venir de aquí!', 'Me habéis echado a la calle',
-    'Esto es la plaza. Ya la conocía', 'Un vecino me ha contado su operación',
-    'He dado tres vueltas a la fuente. Nada', 'Ahora sé el precio de todo y no quiero nada',
+  school: [
+    '¿Hay examen? Me voy', 'Yo dudas no tenía. Ahora sí',
+    'Me he dormido y he soñado con un recreo', 'Ya hice la comunión. Dos veces',
+    '¿Me vais a sacar a la pizarra?', 'He copiado los apuntes y no entiendo nada',
   ],
   garden: [
     'Me he comido un nabo crudo. Fatal', 'Tengo tierra hasta en las ideas',
@@ -104,7 +108,8 @@ const WRONG = {
   ],
 };
 // lo que se hace con Espacio junto a la persona, donde no hay sopa ni charla
-const JOBS = { garden: { time: 2.5, verb: 'enseñarle a cosechar' }, workshop: { time: 3, verb: 'hacerle un recuerdo' } };
+// (en el taller hay que llevar en la mano lo que pide: n.mod.temple.order)
+const JOBS = { garden: { time: 2.5, verb: () => 'enseñarle a cosechar' }, workshop: { time: 0.4, verb: (n) => `darle: ${ITEMS[n.mod.temple.order].name}` }, school: { time: 4, verb: () => 'dar catequesis a todos' } };
 
 const DOOR = place('temple', 0, 7.1), ALTAR = place('temple', 0, 1.6);
 const QUEUE = [[0, 4], [-2.2, 4.8], [2.2, 4.8], [-3.6, 5.8], [3.6, 5.8]].map(([x, z]) => place('temple', x, z));
@@ -113,9 +118,10 @@ const SPOTS = {
   kitchen: CHAIRS.map(([x, z]) => place('kitchen', x, z)),
   garden: [[-1, -0.3], [1.2, -0.2], [3.6, 0.6]].map(([x, z]) => place('garden', x, z)),
   workshop: [[-2.4, 0.6], [0, 0.6], [2.4, 0.6]].map(([x, z]) => place('workshop', x, z)),
-  town: [[-1.6, -1.7], [1.6, -1.7], [0, -0.9]].map(([x, z]) => place('town', x, z)),
+  school: [[2.9, 1.3], [4.2, 1.3], [5.5, 1.3]].map(([x, z]) => place('temple', x, z)),
 };
-const HOMES = [-2.8, 3.3, 7.2].map((x) => place('town', x, 2.55)); // delante de cada casa
+/** Nombre y dibujo de cada destino; `room`, la zona del mapa donde está */
+export const placeInfo = (id) => (id === 'school' ? { icon: '📖', name: 'Catequesis', room: 'temple' } : { icon: room(id).icon, name: room(id).name, room: id });
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b'];
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -124,15 +130,17 @@ const mine = (s) => s.npcs.filter((n) => n.mod?.temple);
 const waiting = (s) => mine(s).filter((n) => ['wait', 'there'].includes(n.mod.temple.st));
 const inQueue = (s) => mine(s).filter((n) => ['come', 'wait'].includes(n.mod.temple.st));
 export const isFull = (s) => s.followers.length >= s.seats;
-/** ¿Viene ya gente para el taller? Al comprar algo de allí o al juntar `rich` monedas */
-export const shopOpen = (s) => !!s.mod?.temple?.shop;
+/** Al taller solo viene gente cuando se ha abierto su puerta */
+export const shopOpen = (s) => !isShut('workshop', s);
+/** Lo que pagan en el taller por algo */
+export const orderPrice = (k) => Math.round(ITEMS[k].price * HOST.order);
 const free = (s, id) => SPOTS[id].findIndex((_, i) => !mine(s).some((n) => ['go', 'there', 'oops'].includes(n.mod.temple.st) && n.mod.temple.dest === id && n.mod.temple.seat === i));
 const working = (s) => s.phase === 'play' && s.part === 'work';
 
 /** Quien está en la entrada con una pregunta, lo bastante cerca. Vale para la partida y para la pantalla */
 export const guest = (p, s, extra = 0) => (working(s) ? inQueue(s).filter((n) => n.mod.temple.st === 'wait' && dist(n, p) < HOST.reach + extra).sort((a, b) => dist(a, p) - dist(b, p))[0] ?? null : null);
 /** Por qué no se le puede mandar ahí; '' = sí se puede */
-export const noRoom = (s, n, id) => (id === 'workshop' && !shopOpen(s) ? 'Aún no hay nada' : n.mod.temple.tried.includes(id) ? 'Ya ha estado y no era' : free(s, id) < 0 ? 'Ahora no cabe nadie más' : '');
+export const noRoom = (s, n, id) => (id === 'workshop' && !shopOpen(s) ? 'Está cerrado' : n.mod.temple.tried.includes(id) ? 'Ya ha estado y no era' : free(s, id) < 0 ? 'Ahora no cabe nadie más' : '');
 /** `k` zonas que seguro que no son: una con el rol de Marketing y otra con el poder de la seta */
 export function ruledOut(s, n, k) {
   const list = DESTINY.filter((id) => id !== n.mod.temple.want && !noRoom(s, n, id)), from = n.id % (list.length || 1);
@@ -183,11 +191,12 @@ function queueUp(g, n) {
 function arrive(g) {
   const n = g.addNpc({ ...DOOR, color: any(g, COLORS) }), want = any(g, LIKELY.filter((id) => id !== 'workshop' || shopOpen(g))), { easy, hard } = WANTS[want];
   ages.visitor(n, g);
-  const line = any(g, g.rng() < [0, 0.5, 0.85][Math.min(2, g.day - 1)] ? hard : easy);
+  const line = any(g, g.rng() < HOST.hard[Math.min(HOST.hard.length, g.day) - 1] ? hard : easy);
   n.mod.temple = { st: 'come', want, line, tried: [], dest: '', seat: 0, spot: 0, t: 0, max: 1, prog: 0, say: '', by: 0, path: [], leg: '', to: null };
+  if (want === 'workshop') n.mod.temple.order = any(g, ['candle', ...['amulet', 'robe'].filter((id) => owns(g, id))]);
   patience(n, HOST.wait); queueUp(g, n);
 }
-function leave(g, n, icon, to = DOOR) { n.hungry = false; n.mod.temple.say = icon; go(g, n, 'leave', to); }
+function leave(g, n, icon) { n.hungry = false; n.mod.temple.say = icon; go(g, n, 'leave', DOOR); }
 function pay(g, n) { const [from, to] = HOST.money, v = from + Math.floor(g.rng() * (to - from + 1)); g.money += v; g.emit('coin', n, { v }); leave(g, n, '💰'); }
 /** Bien atendido: vuelve contento al templo. `p`: quién le ha atendido */
 function happy(g, n, p) {
@@ -208,7 +217,6 @@ function reached(g, n) {
   else if (t.st === 'leave') g.npcs = g.npcs.filter((q) => q !== n);
   else if (t.st === 'join') join(g, n);
   else if (t.dest !== t.want) { t.st = 'oops'; t.say = any(g, WRONG[t.dest]); t.oops = HOST.oops; t.tried.push(t.dest); }
-  else if (t.want === 'town') leave(g, n, any(g, BYE), any(g, HOMES)); // entra en una casa y ya está
   else {
     t.st = 'there'; t.prog = 0; patience(n, HOST.serve * (t.calm ? 2 : 1));
     if (t.want === 'kitchen') n.hungry = true;
@@ -224,7 +232,7 @@ function table(g) {
   g.feed(n, g.players.find((p) => p.id === by));
 }
 
-const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0, shop: shopOpen(g) }; };
+const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0 }; };
 
 export default {
   start(g) { g.mod.temple = null; clear(g); },
@@ -235,10 +243,9 @@ export default {
   // extra: turistas que faltan por llegar (events.js)
   tick(g) {
     const m = g.mod.temple;
-    m.shop ||= g.money >= HOST.rich || ['candles', 'amulet', 'robe'].some((id) => owns(g, id));
     if ((m.next -= STEP) <= 0) {
       if (inQueue(g).length < HOST.queue && mine(g).length < HOST.max) {
-        m.next = m.extra > 0 ? 1.5 : (HOST.every[g.players.length] ?? 16) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
+        m.next = m.extra > 0 ? 1.5 : (HOST.every[g.players.length] ?? 16) * (HOST.rush[g.day - 1] ?? 0.65) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
         if (m.extra > 0) m.extra--;
         arrive(g);
       } else m.next = 1;
@@ -264,17 +271,23 @@ export default {
 
   targets(p, s) {
     if (!working(s)) return [];
-    return mine(s).filter((n) => n.mod.temple.st === 'there' && JOBS[n.mod.temple.want])
-      .map((n) => ({ x: n.x, z: n.z, w: 0.5, d: 0.5, feature: 'temple', id: n.id, verb: JOBS[n.mod.temple.want].verb }));
+    return mine(s).filter((n) => n.mod.temple.st === 'there' && JOBS[n.mod.temple.want] && (n.mod.temple.want !== 'workshop' || p.held === n.mod.temple.order))
+      .map((n) => ({ x: n.x, z: n.z, w: 0.5, d: 0.5, feature: 'temple', id: n.id, verb: JOBS[n.mod.temple.want].verb(n) }));
   },
   work(p, o, rate, g) {
     if (o.feature !== 'temple') return;
-    const n = g.npcs.find((q) => q.id === o.id), t = n?.mod.temple;
-    if (t?.st !== 'there' || (t.prog += rate / JOBS[t.want].time) < 1) return;
-    g.addFaith(HOST.faith, n, p);
-    // en el huerto arranca lo que pilla; en el taller deja un donativo
-    if (t.want === 'garden') { g.spawn('turnip', n.x + 0.8, n.z); g.spawn('turnip', n.x - 0.8, n.z); } else { g.money += HOST.gift; g.emit('coin', n, { v: HOST.gift }); }
-    happy(g, n, p);
+    const one = g.npcs.find((q) => q.id === o.id), want = one?.mod.temple?.want;
+    if (one?.mod.temple?.st !== 'there') return;
+    // la catequesis es para todos los que estén sentados
+    const group = want === 'school' ? mine(g).filter((q) => q.mod.temple.st === 'there' && q.mod.temple.want === 'school') : [one];
+    for (const n of group) {
+      const t = n.mod.temple;
+      if ((t.prog += rate / JOBS[want].time) < 1) continue;
+      g.addFaith(HOST.faith, n, p);
+      if (want === 'garden') { g.spawn('turnip', n.x + 0.8, n.z); g.spawn('turnip', n.x - 0.8, n.z); } // arranca lo que pilla
+      if (want === 'workshop') { const v = orderPrice(t.order); p.held = null; g.money += v; g.emit('coin', n, { v }); g.addFaith(ITEMS[t.order].price / 2, n, p); } // cuanto más vale, más fe
+      happy(g, n, p);
+    }
   },
 
   fed(p, n, g) { if (n.mod.temple?.st === 'there') happy(g, n, p); },

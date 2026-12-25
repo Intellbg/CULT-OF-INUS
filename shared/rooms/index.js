@@ -32,11 +32,11 @@ for (const [a, sa, pa, b, sb, pb] of LINKS) {
   p.twin = q; q.twin = p; room(a).doors.push(p); room(b).doors.push(q);
 }
 
-/** Cruza la puerta si se empuja contra ella. dx, dz: hacia dónde se empuja */
-export function crossDoor(o, r, dx, dz) {
+/** Cruza la puerta si se empuja contra ella. dx, dz: hacia dónde se empuja. `shut(zona)`: ¿está cerrada con llave? */
+export function crossDoor(o, r, dx, dz, shut = () => false) {
   const here = roomOf(o), x = o.x - here.x;
   const d = here.doors.find((q) => dx * q.dx + dz * q.dz > 0.3 && Math.abs(q.dx ? o.z - q.z : x - q.x) < DOOR - r / 2 && (q.dx ? x * q.dx > here.hx - r - 0.02 : o.z * q.dz > here.hz - r - 0.02));
-  if (!d) return false;
+  if (!d || shut(d.to)) return false;
   o.x = room(d.to).x + d.twin.x - d.twin.dx * 1.2; o.z = d.twin.z - d.twin.dz * 1.2;
   return true;
 }

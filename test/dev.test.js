@@ -15,5 +15,5 @@ test('con modo de pruebas se recorre la partida entera sin esperar', () => {
   const [g, p] = setup(true); g.act(p, 'dev-money'); for (let i = 0; i < 6; i++) g.act(p, 'dev-faith');
   assert.deepEqual([g.money, g.faith], [20, 300]);
   const seen = []; while (g.live) { seen.push(g.day + g.part); g.act(p, 'dev-next'); }
-  assert.equal(seen.length, 11); assert.equal(g.phase, 'win');
+  assert.equal(seen.length, 19); assert.equal(g.phase, 'win');
 });

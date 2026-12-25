@@ -58,6 +58,7 @@ export function route(g, from, to) {
 
 // ---------- el ayudante ----------
 // h = f.mod.helper: { st: 'work' | 'sleep' | 'chase', t: segundos que faltan, home, goal: mancha, trip, path }
+const chicks = (g, f) => g.chickens.filter((c) => roomOf(c) === roomOf(f)); // solo persigue a los de su zona
 const say = (g, f, e) => g.emit('emote', f, { id: f.id, e });
 // se cambia el sitio del fiel y la pantalla lo lleva andando; aquí solo se espera lo que tarda
 function walkTo(g, f, to) { f.mod.helper.path = route(g, f, to).map((q) => [q.x, q.z]); }
@@ -92,7 +93,7 @@ function clean(g, f) {
     if (g.rng() < failOf(f, g)) {
       const kind = Math.floor(g.rng() * 3);
       if (kind === 0) { h.st = 'sleep'; h.t = HELPERS.sleep; say(g, f, '💤'); return; }
-      if (kind === 1 && g.chickens.length) { h.st = 'chase'; h.t = HELPERS.chase; h.goal = 0; say(g, f, '🐔 ¡Ven aquí!'); return; }
+      if (kind === 1 && chicks(g, f).length) { h.st = 'chase'; h.t = HELPERS.chase; h.goal = 0; say(g, f, '🐔 ¡Ven aquí!'); return; }
       h.trip = true;
     }
   }
@@ -148,9 +149,9 @@ export default {
         if (noise || h.t <= 0) { h.st = 'work'; say(g, f, '❗ ¡Ya voy!'); } // sigue con la misma mancha
         continue;
       }
-      if (h.t <= 0 || !g.chickens.length) { h.path = []; work(h); continue; }
+      if (h.t <= 0 || !chicks(g, f).length) { h.path = []; work(h); continue; }
       if (walking(f)) continue;
-      const c = [...g.chickens].sort((a, b) => dist(a, f) - dist(b, f))[0];
+      const c = chicks(g, f).sort((a, b) => dist(a, f) - dist(b, f))[0];
       walkTo(g, f, beside(f, c));
     }
   },

@@ -1,5 +1,5 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
-import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
+import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, isBroken, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { extraCrop } from '../../shared/features/roles.js';
 import { cleaning } from './cleaning.js';
 
@@ -28,7 +28,7 @@ export const tasks = {
   spend(p) { if (p.more > 0) p.more--; else p.held = null; },
 
   put(st, k, p) {
-    if (!accepts(st, k) || isLocked(st, this)) return false;
+    if (!accepts(st, k) || isLocked(st, this) || isBroken(st)) return false;
     if (st.type === 'altar') st.n++;
     else if (st.type === 'table') (st.mod.dishes ??= []).push({ k, by: p?.id });
     else if (st.type === 'garden') {
@@ -92,7 +92,7 @@ export const tasks = {
     if (!isOpen(this)) return;
     const slow = this.has('nowork') ? LAW.workMult : 1;
     for (const st of this.stations) {
-      if (st.type === 'garden') st.grow = Math.max(0, st.grow - STEP * mult('grow', st, this));
+      if (st.type === 'garden' && !isBroken(st)) st.grow = Math.max(0, st.grow - STEP * mult('grow', st, this));
       if (st.type !== 'pot' || !st.item || st.item === 'burnt') continue;
       const cooking = !isMeal(st.item);
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));

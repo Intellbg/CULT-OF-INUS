@@ -1,6 +1,6 @@
 // Simulación autoritativa: estado y orden de cada tick. Las reglas están en systems/. Archivo de A.
 // No sabe nada de la red: recibe entradas y expone estado.
-import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf } from '../shared/config.js';
+import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf, place as at } from '../shared/config.js';
 import { religion } from './systems/religion.js';
 import { ritual } from './systems/ritual.js';
 import { days } from './systems/days.js';
@@ -39,8 +39,7 @@ export class Game {
     this.items = []; this.visitors = []; this.npcs = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0, mod: {} }));
-    for (let i = 0; i < BAL.startFollowers; i++) this.addFollower(this.id(), this.name(), 85 - i * 18);
-    for (let i = 0; i < BAL.chickens; i++) this.addChicken((this.rng() - 0.5) * 8, 1 + this.rng() * 2);
+    for (let i = 0; i < BAL.chickens; i++) { const c = at('garden', (this.rng() - 0.5) * 8, this.rng()); this.addChicken(c.x, c.z); }
     for (const p of this.players) { this.place(p); p.mod = {}; run('player', p, this); }
     run('start', this);
   }
