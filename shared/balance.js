@@ -12,7 +12,8 @@ export const BAL = {
   potServings: 4,                       // raciones que da cada olla
   gardenGrow: 5, cookTime: 7, burnTime: 18,
   mealFaith: 6, convertFaith: 2, candleFaith: 3.5, leaveFaith: -8, passiveFaith: 0.02,
-  coinValue: 2, candlePrice: 6, candlesMax: 9, ritualRange: 3,
+  coinValue: 1, coinEvery: 30, coinsMax: 5, // cada cuánto se le cae una moneda a algún fiel (con 3 fieles; con más, antes) y cuántas puede haber en Rezo
+  candlePrice: 6, candlesMax: 9, ritualRange: 3,
   chickens: 3, maxChickens: 12, voteTime: 30, idleTime: 12,
   // índice = número de jugadores
   zealByPlayers: [1, 0.6, 0.8, 0.9, 1],

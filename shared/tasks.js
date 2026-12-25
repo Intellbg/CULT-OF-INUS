@@ -9,7 +9,7 @@ export const PLANTS = {
   turnip: { name: 'nabo', icon: '🥕', color: '#e27bd0', seed: 1, grow: 8, gives: 1, again: true, power: { icon: '💪', text: 'Te cansas la mitad' } },
   chili: { name: 'guindilla', icon: '🌶️', color: '#EF5350', seed: 2, grow: 14, gives: 2, power: { icon: '🏃', text: 'Corres un 25% más' } },
   pumpkin: { name: 'calabaza', icon: '🎃', color: '#FFA53D', seed: 3, grow: 20, gives: 2, power: { icon: '🔨', text: 'Trabajas un 50% más rápido' } },
-  mushroom: { name: 'seta', icon: '🍄', color: '#8f6fd8', seed: 3, grow: 16, gives: 2, power: { icon: '👁️', text: 'Ves el carácter de la gente' } },
+  mushroom: { name: 'seta', icon: '🍄', color: '#8f6fd8', seed: 3, grow: 16, gives: 2, power: { icon: '👁️', text: 'Al recibir a alguien, descartas una zona' } },
 };
 export const SOUP_TIME = 60; // segundos que dura un poder; con dos ingredientes iguales, el doble
 /** Qué hay en una parcela: nabos mientras nadie la cambie; null = vacía */

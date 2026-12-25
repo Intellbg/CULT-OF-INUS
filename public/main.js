@@ -35,8 +35,9 @@ function showRoom(r) {
 const PITCH = 50 * Math.PI / 180;
 cam.position.set(0, 40 * Math.sin(PITCH), 40 * Math.cos(PITCH)); cam.lookAt(0, 0, 0);
 function resize() {
-  // cada zona llena la pantalla, dejando sitio arriba para los marcadores (más en las anchas, que llegan debajo de ellos); las pequeñas, sin acercarse demasiado
-  const w = innerWidth, h = innerHeight, a = w / h, H = Math.max(11.5, here.size[1] * 1.13, (here.size[0] + 2) / a, here.size[0] * 0.74), up = H * 0.041;
+  // cada zona llena la pantalla, dejando libres por arriba los píxeles del reloj y por abajo los de la ayuda, sea cual sea la ventana
+  const w = innerWidth, h = innerHeight, a = w / h, TOP = 82, LOW = 12, [sx, sz] = here.size, far = sz / 2 * Math.sin(PITCH) + 1.1, close = sz / 2 * Math.sin(PITCH) + 0.9;
+  const k = h / Math.max(120, h - TOP - LOW), H = Math.max(11.5, (far + close) * k, (sx + 2) / a, sx * 0.74), up = far + TOP * H / h + (H / k - far - close) / 2 - H / 2;
   renderer.setSize(w, h);
   cam.left = -H * a / 2; cam.right = H * a / 2; cam.top = H / 2 + up; cam.bottom = -H / 2 + up; cam.updateProjectionMatrix();
 }

@@ -1,11 +1,13 @@
 // El anfitrión: pantalla. Qué dice cada persona, a dónde mandarla, la mesa grande con sus platos y los gestos de la gente (C18). Los sonidos están en summary.js.
 import { room } from '../../shared/rooms/index.js';
 import { STATIONS } from '../../shared/tasks.js';
+import { pending } from '../../shared/features/promises.js';
 import { roleOf } from '../../shared/features/roles.js';
+import { hasPower } from '../../shared/features/soups.js';
 import { CHAIRS, DESTINY, crowds, guest, noRoom, ruledOut } from '../../shared/features/temple.js';
 
 const NEED = { kitchen: '🍲', workshop: '🎁', garden: '🌱' };
-const HINT = { kitchen: 'Comer', workshop: 'Llevarse algo', town: 'Que le convenzan', garden: 'Ayudar' };
+const HINT = { kitchen: 'Comer', workshop: 'Llevarse algo', town: 'Que le dé el aire', garden: 'Ayudar' };
 const at = STATIONS.findIndex((st) => st.type === 'table'), TABLE = STATIONS[at];
 let plates = [], shown = '';
 
@@ -67,7 +69,7 @@ export default {
     if (!t) return '';
     if (t.st === 'oops') return `<div class="bub"><small>💢 ${t.say}</small></div>`;
     if (eating.has(n.id)) return '<div class="bub"><small>😋 ¡Ñam, ñam!</small></div>';
-    if (['leave', 'join', 'come'].includes(t.st)) return t.say ? `<span style="font-size:22px">${t.say}</span>` : '';
+    if (['leave', 'join', 'come'].includes(t.st)) return t.say.length > 3 ? `<div class="bub"><small>${t.say}</small></div>` : t.say ? `<span style="font-size:22px">${t.say}</span>` : '';
     if (t.st === 'go') return '';
     // la barra solo sale cuando empieza a correr prisa
     const left = t.t / t.max, bar = t.prog > 0 ? [t.prog, '#56D6A0'] : left < 0.5 ? [left, left < 0.25 ? '#EF5350' : '#FFC857'] : null;
@@ -79,11 +81,11 @@ export default {
 
   menu(s, me) {
     const n = guest(me, s);
-    if (!n) return null;
-    const out = roleOf(me) === 'marketing' ? ruledOut(n) : '';
+    if (!n || pending(me, s)) return null; // primero, lo que tenga que prometer
+    const out = ruledOut(s, n, (roleOf(me) === 'marketing' ? 1 : 0) + (hasPower(me, 'mushroom') ? 1 : 0));
     return {
       title: `«${n.mod.temple.line}»`, text: `¿Adónde mandas a ${n.name}?`,
-      options: DESTINY.map((id) => ({ id: `${n.id}-${id}`, icon: room(id).icon, name: room(id).name, text: HINT[id], off: noRoom(s, n, id) || (id === out ? 'Tu olfato dice que no' : '') })),
+      options: DESTINY.map((id) => ({ id: `${n.id}-${id}`, icon: room(id).icon, name: room(id).name, text: HINT[id], off: noRoom(s, n, id) || (out.includes(id) ? 'Tu olfato dice que no' : '') })),
     };
   },
 

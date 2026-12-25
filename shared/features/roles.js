@@ -6,12 +6,12 @@ import { EFFECT, hasPower } from './soups.js';
 export const ROLES = {
   leader: { icon: '👑', name: 'Líder', text: 'Rezas el doble de fuerte' },
   logistics: { icon: '📦', name: 'Logística', text: 'Corres un 15% más' },
-  marketing: { icon: '📣', name: 'Marketing', text: 'Ves el carácter de la gente y descartas una zona' },
+  marketing: { icon: '📣', name: 'Marketing', text: 'Al recibir a alguien, descartas una zona que no es' },
   janitor: { icon: '🧹', name: 'Conserje', text: 'Limpias las manchas el triple de rápido' },
 };
 // levels: lo que da cada nivel; para el segundo hace falta el primero
 export const SKILLS = {
-  talk: { icon: '🗣️', name: 'Labia', levels: ['Atiendes a la gente en el huerto y el taller el doble de rápido', 'Si fallas la frase, tienes un segundo intento'] },
+  talk: { icon: '🗣️', name: 'Labia', levels: ['Atiendes a la gente en el huerto y el taller el doble de rápido', 'Quien recibes tú espera el doble en su zona'] },
   legs: { icon: '🦵', name: 'Piernas', levels: ['Te cansas la mitad', 'Andas y corres un 15% más'] },
   hands: { icon: '🧑‍🍳', name: 'Manos', levels: ['Trabajas un 30% más rápido', 'Cosechas 1 más de cada parcela'] },
   zeal: { icon: '🙏', name: 'Fervor', levels: ['Rezas un 50% más fuerte', 'Cada persona que convences da 3 de fe más'] },

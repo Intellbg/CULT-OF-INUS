@@ -57,7 +57,9 @@ export const tasks = {
   feed(f, p) {
     f.hungry = false; this.stats.meals++;
     this.addFaith(BAL.mealFaith, f, p); run('fed', p, f, this);
-    this.spawn('coin', f.x + (this.rng() - 0.5), f.z - 1.3);
+    // delante; si ahí hay un mueble, detrás: encima de la mesa nadie la alcanza
+    const x = f.x + this.rng() - 0.5, back = this.stations.some((s) => edgeDist(s, { x, z: f.z - 1.3 }) < 0.4);
+    this.spawn('coin', x, f.z + (back ? 0.8 : -1.3));
   },
 
   work() {

@@ -36,7 +36,7 @@ export const asker = (s) => (working(s) && s.mod.promises?.ask && s.followers.fi
 export const canAnswer = (p, s, extra = 0) => { const f = asker(s); return !!f && dist(f, p) < PROMISE.reach + extra; };
 
 function promise(g, p, i) {
-  const { who } = p.mod.promises.shift(), f = g.followers.find((q) => q.id === who);
+  const { who } = p.mod.promises.shift(), f = [...g.followers, ...g.npcs].find((q) => q.id === who); // aún puede ir de camino al templo
   if (!f) return; // ya se ha marchado
   f.mod.promises = { id: i, day: g.day, asked: false };
   g.emit('promise', f, { n: f.name, i }); // se anuncia una vez, a todos

@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../server/game.js';
 import { BAL, ITEMS, SOLIDS, edgeDist, workTarget } from '../shared/config.js';
-import { meet } from '../shared/features/talk.js';
 import { DESTINY, HOST } from '../shared/features/temple.js';
 import { STALLS, TOWN } from '../shared/features/town.js';
 import { GOODS } from '../shared/features/seeds.js';
@@ -21,12 +20,12 @@ const guest = (want) => { const [g, p] = setup(seeded(3)); let n = null; run(g, 
 const until = (g, f, sec = 40) => { for (let i = 0; i < sec * 30 && !f(); i++) run(g, 0.03); assert.ok(f(), 'no ha pasado a tiempo'); };
 
 test('el anfitrión manda a cada uno a su zona, allí se le atiende y se une', () => {
-  for (const want of DESTINY) {
-    const [g, p, n] = guest(want), was = g.followers.length; g.act(p, `temple:${n.id}-${want}`); until(g, () => n.mod.temple.st === 'there');
+  for (const want of DESTINY.filter((id) => id !== 'town')) {
+    const [g, p, n] = guest(want), was = g.followers.length; g.mod.temple.shop = true; g.act(p, `temple:${n.id}-${want}`); until(g, () => n.mod.temple.st === 'there');
     if (want === 'kitchen') g.put(g.stations.find((s) => s.type === 'table'), 'meal', p);
-    else if (want === 'town') { near(p, n); g.act(p, `talk:${n.id}-${n.mod.talk.lines.findIndex((l) => l.kind === n.mod.talk.kind)}`); }
     else { near(p, n); hold(g, p, 4); }
-    until(g, () => g.followers.length === was + 1); assert.equal(seen(g, n.id), undefined);
+    const q = p.mod.promises[0]; assert.equal(q?.who, n.id, 'al atenderle se le promete algo'); g.act(p, `promises:say-${q.opts[0]}`);
+    until(g, () => g.followers.length === was + 1); assert.equal(seen(g, n.id), undefined); assert.equal(g.followers.at(-1).mod.promises.id, q.opts[0]);
   }
 });
 test('si se le manda mal, protesta y vuelve a la entrada; si nadie le hace caso, se va sin castigo', () => {
@@ -34,9 +33,13 @@ test('si se le manda mal, protesta y vuelve a la entrada; si nadie le hace caso,
   near(p, n); g.act(p, `temple:${n.id}-garden`); assert.equal(n.mod.temple.st, 'wait', 'ya ha estado allí');
   until(g, () => !seen(g, n.id), HOST.wait * 3); assert.ok(g.faith >= faith); assert.equal(g.stats.lost, 0);
 });
-test('la frase de su carácter convence y otra le ofende', () => {
-  const tell = (good) => { const [g, p] = setup(), n = g.addNpc({ x: 3, z: 1 }); meet(g, n); n.mod.talk.on = true; near(p, n); const was = g.followers.length; g.act(p, `talk:${n.id}-${n.mod.talk.lines.findIndex((l) => (l.kind === n.mod.talk.kind) === good)}`); return g.followers.length - was; };
-  assert.deepEqual([tell(true), tell(false)], [1, 0]);
+test('a la plaza va quien no es cliente: se marcha sin unirse', () => {
+  const [g, p, n] = guest('town'), was = g.followers.length; g.act(p, `temple:${n.id}-town`); until(g, () => !seen(g, n.id)); assert.equal(g.followers.length, was);
+});
+test('la gente del taller empieza a venir al comprar algo o al juntar monedas; los fieles sueltan alguna', () => {
+  const [g, p, n] = guest('garden'); g.act(p, `temple:${n.id}-workshop`); assert.equal(n.mod.temple.st, 'wait', 'cerrado');
+  assert.equal(g.mod.temple.shop, false); g.money = HOST.rich; run(g, 0.1); g.money = 0; assert.ok(g.mod.temple.shop); g.startDay(2); assert.ok(g.mod.temple.shop);
+  const [h] = setup(seeded(4)); h.players[0].x = 5; h.players[0].z = 6; run(h, 40); assert.ok(h.items.some((i) => i.k === 'coin'));
 });
 test('en el pueblo se vende lo que tiene precio y se compran nabos', () => {
   const [g, p] = setup(); near(p, STALLS.sell);

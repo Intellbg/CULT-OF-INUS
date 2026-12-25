@@ -1,6 +1,6 @@
 // Fe, seguidores y visitantes. Archivo de A.
 import { credit } from '../../shared/features/score.js';
-import { STEP, BAL, LAW, seatPos, run, mult } from '../../shared/config.js';
+import { STEP, BAL, LAW, seatPos, run, mult, roomOf } from '../../shared/config.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -54,6 +54,13 @@ export const faith = {
   community() {
     // cleanMult lo pone B: 1 = iglesia limpia, menos cuanto más sucia
     this.addFaith((this.followers.reduce((n, f) => n + mult('faith', f, this), 0) * BAL.passiveFaith * (this.cleanMult?.() ?? 1) + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
+
+    // de vez en cuando, a un fiel se le cae una moneda
+    if ((this.coinT -= STEP * (0.5 + this.followers.length / 6)) <= 0) {
+      this.coinT = BAL.coinEvery;
+      const f = this.followers[Math.floor(this.rng() * this.followers.length)];
+      if (f && this.items.filter((i) => i.k === 'coin' && roomOf(i).id === 'temple').length < BAL.coinsMax) this.spawn('coin', f.x + this.rng() - 0.5, f.z + 0.7);
+    }
 
     // muy despacio: con rezar un rato cada día basta. La gente nueva entra por el anfitrión (features/temple.js)
     const rate = 100 / BAL.zealTime * (BAL.zealByPlayers[this.players.length] ?? 1);

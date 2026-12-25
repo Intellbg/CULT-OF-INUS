@@ -52,7 +52,7 @@ export function bot(p, g, others = []) {
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
       go(served.find((n) => ['garden', 'workshop'].includes(n.mod.temple.want) && !taken(n)), 'work');
-      go(served.find((n) => n.mod.talk?.on && !taken(n)), 'talk'); go(guest, 'host');
+      go(guest, 'host');
       go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
       if (st('pot', (q) => !q.item)) go(st('board', (q) => q.item === 'chopped'), 'use');
       go(st('factory', (q) => q.item === 'candle'), 'use');
@@ -62,10 +62,7 @@ export function bot(p, g, others = []) {
   }
   p.goal = o && { o, mode };
   if (!o) return inp;
-  if ((mode === 'host' || mode === 'talk') && d(o, p) < 1.5) {
-    inp.a = mode === 'host' ? `temple:${o.id}-${o.mod.temple.want}` : `talk:${o.id}-${o.mod.talk.lines.findIndex((l) => l.kind === o.mod.talk.kind)}`;
-    return inp;
-  }
+  if (mode === 'host' && d(o, p) < 1.5) { inp.a = `temple:${o.id}-${o.mod.temple.want}`; return inp; }
   if (mode === 'near' && roomOf(p) === roomOf(o) && edgeDist(o, p) < 1) return inp;
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
   if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }

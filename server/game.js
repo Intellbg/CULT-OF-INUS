@@ -35,7 +35,7 @@ export class Game {
 
   reset(phase) {
     this.phase = phase; this.mod = {}; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
-    this.laws = []; this.vote = null; this.breedT = 8;
+    this.laws = []; this.vote = null; this.breedT = 8; this.coinT = BAL.coinEvery / 2;
     this.items = []; this.visitors = []; this.npcs = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0, mod: {} }));
