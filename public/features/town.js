@@ -1,25 +1,12 @@
-// El pueblo: pantalla. Tiendas con sus carteles, ayuntamiento, casas con gente que pide comida y fuente. Tareas B7 y B11.
+// El pueblo: pantalla. Tiendas con sus carteles, ayuntamiento, casas y fuente. Tareas B7 y B17.
 import { ITEMS } from '../../shared/tasks.js';
 import { place, room } from '../../shared/rooms/index.js';
-import { HOME, STALLS, priceOf } from '../../shared/features/town.js';
+import { STALLS, priceOf } from '../../shared/features/town.js';
 
 const HALL = place('town', -6.7, 0.9);
 const goods = (s) => Object.keys(ITEMS).filter((k) => ITEMS[k].price).map((k) => `${ITEMS[k].icon} ${priceOf(k, s)}$`).join(' · ');
 
 export default {
-  npc(n) {
-    const h = n.mod?.home;
-    if (!h) return '';
-    if (h.icon) return `<div class="bub">${h.icon}</div>`;
-    return `<div class="bub">${n.hungry ? '🍲' : '💬'}</div><div class="bar"><b style="width:${Math.max(0, Math.round(h.t / HOME.wait * 100))}%"></b></div>`;
-  },
-
-  // se ve desde cualquier zona: si no, nadie sabría que hay que ir
-  hud(s) {
-    const n = s.phase === 'play' && s.part === 'work' ? s.npcs.filter((q) => q.mod?.home && q.hungry).length : 0;
-    return n ? `🏪 ${n === 1 ? 'Alguien pide' : `${n} piden`} 🍲 en la Plaza` : '';
-  },
-
   build(g, M) {
     // edificios: medidas iguales a las de `solids`, en shared/rooms/town.js
     const house = (x, z, w, h, d, wall, roof) => {

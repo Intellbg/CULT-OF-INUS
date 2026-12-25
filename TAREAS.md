@@ -22,7 +22,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **A17. Base de la fase 4.** Frases de C, monedas de los fieles, el taller llega después, plaza sencilla, mentiras para cualquiera que se una y el mapa separado del reloj.
 
 ## B
-- [ ] **B17. Plaza tranquila** (`town`). Los vecinos dejan de salir a pedir sopa: fuera `HOME`, `HOUSES` y su aviso. Después, borra `talk`, que ya no lo usa nadie. *Prueba: pasa un minuto en la plaza y mira que nadie pida nada.*
+- [x] **B17. Plaza tranquila** (`town`). Los vecinos dejan de salir a pedir sopa: fuera `HOME`, `HOUSES` y su aviso. Después, borra `talk`, que ya no lo usa nadie. *Prueba: pasa un minuto en la plaza y mira que nadie pida nada.*
 
 ## C
 - [ ] **C19. Edades que se distinguen** (`ages`). Joven y viejo, reconocibles de un vistazo y con capucha. *Prueba: junta en Rezo a uno de cada edad.*

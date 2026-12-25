@@ -3,6 +3,12 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · B17 (plaza tranquila): terminada, sin probar
+
+- Nadie sale ya de las casas a pedir sopa, y no queda su aviso. Los vecinos solo pasean y la tienda sigue comprando.
+- Borrado `talk` (reglas y pantalla) y su línea en los dos `index.js`. No queda nada que lo importe.
+- **A:** en `shared/rooms/town.js`, el comentario de los edificios todavía nombra `HOUSES`. Es solo texto y no es nuestro archivo.
+
 ## 2026-12-25 · B16 (más frases): terminada, sin probar
 
 - 16 frases por zona (8 fáciles y 8 liosas) y 6 protestas por zona. Solo se han tocado `WANTS` y `WRONG`.
