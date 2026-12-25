@@ -21,7 +21,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **A16. Revisar el anfitrión.** Pruebas y bots con las reglas nuevas, la fe que baja despacio y fuera el código que ya no se usa.
 
 ## B
-- [ ] **B16. Más frases** (`temple`). De 7 a 16 por zona, y 6 protestas por zona. *Prueba: recibe a diez personas y mira si se repite alguna.*
+- [x] **B16. Más frases** (`temple`). De 7 a 16 por zona, y 6 protestas por zona. *Prueba: recibe a diez personas y mira si se repite alguna.*
 
 ## C
 - [ ] **C18. Que se note** (`summary`). Sonidos y gestos de la gente del anfitrión. *Prueba: con el sonido puesto, manda a alguien mal y luego bien.*

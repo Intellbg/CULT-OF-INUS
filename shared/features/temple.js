@@ -16,22 +16,86 @@ export const HOST = {
 };
 // easy: el día 1 solo salen estas; hard: se mezclan desde el día 2, y el último día salen casi siempre
 export const WANTS = {
-  kitchen: { easy: ['Qué bien huele aquí...', '¿A qué hora se cena en esta religión?', 'Llevo desde ayer con una galleta', 'Me ruge algo, y no es la fe'],
-    hard: ['Mi médico dice que me falta algo dentro', 'Siento un vacío, justo aquí, debajo de las costillas', 'Busco algo caliente en esta vida'] },
-  workshop: { easy: ['Mi abuela tenía un collar igualito', '¿Vendéis imanes de nevera?', 'Si no me llevo un recuerdo, nadie me cree', 'Quiero algo que brille'],
-    hard: ['Necesito algo a lo que agarrarme', 'Quiero llevar la fe siempre encima', 'He venido con las manos vacías, y así no me voy'] },
-  town: { easy: ['Mi cuñado dice que esto es una secta', 'No sé yo si me creo todo esto...', '¿Y esto quién lo ha demostrado?', 'A ver, convénceme'],
-    hard: ['No duermo desde que vi la factura de la luz', 'He leído los comentarios de internet', 'Antes de firmar nada, necesito que me dé el aire'] },
-  garden: { easy: ['Necesito sentirme útil', 'Me aburro. Dadme algo que hacer', 'Tengo buena mano con las plantas', 'En casa no me dejan ni regar'],
-    hard: ['Quiero echar raíces en algún sitio', 'Siento que no crezco como persona', 'Vengo a ensuciarme las manos por la causa'] },
+  kitchen: {
+    easy: [
+      'Qué bien huele aquí...', '¿A qué hora se cena en esta religión?',
+      'Llevo desde ayer con una galleta', 'Me ruge algo, y no es la fe',
+      '¿Es verdad que dais de comer?', 'Con el estómago vacío no me concentro',
+      'Me he saltado el desayuno por venir', '¿Eso que lleváis es una cuchara?',
+    ],
+    hard: [
+      'Mi médico dice que me falta algo dentro', 'Siento un vacío, justo aquí, debajo de las costillas',
+      'Busco algo caliente en esta vida', 'Tengo un hueco que nadie sabe llenar',
+      'Me tragaría cualquier cosa que me contarais', 'Vengo a que me calentéis, y no la cabeza',
+      'Mi abuela me ve muy flaco de espíritu. Y de lo demás', 'En mi antigua secta ponían pan y todo',
+    ],
+  },
+  workshop: {
+    easy: [
+      'Mi abuela tenía un collar igualito', '¿Vendéis imanes de nevera?',
+      'Si no me llevo un recuerdo, nadie me cree', 'Quiero algo que brille',
+      '¿Tenéis tienda de regalos?', 'Busco un detalle para mi suegra',
+      'Colecciono amuletos. Me faltan tres', '¿Hay camisetas con vuestro dios?',
+    ],
+    hard: [
+      'Necesito algo a lo que agarrarme', 'Quiero llevar la fe siempre encima',
+      'He venido con las manos vacías, y así no me voy', 'Creer está bien, pero me gusta poder tocarlo',
+      'Lo mío con la fe tiene que verse desde lejos', 'Me falta algo aquí, a la altura del cuello',
+      'Mañana ya no me acordaré de vosotros, y sería una pena', 'Que me protejan, sí, pero que quepa en el bolsillo',
+    ],
+  },
+  town: {
+    easy: [
+      'Mi cuñado dice que esto es una secta', 'No sé yo si me creo todo esto...',
+      '¿Y esto quién lo ha demostrado?', 'A ver, convénceme',
+      'Esto me huele a timo', '¿Y por qué vuestro dios y no otro?',
+      'Tengo muchas preguntas. Muchas', 'Solo he entrado a mirar',
+    ],
+    hard: [
+      'No duermo desde que vi la factura de la luz', 'He leído los comentarios de internet',
+      'Antes de firmar nada, necesito que me dé el aire', 'Mi horóscopo me ha dicho que no venga',
+      'Con ese cuento ya me vendieron una enciclopedia', 'Esa historia me cuesta tragarla',
+      'Me lo creería mejor paseando', 'Seguro que tenéis respuesta para todo. A ver',
+    ],
+  },
+  garden: {
+    easy: [
+      'Necesito sentirme útil', 'Me aburro. Dadme algo que hacer',
+      'Tengo buena mano con las plantas', 'En casa no me dejan ni regar',
+      '¿Necesitáis que os echen una mano?', 'Me he traído mis propios guantes',
+      'Hablo con mis geranios. Me contestan', 'Me he jubilado y no sé estarme quieto',
+    ],
+    hard: [
+      'Quiero echar raíces en algún sitio', 'Siento que no crezco como persona',
+      'Vengo a ensuciarme las manos por la causa', 'Lo que se siembra se recoge, ¿no?',
+      'Me paso el día entre cuatro paredes y me estoy secando', 'Mi vida necesita un buen abono',
+      'Quiero ver brotar algo bueno, para variar', 'Me han dejado plantado. Otra vez',
+    ],
+  },
 };
 export const DESTINY = Object.keys(WANTS);
 // lo que dicen al llegar a una zona que no era
 const WRONG = {
-  kitchen: ['¿Una olla? ¿Me vais a cocer?', 'Yo no he pedido el menú del día', 'Huele a trampa. Y a cebolla'],
-  workshop: ['¿Y cuánto cuesta esto en la fábrica?', '¿Aquí se trabaja? Me voy', 'He tocado algo y se ha caído'],
-  town: ['¡Si acabo de venir de aquí!', 'Me habéis echado a la calle', 'Esto es la plaza. Ya la conocía'],
-  garden: ['Me he comido un nabo crudo. Fatal', 'Tengo tierra hasta en las ideas', 'Una lombriz me ha mirado mal'],
+  kitchen: [
+    '¿Una olla? ¿Me vais a cocer?', 'Yo no he pedido el menú del día',
+    'Huele a trampa. Y a cebolla', 'He venido cenado. Dos veces',
+    'El cocinero me mira como a un ingrediente', '¿Aquí se reza o se friega?',
+  ],
+  workshop: [
+    '¿Y cuánto cuesta esto en la fábrica?', '¿Aquí se trabaja? Me voy',
+    'He tocado algo y se ha caído', 'Tengo cera hasta en las cejas',
+    '¿Los milagros los hacéis a mano?', 'Me han dado un martillo. ¿Por qué?',
+  ],
+  town: [
+    '¡Si acabo de venir de aquí!', 'Me habéis echado a la calle',
+    'Esto es la plaza. Ya la conocía', 'Un vecino me ha contado su operación',
+    'He dado tres vueltas a la fuente. Nada', 'Ahora sé el precio de todo y no quiero nada',
+  ],
+  garden: [
+    'Me he comido un nabo crudo. Fatal', 'Tengo tierra hasta en las ideas',
+    'Una lombriz me ha mirado mal', 'Estos zapatos eran nuevos',
+    'He regado algo que no era una planta', 'Soy alérgico al campo. A todo el campo',
+  ],
 };
 // lo que se hace con Espacio junto a la persona, donde no hay sopa ni charla
 const JOBS = { garden: { time: 2.5, verb: 'enseñarle a cosechar' }, workshop: { time: 3, verb: 'hacerle un recuerdo' } };
