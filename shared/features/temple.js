@@ -141,7 +141,7 @@ function table(g) {
   if (!dishes.length) return;
   const n = mine(g).filter((q) => q.hungry).sort((a, b) => a.mod.temple.t - b.mod.temple.t)[0];
   if (!n) return;
-  const { by } = dishes.shift();
+  const { by } = dishes.shift(); // fuera del find: si no, gasta un plato por jugador
   g.feed(n, g.players.find((p) => p.id === by));
 }
 

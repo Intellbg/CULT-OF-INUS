@@ -2,6 +2,16 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · Anfitrión: arreglada la mesa del comedor, traed lo último antes de jugar juntos
+
+### Para B
+1. **Hemos tocado tu archivo**, `shared/features/temple.js`, solo la función `table`. Con 2 o más jugadores, la partida se cortaba si el segundo dejaba una sopa en la mesa y había alguien sentado con hambre; con varios platos, desaparecían de más. Con un jugador no pasaba. Comprobado con partidas simuladas de 1, 2 y 3 jugadores.
+2. **Cocina nueva:** pasa las pruebas del mapa. **Modelos por edad:** el código está bien. Falta ver las dos cosas en pantalla.
+
+### Para A
+1. **`npm test` con lo de B, antes de este arreglo:** pasan 79 y fallan 21. Las que hemos mirado esperan las reglas antiguas. `people.test.js` no arranca porque importa `PRAY` de `temple.js`, que ya no existe.
+2. **Los bots** no conocen el anfitrión: 0 victorias de 12 con cualquier número de jugadores. De momento no sirven para medir la dificultad.
+
 ## 2026-12-24 · Visto: fase 2 terminada, toca jugar
 
 C ha leído la revisión de C14 a C17. Sin tareas pendientes: lo siguiente es jugar los 3 días y apuntar lo que pase.
