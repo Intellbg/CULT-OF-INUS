@@ -63,7 +63,7 @@ Ejemplo completo: la duda, en `shared/features/doubt.js` y `public/features/doub
 Errores típicos:
 - Usar azar o datos que solo tiene el servidor en `speed` o `move`: el jugador da tirones.
 - Importar `BAL` desde `config.js` en una novedad: usa `../balance.js`.
-- Crear visitantes con `visitors.push`: usa `this.addVisitor(...)`.
+- Crear gente con `npcs.push`: usa `this.addNpc(...)`.
 - Meter el nombre de un jugador o de la religión en HTML: usa `textContent` o `esc()`.
 - Escribir «la Rana»: usa `say('{Dios}...', s)`.
 - Arreglar de paso cosas de otros. Apúntalas en `mensajes/`.

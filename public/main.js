@@ -435,7 +435,7 @@ function draw(dt, t) {
   const show = !!running(s), close = s.followers.map((f) => [Math.hypot(f.x - sim.x, f.z - sim.z), f]).sort((a, b) => a[0] - b[0])[0];
   for (const f of s.followers) {
     const e = npc(f, false), by = close[1] === f && close[0] < 1.4;
-    label(e, show ? '' : html('follower', f, s, by) + (f.zeal < BAL.zealLow ? '<div class="bub"><small>😕 Se lo está pensando</small></div>' : ''), 2);
+    label(e, show ? '' : html('follower', f, s, by) + (f.zeal < BAL.zealLow ? '<div class="bub"><small>😕</small></div>' : ''), 2);
   }
 
   for (const n of s.npcs) {
@@ -495,7 +495,7 @@ function draw(dt, t) {
     setHTML(v.tag, h); project(v.tag, st.x, y, st.z);
   });
 
-  const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.kind === 'stain' ? 0.85 : tg.o.w ? Math.max(tg.o.w, tg.o.d) * 0.72 : 0.5) + Math.sin(t * 6) * 0.03); } };
+  const place = (r, tg) => { r.visible = !!tg; if (tg) { r.position.x = tg.o.x; r.position.z = tg.o.z; r.scale.setScalar((tg.kind === 'stain' ? 0.85 : tg.o.w ? Math.min(1.45, Math.max(tg.o.w, tg.o.d) * 0.72) : 0.5) + Math.sin(t * 6) * 0.03); } };
   place(useRing, use); place(workRing, work);
   const hints = [], main = mainTarget(m, s)?.mode, key = (mode, k) => (main === mode ? '🖱️' : k); // el clic hace una de las dos cosas; la otra, con su tecla
   if (use) {

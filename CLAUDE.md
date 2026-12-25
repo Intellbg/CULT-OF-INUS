@@ -35,7 +35,7 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - La religión (nombre, símbolo, tipo de fe) está en `shared/religion.js` y en `g.religion`. En los textos, `say('{Dios} ...', s)`; nunca «la Rana».
 - Lo que se guarda en `mod` (partida, jugador, fiel, visitante, persona o mueble) llega solo a la pantalla: no hay que tocar `snapshot()`.
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
-- Los visitantes se crean con `this.addVisitor({ x, z, wait })`, nunca con `visitors.push`: si no, les falta `mod`.
+- La gente nueva entra por el anfitrión, `shared/features/temple.js`: `n.mod.temple.st` dice en qué paso va cada persona, y ella sola cruza de una zona a otra. Se crea con `this.addNpc(...)`.
 
 ## Mapa (`shared/rooms/`)
 - Cinco zonas, cada una con su `size`, separadas `GAP` metros en el mismo mundo. No hay campo «zona»: la dice la posición, con `roomOf(o)`; sus medidas son `hx` y `hz`. El templo es la zona del (0, 0) y `MAP` son sus medidas: asientos, visitantes y manchas usan sus coordenadas.
@@ -49,13 +49,14 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y pantalla de noche.
 - `public/day.js`: colores de luz (`LIGHT`), qué hacer ahora (`todo`) y datos de la noche (`nightInfo`). Sin Three.js ni DOM, para probarlo en Node (`test/pantalla.test.js`). Importa con `../shared/` y no `/shared/`: así vale en Node y en el navegador.
 - `public/main.js`: `daylight()` mezcla la luz poco a poco, `track()` pinta el reloj y `night()` la noche (`#night` en `index.html`). Una parte del día nueva necesita su luz en `LIGHT` y su frase en `todo`.
-- La noche enseña meta, pregunta, los dos dogmas con los nombres de quien vota cada uno, el elegido y a quién se espera.
-- `entry()` en `day.js` decide el icono, el cartel y el verbo de quien llega, según el dogma y `step`.
+- La noche va en tres pasos (`nightStep` en `main.js`): resultado, dogma y preparar mañana. Enseña meta, pregunta, los dos dogmas con los nombres de quien vota cada uno, el elegido y a quién se espera.
 - `nightInfo` toma como dogma de esta noche el último de `laws`. Si A2 guarda los dogmas en otro sitio, hay que cambiarlo ahí.
 - El reloj debe seguir bajo: más alto tapa las ollas y la fábrica (comprobado a 1280×720).
 - Los nombres los escriben los jugadores: ponerlos con `textContent`, nunca con `innerHTML`.
 
 ## Decisiones y datos
+- Los fieles pierden la fe muy despacio (`zealTime`): sin nada, rezar, la Diosa de la Siesta y las promesas dejaban de servir. Más rápido, todo pasaba en el rezo.
+- Los bots siempre adivinan a la primera a qué zona va cada uno: ganan siempre y no miden la dificultad.
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
 - El ritual espera a todos los jugadores activos (quien lleva 12 s quieto no cuenta); a 15 s del final empieza con los que haya. Siempre hay al menos una vela. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
 - Las metas de fe (`dayGoals`) son provisionales y fáciles: los bots las superan siempre. Ajustar con personas.

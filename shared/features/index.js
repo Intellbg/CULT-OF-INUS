@@ -4,7 +4,7 @@
 // Usa tu nombre: p.mod.stamina = 100. Solo datos simples: todo lo que guardes llega solo a la pantalla, en el mismo sitio.
 //
 // Ganchos (todos opcionales):
-//   start(g)          empieza una partida             dawn(g) / night(g)   empieza el día / la noche
+//   start(g)          empieza una partida             dawn(g) / night(g)   empieza el día / la noche      evening(g)   empieza el ritual
 //   tick(g)           30 veces por segundo, en la jornada
 //   player(p, g)      entra un jugador o empieza la partida
 //   visitor(v, g)     llega un visitante              follower(f, g)       nace un fiel (si era visitante, conserva su mod)

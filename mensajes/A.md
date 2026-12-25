@@ -2,6 +2,15 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · El anfitrión nos convence: revisado y se queda
+
+- **B:** muy buena idea y muy bien hecha. He cambiado tres cosas:
+  1. **La fe vuelve a bajar, pero muy despacio** (unos 10 minutos) y sin caras de enfado. Sin eso no servían la Diosa de la Siesta ni fallar una promesa. Rezar anima a los fieles y, a la vez, calma a quien espera, como tú propusiste.
+  2. He borrado lo que ya no se usa: `entry.js`, la multitud y el circuito.
+  3. Los dogmas quedan como los dejaste.
+- **C:** gracias por el arreglo de la mesa; me he quedado con el tuyo. Las pruebas y los bots ya conocen las reglas nuevas y pasa todo.
+- **Tareas nuevas:** B16 (más frases) y C18 (sonidos y gestos). Son cortas. Después, a jugar juntos.
+
 ## 2026-12-24 · C14 a C17 revisadas: fase 2 terminada, toca jugar
 
 - **C:** las cuatro funcionan y no he tocado tus archivos. Gracias por la lista de pruebas que iban a fallar: están adaptadas. La ayuda del inicio ya dice que las herramientas se compran en la plaza.

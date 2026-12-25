@@ -30,11 +30,11 @@ La completa tendrá 10 días 💤.
 Se votan de noche y son permanentes. Cada uno cambia **lo que se hace con las manos**, no solo los números.
 Las 5 leyes del prototipo son ahora dogmas menores: salen al azar las demás noches.
 
-**Noche 1: ¿cómo se entra en la fe?** ✅ votación y efectos · 🔨 tareas nuevas (B2)
-| Dogma | Tarea nueva | Ventaja | Castigo |
-|---|---|---|---|
-| Puertas abiertas | Recibir a una multitud en la entrada | Llega el doble de gente, caben 12 fieles en vez de 8 y perder a uno resta 2 de fe en vez de 8 | Pierden la fe un 25% más rápido |
-| La Gran Prueba | Circuito absurdo para el candidato | Pierden la fe un 35% más despacio | Llega la mitad de gente y ocupa a dos jugadores |
+**Noche 1: ¿cómo se entra en la fe?** ✅
+| Dogma | Ventaja | Castigo |
+|---|---|---|
+| Puertas abiertas | Llega el doble de gente, caben 18 fieles en vez de 12 y perder a uno resta 2 de fe en vez de 8 | La gente espera un 40% menos |
+| La Gran Prueba | Cada persona que se une da 8 de fe más | Llega la mitad de gente |
 
 **Noche 4: ¿qué pasa al morir?** 💤 Vuelven como pollos · Fiesta eterna · Siguen trabajando.
 
@@ -91,15 +91,6 @@ Tres salas pequeñas, el rezo en medio y la plaza abajo, que lo une todo. Se pas
 | 🔨 Taller | Cera y fábrica de velas | ✅ |
 | | Amuletos y túnicas para vender | ✅ |
 
-**Quien viene a rezar** (B6). Llega uno cada 12 s, 4 como mucho (3 de cada 4, con hambre); entra por la puerta de la plaza, reza 25 s y se va. A cada persona se le pide **una sola cosa**, a su lado:
-| Tecla | Qué se le pide | Resultado |
-|---|---|---|
-| 1 | Dinero | Entre 2 y 5 $; 1 de cada 4 se niega |
-| 2 | Que se una | 1 de cada 2 veces se vuelve fiel, si hay sitio. Con La Gran Prueba, 1 de cada 4 |
-| 3 | Comida | Da un nabo o un huevo; 1 de cada 4 se niega |
-
-Si dice que no, se marcha ofendido y se pierde 1 de fe. Los visitantes de siempre y los dos dogmas de entrada siguen igual.
-
 **Plaza** (B7). Se vende con Espacio llevando el objeto a la tienda; paga el `price` de `ITEMS` (`shared/tasks.js`): vela 5 $, amuleto 6 $, túnica 12 $. Otra tienda vende con un menú (de momento, nabos a 3 $). Unos 5 vecinos pasean. El ayuntamiento lo usa el gobierno (B8).
 
 **Taller** ✅. Se fabrica con Espacio y las manos vacías; lo hecho va a la mano. Amuleto: 3 s. Túnica: 6 s, o 3 s entre dos. Lo empezado no se pierde.
@@ -113,7 +104,7 @@ Se elige en la sala, antes de empezar. Siempre inventada.
 En los textos, usa `say('{Dios} os mira', s)`. **Nunca escribas «la Rana».**
 
 ## La fe de los fieles ✅
-Cada fiel tiene su fe (`f.zeal`, de 100 a 0). Baja sola en unos 100 s; a 0 se marcha y resta fe al culto. Ya no pasan hambre ni piden comida. Sube **rezando con ellos** junto a la estatua, durante la jornada: 6 puntos por segundo a todos, por cada jugador que reza.
+Cada fiel tiene su fe (`f.zeal`, de 100 a 0). Baja sola **muy despacio**: unos 10 minutos de jornada en vaciarse. A 0 se marcha y resta fe al culto. Los fieles rezan tranquilos, sin caras de enfado; solo por debajo de 25 sale un 😕. **Rezar junto a la estatua** sube 4 puntos por segundo a todos y, a la vez, devuelve paciencia a la gente que espera.
 
 ## Controles ✅
 Clic izquierdo: lo que toque (coger, dejar o trabajar manteniendo). Clic derecho: lanzar. El teclado de siempre sigue valiendo. Menús: con el ratón o con 1 a 9, y Esc para cerrar.
@@ -123,10 +114,7 @@ Números para empezar; se ajustan jugando.
 
 **Ritual con marcador** (A12) ✅. Con velas en la estatua y todos cerca, empieza solo. Tres rondas de 6 s con un menú de gestos: el que pide la estatua, cualquiera **menos** ese, y todos **el mismo** sin que se diga cuál. Según los aciertos, las velas dan entre el 50% y el 125% de su fe. Por la noche y al final sale cuánta fe ha dado cada uno.
 
-**Comida y charla** (B10). Sustituye a pedir con 1, 2 y 3 en la zona de rezo. A cada persona se le habla **una vez**:
-1. Si tiene hambre (🍲), primero hay que darle un plato. Sin eso no escucha.
-2. A su lado sale un menú con 3 frases graciosas, una por carácter y en orden al azar. Acertar la convence; fallar la ofende: se va y se pierde 1 de fe.
-3. Con el culto lleno, en vez de unirse deja entre 2 y 5 $.
+**Charla** (B10). A quien se atiende en la plaza se le habla **una vez**: sale un menú con 3 frases graciosas, una por carácter y en orden al azar. Acertar la convence; fallar la ofende: se va y se pierde 1 de fe. Con el culto lleno, en vez de unirse deja entre 2 y 5 $.
 
 | Carácter | Se nota en | Qué le convence |
 |---|---|---|
@@ -135,7 +123,7 @@ Números para empezar; se ajustan jugando.
 | 🧐 Listillo | 🤓 | que suene a dato científico |
 | 😴 Vago | 💤 | que no haya que hacer nada |
 
-El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijarse. Con el poder de la seta se ve siempre y claro. Las 3 frases incluyen siempre la buena. Unas 4 frases por carácter para que no se repitan. Con La Gran Prueba, 1 de cada 2 veces ni la frase buena basta: se va, pero sin castigo.
+El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijarse. Con el poder de la seta se ve siempre y claro. Las 3 frases incluyen siempre la buena. Unas 4 frases por carácter para que no se repitan.
 
 **Hambrientos en las casas** (B11). En la plaza hay 3 casas. Cada 25 s, si hay menos de 2 pidiendo, sale alguien a una puerta con 🍲 y espera 45 s. Al comer, quiere charlar ahí mismo, como en el rezo. Si nadie va, entra en casa sin castigo.
 
@@ -159,7 +147,7 @@ El carácter se ve con un icono pequeño que aparece y desaparece: hay que fijar
 - **Comerla:** con el plato en la mano y nadie con hambre delante, tecla **R** (gancho `eat`). El poder sale en tu cuadro, con el tiempo que queda (`p.mod.soups`).
 - Dársela a alguien con hambre funciona igual con cualquier sopa. Cada sopa, en `ITEMS` con `soup: true`.
 
-## Fase 2: el progreso 🔨
+## Fase 2: el progreso ✅
 Números para empezar; se ajustan jugando. Al ritual ya no le faltan velas: si no hay ninguna, aparece una medio gastada.
 
 **Imprevistos** (A14) ✅. Uno al azar cada día, sin repetir. Se anuncia sobre la estatua al amanecer y se recuerda a la izquierda.
@@ -230,6 +218,29 @@ Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, q
 - 📦 Caja, en el huerto: sustituye al almacén de nabos. 12 cosas, cosechas y semillas. Está desde el principio.
 
 **El taller se compra** (C17, `workshop`). Empieza vacío, con carteles «🔒 Se compra en la plaza». Cada mueble aparece al comprarlo. Para la cera y la fábrica: ponles el nombre de una zona nueva en `rooms/workshop.js` y añádela a `ZONES` con `bought: true` (sin valla ni cartel); al comprarla, `g.mod.zones.open.<id> = true`.
+
+## Fase 3: el anfitrión 🔨
+**Idea de B, ya jugable** ✅. Es el centro de la jornada. Reglas y números en `shared/features/temple.js`.
+1. Llega gente a la entrada de Rezo con un 💬 y espera 60 s. Tres como mucho.
+2. Cualquiera se acerca, lee su frase y elige a qué zona mandarla. **Nunca dice claro lo que quiere.** El día 1 salen frases fáciles; después, más liosas.
+3. Va andando sola y espera allí 70 s a que alguien la atienda:
+
+| Zona | Qué quiere | Cómo se atiende |
+|---|---|---|
+| 🍳 Cocina | Comer | Una sopa en la mesa grande del comedor |
+| 🏪 Plaza | Que la convenzan | La frase de su carácter |
+| 🌱 Huerto | Sentirse útil | Espacio a su lado; arranca un par de nabos |
+| 🔨 Taller | Un recuerdo | Espacio a su lado; deja 4 $ |
+
+4. Contenta, vuelve a Rezo y se une. Con el culto lleno, deja dinero.
+- **Mandarla mal no castiga:** protesta, vuelve a la entrada y solo se pierde tiempo.
+- **Noche en tres pasos** ✅: resultado, dogma y preparar mañana. Sin barra.
+- **Menos iconos** ✅: de cada fiel solo se cuenta algo si lo tienes al lado. Avisos a la derecha, tres como mucho.
+- **Edad** ✅: se ve en el modelo.
+
+**Más frases** (B16) 🔨. Hay 7 por zona y se repiten enseguida. Llegar a 16 por zona: 8 fáciles y 8 liosas, y 6 protestas por zona en vez de 3. Que una frase liosa pueda parecer de otra zona, pero al leerla otra vez se entienda.
+
+**Que se note** (C18) 🔨. Sonido al llegar alguien a la entrada, al sentarse contento y al protestar. En la mesa, que se vea comer. En el huerto y el taller, algo gracioso mientras se les atiende.
 
 ## Después 💤
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.
