@@ -75,7 +75,7 @@ test('victoria, derrotas y reinicio', () => {
   g.faith = BAL.dayGoals.at(-1); last(); assert.equal(g.phase, 'win');
   act(g, p, 'start'); assert.deepEqual([g.phase, g.day, g.faith], ['play', 1, 0]);
   last(); assert.equal(g.phase, 'lose'); act(g, p, 'start'); g.goPart('work');
-  g.followers.forEach((f) => { f.zeal = 0.01; }); g.tick(); assert.equal(g.phase, 'lose');
+  g.followers.forEach((f) => { f.zeal = 0.001; }); g.tick(); assert.equal(g.phase, 'lose');
 });
 test('entradas maliciosas se sanean', () => assert.deepEqual(parseInput({ s: 'x', x: 1e9, z: NaN, a: 'hack' }), { s: 0, x: 1, z: 0, r: false, w: false, a: null }));
 

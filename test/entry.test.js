@@ -18,23 +18,17 @@ test('la noche 1 pregunta cómo se entra; las demás, dogmas menores', () => {
     assert.equal(new Set(g.vote.opts).size, 2); assert.ok(g.vote.opts.every((k) => !COMMANDMENTS[k].ask));
   }
 });
-test('Puertas abiertas: más gente y más sitio, pero les dura menos la fe', () => {
-  const fade = (law) => { const [g] = setup(law); const f = g.followers[0], h = f.zeal; run(g, 1); return h - f.zeal; };
-  assert.ok(Math.abs(fade('open') / fade() - LAW.openFade) < 1e-6); assert.ok(Math.abs(fade('trial') / fade() - LAW.trialFade) < 1e-6);
-  const arrivals = (law) => { const [g] = setup(law); let n = 0; for (let i = 0; i < 200 * 30; i++) { g.followers.forEach((f) => { f.zeal = 100; }); g.tick(); n += g.visitors.length; g.visitors = []; } return n; };
+test('Puertas abiertas: más gente, con menos paciencia, y más sitio; La Gran Prueba: menos gente, pero da más fe', () => {
+  const arrivals = (law) => { const [g] = setup(law), ids = new Set(); for (let i = 0; i < 200 * 30; i++) { g.tick(); g.npcs.forEach((n) => { if (n.mod.temple) ids.add(n.id); }); g.npcs = g.npcs.filter((n) => n.mod.temple?.st !== 'wait'); } return ids.size; };
   assert.ok(arrivals('open') > arrivals() && arrivals() > arrivals('trial') && arrivals('trial') > 0);
-  const fill = (law) => { const [g] = setup(law); while (g.addFollower(g.id(), 'x', 0)); assert.equal(g.snapshot().seats, g.followers.length); return g.followers.length; };
+  const fill = (law) => { const [g] = setup(law); while (g.addFollower(g.id(), 'x', 90)); assert.equal(g.snapshot().seats, g.followers.length); return g.followers.length; };
   assert.equal(fill(), BAL.seats); assert.equal(fill('trial'), BAL.seats); assert.equal(fill('open'), BAL.seats + LAW.openSeats);
+  const gain = (law) => { const [g, p] = setup(law), was = g.faith; g.convert(g.addVisitor({ x: 0, z: 2 }), p); return g.faith - was; };
+  assert.ok(gain('trial') > gain() * 3);
 });
 test('con Puertas abiertas, perder a un fiel duele menos', () => {
   const loss = (law) => { const [g] = setup(law); g.faith = 50; g.followers[0].zeal = 0.001; g.tick(); assert.equal(g.stats.lost, 1); return 50 - g.faith; };
   assert.ok(loss('open') < 3 && loss() > 7 && loss('trial') > 7);
-});
-test('enganches para B2: llegadas propias, aguante de cada fiel y paso del candidato', () => {
-  const [g] = setup('open'); g.arrivals = () => true; run(g, 30); assert.equal(g.visitors.length, 0);
-  const [h] = setup('open'), [a, b] = h.followers; a.need = 0; const before = [a.zeal, b.zeal]; run(h, 1);
-  assert.equal(a.zeal, before[0]); assert.ok(b.zeal < before[1]);
-  h.visitors = [{ id: 99, name: 'x', x: 9, z: 2, prog: 0, wait: 5, step: 2 }]; assert.equal(h.snapshot().visitors[0].step, 2);
 });
 test('los sitios nuevos caben en la iglesia y no se pisan', () => {
   const all = Array.from({ length: BAL.seats + LAW.openSeats }, (_, i) => seatPos(i));

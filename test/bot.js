@@ -1,7 +1,8 @@
 // Bot sencillo que juega con las mismas entradas que un humano. Sirve para medir balance.
-import { BAL, ENTRY, edgeDist, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
+import { BAL, edgeDist, isLocked, ROOMS, room, roomOf, useTarget, workTarget } from '../shared/config.js';
 import { GESTURES, ROUNDS } from '../shared/features/ritual.js';
 import { blocked, route } from '../shared/features/helpers.js';
+import { noRoom } from '../shared/features/temple.js';
 // por qué puerta se sale para llegar antes a cada zona, y cuántas se cruzan
 const WAY = ROOMS.map((from) => {
   const way = { [from.id]: { n: 0 } }, queue = [from.id];
@@ -19,16 +20,16 @@ export function bot(p, g, others = []) {
   if (g.vote && g.vote.by[p.id] === undefined) { inp.a = 'v0'; return inp; }
   const st = (type, f = () => true) => g.stations.filter((q) => q.type === type && !isLocked(q, g) && f(q)).sort((a, b) => d(a, p) - d(b, p))[0];
   const taken = (o) => others.some((q) => q.goal?.o === o);
-  const hungry = g.npcs.filter((n) => n.hungry && n.mod.temple?.st === 'pray' && !taken(n)).sort((a, b) => b.mod.temple.t - a.mod.temple.t)[0];
+  // la gente del anfitrión: adivina siempre a la primera, así que juega mejor que una persona
+  const people = (st) => g.npcs.filter((n) => n.mod.temple?.st === st).sort((a, b) => a.mod.temple.t - b.mod.temple.t);
+  const guest = people('wait').find((n) => !taken(n) && !noRoom(g, n, n.mod.temple.want)), served = people('there');
+  const table = st('table'), hungry = served.some((n) => n.hungry) || (table.mod.dishes?.length ?? 0) < 2 ? table : null;
   // con la fe baja, uno va a rezar y no para hasta subirla
   const low = Math.min(...g.followers.map((f) => f.zeal)), praying = p.goal?.mode === 'pray';
   const altar = st('altar');
   if (g.part === 'dawn' || g.part === 'night') { if (!p.ready) inp.a = 'start'; return inp; }
   let o = null, mode = 'use';
   const go = (x, m) => { if (!o && x && (m === 'use' || x === altar || !taken(x))) { o = x; mode = m; } };
-  // La Gran Prueba: al candidato que espera un golpe se le lanza cera
-  const target = g.visitors.find((v) => v.step !== undefined && !ENTRY.trials[v.step].time && !v.walk);
-  if (g.part === 'work' && target && p.held === 'wax') go(target, 'throw');
   if (g.part === 'ritual') {
     const m = g.mod.ritual;
     if (m) { if (!m.show && !m.by[p.id] && m.who.includes(p.id)) inp.a = `ritual:${ROUNDS[m.n] === 'do' ? m.ask : ROUNDS[m.n] === 'same' ? 'hen' : Object.keys(GESTURES).find((k) => k !== m.ask)}`; return inp; }
@@ -50,8 +51,8 @@ export function bot(p, g, others = []) {
       if (low < (praying ? 90 : 45) && !others.some((q) => q.goal?.mode === 'pray')) go(altar, 'pray');
       go(st('pot', (q) => q.item === 'burnt'), 'use');
       if (hungry) go(st('pot', (q) => q.item === 'meal'), 'use');
-      if (target && !others.some((q) => q.held === 'wax')) go(st('wax'), 'use');
-      go(g.visitors.filter((v) => v !== target && !v.walk).sort((a, b) => d(a, p) - d(b, p))[0], 'work');
+      go(served.find((n) => ['garden', 'workshop'].includes(n.mod.temple.want) && !taken(n)), 'work');
+      go(served.find((n) => n.mod.talk?.on && !taken(n)), 'talk'); go(guest, 'host');
       go(st('board', (q) => q.item === 'turnip'), 'work'); go(st('factory', (q) => q.item === 'wax'), 'work');
       if (st('pot', (q) => !q.item)) go(st('board', (q) => q.item === 'chopped'), 'use');
       go(st('factory', (q) => q.item === 'candle'), 'use');
@@ -61,13 +62,13 @@ export function bot(p, g, others = []) {
   }
   p.goal = o && { o, mode };
   if (!o) return inp;
-  if (mode === 'throw' && d(o, p) < 3) {
-    const a = Math.atan2(o.x - p.x, o.z - p.z), off = Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a));
-    if (Math.abs(off) < 0.15) { inp.a = 'throw'; return inp; }
+  if ((mode === 'host' || mode === 'talk') && d(o, p) < 1.5) {
+    inp.a = mode === 'host' ? `temple:${o.id}-${o.mod.temple.want}` : `talk:${o.id}-${o.mod.talk.lines.findIndex((l) => l.kind === o.mod.talk.kind)}`;
+    return inp;
   }
   if (mode === 'near' && roomOf(p) === roomOf(o) && edgeDist(o, p) < 1) return inp;
   const t = mode === 'use' ? useTarget(p, g) : workTarget(p, g);
-  if (mode === 'pray' ? t?.o.feature === 'pray' : t?.o === o) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
+  if (mode === 'pray' ? t?.o.feature === 'pray' : t && (t.o === o || (t.o.feature === 'temple' && t.o.id === o.id))) { if (mode !== 'use') inp.w = true; else inp.a = 'use'; return inp; }
   // el camino se vuelve a pensar dos veces por segundo
   const { door } = way(p, o), here = roomOf(p);
   if (p.plan?.o !== o || p.plan.room !== here || (p.plan.t -= 1) <= 0) {

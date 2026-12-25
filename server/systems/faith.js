@@ -46,7 +46,7 @@ export const faith = {
   convert(v, p = this.players.find((q) => q.id === v.by)) {
     this.visitors = this.visitors.filter((q) => q !== v);
     if (!this.addFollower(v.id, v.name, 90, v.mod)) return;
-    this.stats.converts++; this.addFaith(BAL.convertFaith + (this.has('trial') ? 8 : 0), v, p);
+    this.stats.converts++; this.addFaith(BAL.convertFaith + (this.has('trial') ? LAW.trialFaith : 0), v, p);
     this.emit('convert', v, { n: v.name });
   },
 
@@ -55,6 +55,13 @@ export const faith = {
     // cleanMult lo pone B: 1 = iglesia limpia, menos cuanto más sucia
     this.addFaith((this.followers.reduce((n, f) => n + mult('faith', f, this), 0) * BAL.passiveFaith * (this.cleanMult?.() ?? 1) + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
 
-    // PRUEBA: los fieles ya no pierden la fe solos, y toda la gente nueva entra por el anfitrión (features/temple.js)
+    // muy despacio: con rezar un rato cada día basta. La gente nueva entra por el anfitrión (features/temple.js)
+    const rate = 100 / BAL.zealTime * (BAL.zealByPlayers[this.players.length] ?? 1);
+    for (const f of [...this.followers]) {
+      f.zeal -= rate * mult('fade', f, this) * STEP;
+      if (f.zeal > 0) continue;
+      this.followers = this.followers.filter((q) => q !== f); this.stats.lost++;
+      this.addFaith(BAL.leaveFaith * (this.has('open') ? LAW.openLeave : 1), f); this.emit('leave', f, { n: f.name });
+    }
   },
 };

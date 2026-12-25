@@ -10,7 +10,7 @@ import { initMenu, updateMenu, choose, closeMenu } from './menu.js';
 import { religionCard } from './religion.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
-import { entry, lightAt, nightInfo, progress, todo, voters } from './day.js';
+import { lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -265,7 +265,7 @@ function hud() {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
-    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua calma a quien espera</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua anima a los fieles y calma a quien espera</li><li>🔧 Comprad herramientas en la plaza. 🔨 Taller: cera → vela → estatua. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
@@ -435,9 +435,8 @@ function draw(dt, t) {
   const show = !!running(s), close = s.followers.map((f) => [Math.hypot(f.x - sim.x, f.z - sim.z), f]).sort((a, b) => a[0] - b[0])[0];
   for (const f of s.followers) {
     const e = npc(f, false), by = close[1] === f && close[0] < 1.4;
-    label(e, show ? '' : html('follower', f, s, by), 2);
+    label(e, show ? '' : html('follower', f, s, by) + (f.zeal < BAL.zealLow ? '<div class="bub"><small>😕 Se lo está pensando</small></div>' : ''), 2);
   }
-  for (const v of s.visitors) label(npc(v, true), `${html('visitor', v, s)}<div class="bub ${v.wait < 8 ? 'bad' : ''}">${entry(s, v).icon}${entry(s, v).sign ? ` <small>${entry(s, v).sign}</small>` : ''}</div>${v.prog > 0 ? bar(v.prog, '#c99bff') : ''}`, 2);
 
   for (const n of s.npcs) {
     const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85, age: n.mod?.ages?.kind }));
@@ -505,7 +504,7 @@ function draw(dt, t) {
       : `coger ${ITEMS[st ? (st.type === 'wax' ? 'wax' : st.type === 'shop' ? 'candle' : st.item) : use.o.k].name}`;
     hints.push([key('use', 'E'), what]);
   } else if (m.held) hints.push(['E', 'soltar']);
-  if (work) hints.push([key('work', 'Espacio'), work.kind === 'visitor' ? entry(s, work.o).verb : work.kind === 'feature' ? work.o.verb : RECIPES[work.o.type].verb]);
+  if (work) hints.push([key('work', 'Espacio'), work.kind === 'feature' ? work.o.verb : RECIPES[work.o.type].verb]);
   if (canEat(m, s)) hints.push(['R', 'comértela']);
   if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));

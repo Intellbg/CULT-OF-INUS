@@ -140,7 +140,9 @@ function table(g) {
   const st = g.stations.find((q) => q.type === 'table'), dishes = st.mod.dishes ??= [];
   if (!dishes.length) return;
   const n = mine(g).filter((q) => q.hungry).sort((a, b) => a.mod.temple.t - b.mod.temple.t)[0];
-  if (n) g.feed(n, g.players.find((p) => p.id === dishes.shift().by));
+  if (!n) return;
+  const { by } = dishes.shift();
+  g.feed(n, g.players.find((p) => p.id === by));
 }
 
 const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0 }; };

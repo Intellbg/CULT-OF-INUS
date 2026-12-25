@@ -11,5 +11,5 @@ export const COMMANDMENTS = {
   floor: { icon: '🔥', name: 'El suelo es sagrado', bad: 'Lo que cae al suelo se desintegra', good: 'Rituales con +60% de fe' },
   nowork: { icon: '😴', name: 'El trabajo es pecado', bad: 'Estaciones mucho más lentas', good: 'La gente espera el doble' },
 };
-export const LAW = { noRunFaith: 0.12, impureMult: 3, impureSlow: 3, floorRitual: 1.6, workMult: 0.6, workFade: 0.55,
-  openVisitors: 0.5, openFade: 1.25, openSeats: 6, openLeave: 0.25, trialVisitors: 2, trialFade: 0.65 };
+export const LAW = { noRunFaith: 0.12, impureMult: 3, impureSlow: 3, floorRitual: 1.6, workMult: 0.6,
+  openSeats: 6, openLeave: 0.25, trialFaith: 8 };

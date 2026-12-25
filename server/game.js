@@ -35,7 +35,7 @@ export class Game {
 
   reset(phase) {
     this.phase = phase; this.mod = {}; this.day = 1; this.part = null; this.time = 0; this.faith = 0; this.money = 0; this.reason = '';
-    this.laws = []; this.vote = null; this.visitorT = 7; this.breedT = 8;
+    this.laws = []; this.vote = null; this.breedT = 8;
     this.items = []; this.visitors = []; this.npcs = []; this.chickens = []; this.followers = [];
     this.stats = { meals: 0, rituals: 0, converts: 0, lost: 0 };
     this.stations = STATIONS.map((s) => ({ ...s, item: null, prog: 0, n: 0, grow: 0, mod: {} }));
@@ -129,7 +129,7 @@ export class Game {
       stations: this.stations.map((q) => ({ item: q.item, prog: r2(q.prog), n: q.n, grow: r2(q.grow), mod: q.mod })),
       items: this.items.map((i) => ({ id: i.id, k: i.k, x: r2(i.x), y: r2(i.y), z: r2(i.z), air: i.air, prog: i.k === 'stain' ? r2(i.prog ?? 0) : undefined })),
       followers: this.followers.map((f) => ({ id: f.id, name: f.name, x: f.x, z: f.z, zeal: Math.round(f.zeal), mod: f.mod })),
-      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), step: v.step ?? 0, mod: v.mod })),
+      visitors: this.visitors.map((v) => ({ id: v.id, name: v.name, x: v.x, z: v.z, prog: r2(v.prog), wait: Math.ceil(v.wait), mod: v.mod })),
       npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, x: r2(n.x), z: r2(n.z), color: n.color, hungry: n.hungry || undefined, mod: n.mod })),
       chickens: this.chickens.map((c) => ({ id: c.id, x: r2(c.x), z: r2(c.z), a: r2(c.a) })),
       ev: this.events,

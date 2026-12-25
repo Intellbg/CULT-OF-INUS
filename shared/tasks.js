@@ -71,20 +71,6 @@ export const RECIPES = {
 };
 // manchas: segundos entre una y otra, máximo, cuántas no molestan, hueco libre alrededor y nubecillas al limpiar una
 export const STAIN = { every: 12, max: 8, free: 2, gap: 1.2, puffs: 5 };
-export const SERMON_TIME = 2.2;
-// cómo se entra en la fe (B2). Tiempos en segundos
-export const ENTRY = {
-  // Puertas abiertas: cada cuánto llega un grupo, cuánto espera, cuánto se tarda en saludar y dónde se ponen
-  crowdEvery: 40, crowdWait: 15, greetTime: 0.6, door: [[4.2, 0.2], [5.7, 0.2], [2.9, 1.5], [4.3, 1.7], [5.8, 1.7]],
-  // La Gran Prueba: paciencia en cada prueba y velocidad andando
-  trialWait: 30, trialSpeed: 3, hitRange: 0.9,
-  // pruebas en orden; la que no tiene `time` se pasa acertándole con un objeto lanzado
-  trials: [
-    { at: [4.8, 1], time: 3 }, // marearlo
-    { at: [-4.6, 0.8] }, // lanzarle algo
-    { at: [2, 0.9], time: 3 }, // jurar ante el altar
-  ],
-};
 export const COOKABLE = [...Object.values(CUT), 'egg'];
 /** En qué se convierte algo al picarlo en la tabla */
 export const cutOf = (k) => CUT[ITEMS[k]?.cropOf];

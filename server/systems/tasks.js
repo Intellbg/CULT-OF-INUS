@@ -2,11 +2,9 @@
 import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { extraCrop } from '../../shared/features/roles.js';
 import { cleaning } from './cleaning.js';
-import { entry } from './entry.js';
 
 export const tasks = {
   ...cleaning,
-  ...entry,
 
   use(p) {
     const t = useTarget(p, this);
@@ -72,9 +70,7 @@ export const tasks = {
       if (!t) continue;
       p.busy = true;
       const own = rate * mult('skill', p, t.o, this);
-      if (t.kind === 'visitor') {
-        t.o.by = p.id; p.busy = this.welcome(t.o, own);
-      } else if (t.kind === 'stain') this.scrub(p, t.o.id, own);
+      if (t.kind === 'stain') this.scrub(p, t.o.id, own);
       else if (t.kind === 'feature') run('work', p, t.o, own, this);
       else {
         const st = t.o, rec = RECIPES[st.type];

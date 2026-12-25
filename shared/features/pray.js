@@ -3,7 +3,8 @@ import { STATIONS } from '../tasks.js';
 import { credit } from './score.js';
 import { calm, nervous } from './temple.js';
 
-export const PRAYER = { up: 2.5, score: 0.5 }; // puntos de fe (de 0 a 100) por segundo, a cada fiel y por cada jugador que reza; y cuánto cuenta cada punto en el marcador
+// por cada jugador que reza y cada segundo: up, paciencia que recupera quien espera; zeal, fe (de 0 a 100) que sube a cada fiel; score, lo que cuenta en el marcador
+export const PRAYER = { up: 2.5, zeal: 4, enough: 85, score: 0.5 };
 const ALTAR = STATIONS.find((s) => s.type === 'altar');
 
 export default {
@@ -11,13 +12,14 @@ export default {
 
   // solo si a alguien le hace falta: si no, Espacio no hace nada
   targets(p, s) {
-    if (s.phase !== 'play' || !nervous(s)) return [];
-    return [{ x: ALTAR.x, z: ALTAR.z, w: ALTAR.w, d: ALTAR.d, feature: 'pray', id: 'pray', verb: 'rezar: calma a quien espera' }];
+    if (s.phase !== 'play' || !(nervous(s) || s.followers.some((f) => f.zeal < PRAYER.enough))) return [];
+    return [{ x: ALTAR.x, z: ALTAR.z, w: ALTAR.w, d: ALTAR.d, feature: 'pray', id: 'pray', verb: 'rezar: anima a los fieles y calma a quien espera' }];
   },
 
   work(p, o, rate, g) {
     if (o.feature !== 'pray') return;
     calm(g, PRAYER.up * rate);
+    for (const f of g.followers) f.zeal = Math.min(100, f.zeal + PRAYER.zeal * rate);
     credit(g, p, rate * PRAYER.score);
     // de vez en cuando, un fiel se emociona
     if ((g.mod.pray.beat += rate) < 1.5) return;

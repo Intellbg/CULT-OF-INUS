@@ -17,7 +17,6 @@ export { isLocked } from './features/zones.js';
 // bancos a los dos lados del pasillo: dos filas de 6, y se llenan desde el centro
 const SEATS = [-0.9, 0.9, -2.5, 2.5, -4.1, 4.1];
 export const seatPos = (i) => ({ x: SEATS[i % 6], z: -2.9 + Math.floor(i / 6) * 1.35 });
-export const visitorPos = (i) => ({ x: i ? 5.4 : 3.8, z: 1 });
 
 // ---------- movimiento ----------
 // lo que corta el paso en cada zona, para no mirar lo de las demás
@@ -90,8 +89,6 @@ export function useTarget(p, s) {
 // ojo: el objetivo de una mancha es una copia; para cambiarla, búscala por id en s.items
 export function workTarget(p, s) {
   return best(p, [...stationC(p, usable(s).filter((st) => canWork(st, s))),
-    // en el paso 1 de La Gran Prueba se le lanza algo: Espacio no sirve
-    ...(isOpen(s) ? s.visitors.filter((v) => v.step !== 1) : []).map((o) => ({ kind: 'visitor', o, d: dist(o, p), reach: 1.9 })),
     ...(isOpen(s) ? list('targets', p, s) : []).map((o) => ({ kind: 'feature', o, d: edgeDist(o, p), reach: 1 })),
     ...(isOpen(s) ? s.items.filter((i) => i.k === 'stain') : []).map((o) => ({ kind: 'stain', o: { ...o, type: 'stain' }, d: dist(o, p), reach: 1.3 }))]);
 }

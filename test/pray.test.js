@@ -13,11 +13,11 @@ const setup = () => {
 };
 const hold = (g, p, sec, w = true) => { for (let i = 0; i < sec * 30; i++) { g.input(p, { s: i, x: 0, z: 0, r: false, w, a: null }); g.tick(); } };
 
-test('la fe de los fieles baja sola y rezar junto a la estatua la sube a todos', () => {
+test('la fe de los fieles baja despacio y rezar junto a la estatua la sube a todos', () => {
   const [g, p] = setup(); g.followers.forEach((f) => { f.zeal = 50; });
-  hold(g, p, 1, false); assert.ok(g.followers.every((f) => f.zeal < 50));
+  hold(g, p, 1, false); assert.ok(g.followers.every((f) => f.zeal < 50 && f.zeal > 49));
   g.followers.forEach((f) => { f.zeal = 50; }); hold(g, p, 2);
-  assert.ok(p.busy); assert.ok(g.followers.every((f) => f.zeal > 50 && f.zeal < 50 + PRAYER.up * 2 + 0.01));
+  assert.ok(p.busy); assert.ok(g.followers.every((f) => f.zeal > 50 && f.zeal < 50 + PRAYER.zeal * 2 + 0.01));
 });
 test('rezando no se pasa de 100 y con todos contentos no hace falta', () => {
   const [g, p] = setup(); g.followers.forEach((f) => { f.zeal = 98; });

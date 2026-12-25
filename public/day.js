@@ -34,18 +34,6 @@ export function todo(s) {
 /** Quién ha votado cada opción: [jugadores de la 1, jugadores de la 2] */
 export const voters = (players, by) => [0, 1].map((i) => players.filter((p) => by[p.id] === i));
 
-/** Cómo entra en el culto quien está en la puerta: depende del dogma y, en La Gran Prueba, de por qué prueba va */
-const TRIAL = [
-  { icon: '😵‍💫', sign: 'Mareadlo: Espacio', verb: 'marear' },
-  { icon: '🎯', sign: 'Lanzadle algo: F', verb: 'seguir la prueba' },
-  { icon: '📖', sign: 'Que jure en el altar: Espacio', verb: 'tomar juramento' },
-];
-export function entry(s, v) {
-  if (s.laws.includes('trial')) return TRIAL[Math.min(v.step ?? 0, TRIAL.length - 1)];
-  if (s.laws.includes('open')) return { icon: '👋', sign: '', verb: 'saludar' };
-  return { icon: '🤔', sign: '', verb: 'sermón' };
-}
-
 /** Lo que cuenta la pantalla de noche */
 export function nightInfo(s) {
   const faith = Math.floor(s.faith), ok = s.faith >= s.goal;
