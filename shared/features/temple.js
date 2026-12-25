@@ -192,7 +192,8 @@ function pay(g, n) { const [from, to] = HOST.money, v = from + Math.floor(g.rng(
 /** Bien atendido: vuelve contento al templo. `p`: quién le ha atendido */
 function happy(g, n, p) {
   n.hungry = false; n.mod.temple.by = p?.id ?? 0;
-  if (p && !isFull(g)) offer(g, p, n); // con la persona aún delante, se le promete algo n.mod.temple.say = '😊';
+  if (p && !isFull(g)) offer(g, p, n); // con la persona aún delante, se le promete algo
+  n.mod.temple.say = '😊';
   go(g, n, 'join', ALTAR);
 }
 function join(g, n) {
