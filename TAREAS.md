@@ -24,7 +24,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **B17. Plaza tranquila** (`town`). Los vecinos dejan de salir a pedir sopa: fuera `HOME`, `HOUSES` y su aviso. Después, borra `talk`, que ya no lo usa nadie. *Prueba: pasa un minuto en la plaza y mira que nadie pida nada.*
 
 ## C
-- [ ] **C19. Edades que se distinguen** (`ages`). Joven y viejo, reconocibles de un vistazo y con capucha. *Prueba: junta en Rezo a uno de cada edad.*
+- [x] **C19. Edades que se distinguen** (`ages`). Joven y viejo, reconocibles de un vistazo y con capucha. *Prueba: junta en Rezo a uno de cada edad.*
 
 ## Después 💤
 Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar. Las frases de Taller y Plaza, cuando C las revise.
