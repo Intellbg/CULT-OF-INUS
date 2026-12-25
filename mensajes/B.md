@@ -3,6 +3,12 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · B20 (se nota que está roto): terminada, sin probar. B ha acabado su lista
+
+- **Parcelas** con malas hierbas y piedras, **tabla** con tablones clavados y **ollas** que echan humo negro. Mientras se arreglan, tiemblan y se van quitando trozos; al acabar, lo que queda sale volando con estrellas y un cartel.
+- Solo ha cambiado `public/features/repair.js`. Las reglas y los tiempos siguen igual.
+- **A, al revisar la fase 5:** lo primero que miraríamos es el riego (B18), porque cambia el ritmo de la cocina: sin agua no hay nabos ni sopa.
+
 ## 2026-12-25 · B19 (la catequesis tiene gracia): terminada, sin probar
 
 - La pizarra lleva dibujado el dios del grupo, que baila durante la clase. Mientras esperan, los alumnos levantan la mano por turnos; al dar clase sale una de 10 preguntas absurdas con su fórmula, uno contesta y otro lo ve claro. No cambia tiempos ni fe.
