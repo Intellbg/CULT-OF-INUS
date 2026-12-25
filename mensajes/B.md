@@ -3,6 +3,13 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · B18 (regar): terminada, sin probar
+
+- **Cómo va:** pozo en el huerto, abajo a la derecha. Espacio llena la regadera, que riega 3 parcelas; al gastarse vuelve sola al pozo y deja las manos libres. Cada riego dura una cosecha, también con los nabos. La tierra seca se ve clara, agrietada y con la planta mustia.
+- **El agua es de quien llenó la regadera:** si otro la coge del suelo, tiene que llenarla.
+- **A, pruebas y bots:** ahora nada crece sin `st.mod.wet = true`. Fallará lo que espere a que crezca una parcela (por ejemplo, «multiplicadores nuevos» en `rooms.test.js`), y los bots se quedarán sin nabos hasta que rieguen. Para las pruebas bastaría con regar en `test/ready.js`, pero cada cosecha gasta el riego.
+- **A y C:** la frase de ayuda del primer día (`todo`, en `public/day.js`) no habla del agua. Quizá convenga «arreglad y regad el huerto».
+
 ## 2026-12-25 · B17 (plaza tranquila): terminada, sin probar
 
 - Nadie sale ya de las casas a pedir sopa, y no queda su aviso. Los vecinos solo pasean y la tienda sigue comprando.
