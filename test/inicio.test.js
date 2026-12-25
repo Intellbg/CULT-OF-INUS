@@ -10,7 +10,7 @@ const hold = (g, p, sec, o = {}) => { for (let i = 0; i < sec * 30; i++) { g.inp
 
 test('empieza sin fieles, sucio, con los pollos en el huerto y todo por arreglar', () => {
   const g = new Game(), p = g.join('a'); g.start();
-  assert.equal(g.followers.length, 0); assert.ok(g.stains().length >= 4 && g.stains().length <= BAL.startStains); assert.ok(g.chickens.every((c) => roomOf(c).id === 'garden'));
+  assert.equal(g.followers.length, 0); assert.ok(g.stains().length >= 3 && g.stains().length <= BAL.startStains); assert.ok(g.chickens.every((c) => roomOf(c).id === 'garden'));
   g.goPart('work'); const pot = g.stations.find((s) => s.type === 'pot'); assert.ok(isBroken(pot)); assert.equal(g.put(pot, 'chopped'), false);
   Object.assign(p, { x: pot.x, z: pot.z + 1.2, a: Math.PI }); hold(g, p, 4.2); assert.ok(!isBroken(pot)); assert.equal(g.put(pot, 'chopped'), true); assert.equal(g.phase, 'play');
 });

@@ -227,7 +227,7 @@ Lo comprado se guarda en `g.mod.upgrades.has` y se consulta con `owns(s, id)`, q
 
 **Más frases** (B16) ✅ y **sonidos y gestos** (C18) ✅.
 
-## Fase 4: la progresión 🔨
+## Fase 4: la progresión ✅
 Ideas de C tras jugar. El principio es sencillo y las cosas se van abriendo.
 
 **Dinero** (A17) ✅. A los fieles se les cae una moneda de vez en cuando: una cada 30 s con 3 fieles, y más a menudo cuantos más haya. Cada moneda vale 1 $.
@@ -236,11 +236,30 @@ Ideas de C tras jugar. El principio es sencillo y las cosas se van abriendo.
 
 **La plaza es secundaria** (A17, B17). Sirve para comprar y para mandar a quien no es cliente. Los vecinos solo pasean: no piden sopa. La comida es para el comedor.
 
-**Precios que suben** (C20) 🔨. Mesa de velas, banco de amuletos y telar, 1 $ cada uno. Lo demás empieza a la mitad de lo que cuesta ahora, y cada compra encarece un 25% lo siguiente; las tres del taller no cuentan. Los precios, siempre con `costOf`.
+**Edades que se distinguen** (C19) ✅. Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
 
-**Que se entienda la compra** (C20) 🔨. En el menú de herramientas, cada cosa dice qué hace y en qué zona se usa. Con dinero para la primera y nada comprado, un aviso a la derecha dice adónde ir.
+## Fase 5: empezar de cero 🔨
+Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de aquí.
 
-**Edades que se distinguen** (C19) 🔨. Viejo: barba larga y pelo blanco. Joven: más bajito y con ropa distinta. Que se note también con la capucha puesta.
+**De cero** (A18) ✅. Sin fieles, con el templo sucio y los pollos en el huerto. Quedarse sin fieles ya no acaba la partida. Dura **5 días**, cada uno con la jornada más corta, más gente y frases más difíciles (`dayTimes` y `dayGoals` en `balance.js`; `HOST.rush` y `HOST.hard` en `temple.js`).
+
+**Todo está roto** (A18 ✅, B20 🔨). Tabla, ollas y parcelas no funcionan hasta arreglarlas con Espacio (`repair`). Solo pasa una vez por partida. B20 hace que se note a simple vista.
+
+**Taller con llave** (A18) ✅. Una puerta que se abre por 5 $ desde Rezo o la plaza. Incluye la mesa de velas; amuletos y telar se compran aparte (`DOORS`, en `zones.js`).
+
+**Pedidos** (A18) ✅. Quien va al taller pide una vela, un amuleto o una túnica (solo lo que se puede fabricar). Se lo llevas en la mano y paga un 50% más que en la plaza; cuanto más vale, más fe da.
+
+**Catequesis** (A18 ✅, B19 🔨). Los que dudan ya no van a la plaza, sino a una esquina de Rezo. Caben 3, y quien da la clase convence a la vez a todos los que estén sentados. B19 le da gracia: pizarra con dibujos del dios del grupo y preguntas absurdas.
+
+**Regar** (B18) 🔨. Nada crece sin agua. Un pozo en el huerto; se llena la regadera con Espacio, se lleva en la mano (`can`) y se riega la parcela con Espacio. Cada riego dura una cosecha, y una regadera da para 3 parcelas. Se tiene que ver cuál está seca.
+
+**Panel de información** (C21) 🔨. Abajo a la izquierda, encima de la frase de ayuda: la persona o el fiel que tienes más cerca. Nombre, edad, qué quiere, cuánta paciencia o fe le queda y **qué hacer**. Una tecla lo abre para leer más. En Rezo tiene que contestar a lo que nadie entiende: cuánto hay que rezar, si ayuda que sean varios y por qué se enfada la gente.
+
+**Menú de compras** (C22) 🔨. Una tecla lo abre desde cualquier sitio, con pestañas por zona: Rezo, Cocina, Huerto, Taller y Para todos. Cada cosa dice qué hace y cuánto cuesta. **Mirar, donde sea; comprar, solo en la plaza.** Precios que suben un 25% con cada compra, menos amuletos y telar. Un aviso cuando ya llega para la primera compra.
+
+**Rezo crece** (C23) 🔨. Empieza con 6 sitios. Se compran, en orden: más alfombrillas (ya está: `pews`, 6 sitios más), altar mejor (rezar cunde más) y vidrieras (la gente espera más). Cada una cambia cómo se ve el templo, y las alfombrillas sin comprar no se dibujan.
+
+**Menú de inicio** (C24) 🔨. Una ventana grande en el centro que se abre y se cierra con una tecla o un botón. Pestañas: jugar, controles y cómo se juega.
 
 ## Después 💤
 - **Religión rival:** compite por los fieles. Sin violencia ni odio.

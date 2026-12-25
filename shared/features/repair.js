@@ -15,5 +15,6 @@ export default {
     const st = g.stations[o.id];
     if ((st.mod.broken += rate / REPAIR[st.type].time) < 1) return;
     delete st.mod.broken; g.emit('done', st);
+    if (st.type === 'garden') g.plant(st, 'turnip'); // recién plantada: hay que esperar a que crezca
   },
 };

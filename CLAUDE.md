@@ -35,6 +35,7 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - La religión (nombre, símbolo, tipo de fe) está en `shared/religion.js` y en `g.religion`. En los textos, `say('{Dios} ...', s)`; nunca «la Rana».
 - Lo que se guarda en `mod` (partida, jugador, fiel, visitante, persona o mueble) llega solo a la pantalla: no hay que tocar `snapshot()`.
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
+- `shared/features/repair.js`: lo roto lleva `st.mod.broken`. `DOORS`, en `zones.js`: zonas enteras con llave.
 - La gente nueva entra por el anfitrión, `shared/features/temple.js`: `n.mod.temple.st` dice en qué paso va cada persona, y ella sola cruza de una zona a otra. Se crea con `this.addNpc(...)`.
 
 ## Mapa (`shared/rooms/`)
@@ -55,6 +56,7 @@ Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y p
 - Los nombres los escriben los jugadores: ponerlos con `textContent`, nunca con `innerHTML`.
 
 ## Decisiones y datos
+- Se empieza sin fieles y quedarse sin ellos no acaba la partida. Las pruebas usan `test/ready.js` (partida ya montada).
 - Los fieles pierden la fe muy despacio (`zealTime`): sin nada, rezar, la Diosa de la Siesta y las promesas dejaban de servir. Más rápido, todo pasaba en el rezo.
 - Los bots siempre adivinan a la primera a qué zona va cada uno: ganan siempre y no miden la dificultad.
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.

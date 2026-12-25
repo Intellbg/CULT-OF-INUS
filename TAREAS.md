@@ -1,33 +1,43 @@
 # Tareas
 
-**Fase 4: la progresión.** La base ya está en `main` y **nadie espera a nadie**. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
+**Fase 5: empezar de cero.** La base ya está en `main` y **nadie espera a nadie**. Haz las de tu lista en orden, de una en una y en una rama nueva. Al terminar, márcala con `[x]` en el mismo cambio.
 
-Los detalles están en `DISENO.md`, en «Fase 4». Las fases 1, 2 y 3 están terminadas.
+Los detalles están en `DISENO.md`, en «Fase 5». Las fases 1 a 4 están terminadas.
 
 ## Qué archivos toca cada tarea
 Cada novedad tiene sus reglas en `shared/features/<nombre>.js` y su pantalla en `public/features/<nombre>.js`. **No toques nada más:** así no hay conflictos.
 
 | Tarea | Persona | Nombre | También puede tocar |
 |---|---|---|---|
-| A17 | A | `temple` | todo lo que toca la base |
-| B17 | B | `town` | `talk` (borrarlo) y su línea en los dos `features/index.js` |
-| C19 | C | `ages` | `public/models.js` |
+| A18 | A | `temple`, `zones`, `repair` | todo lo que toca la base |
+| B18 | B | `garden` | `shared/rooms/garden.js` |
+| B19 | B | `temple` | |
+| B20 | B | `repair` | |
+| C21 | C | `info` (nuevo) | `public/index.html`, `public/main.js` y su línea en `public/features/index.js` |
+| C22 | C | `upgrades` | `public/menu.js`, `public/index.html`, `public/main.js` |
+| C23 | C | `upgrades` | `shared/features/pray.js`, `public/features/temple.js` (solo `build` y `draw`) |
+| C24 | C | | `public/index.html`, `public/main.js` |
 
 C sigue siendo la única que toca `shared/tasks.js`, `server/systems/tasks.js` y `public/models.js`.
 
 Los ganchos se explican en `shared/features/index.js` y `public/features/index.js`. ¿Falta algo? Pídelo a A en `mensajes/` y sigue con tu siguiente tarea.
 
 ## A
-- [x] **A17. Base de la fase 4.** Frases de C, monedas de los fieles, el taller llega después, plaza sencilla, mentiras para cualquiera que se una y el mapa separado del reloj.
+- [x] **A18. Base de la fase 5.** De cero, 5 días, todo roto, taller con llave, pedidos y catequesis.
 
 ## B
-- [x] **B17. Plaza tranquila** (`town`). Los vecinos dejan de salir a pedir sopa: fuera `HOME`, `HOUSES` y su aviso. Después, borra `talk`, que ya no lo usa nadie. *Prueba: pasa un minuto en la plaza y mira que nadie pida nada.*
+- [ ] **B18. Regar** (`garden`). Pozo, regadera y parcelas secas. *Prueba: arregla una parcela, no la riegues y mira que no crece; riégala y crece.*
+- [ ] **B19. La catequesis tiene gracia** (`temple`). Pizarra, preguntas absurdas y frases nuevas. *Prueba: sienta a tres a la vez y dales clase.*
+- [ ] **B20. Se nota que está roto** (`repair`). Humo, tablones, malas hierbas, y un golpe de efecto al arreglarlo. *Prueba: empieza una partida y busca qué falla sin leer los carteles.*
 
 ## C
-- [x] **C19. Edades que se distinguen** (`ages`). Joven y viejo, reconocibles de un vistazo y con capucha. *Prueba: junta en Rezo a uno de cada edad.*
+- [ ] **C21. Panel de información** (`info`). *Prueba: acércate a alguien en cada zona y entiende qué hacer sin preguntar.*
+- [ ] **C22. Menú de compras** (`upgrades`). Aprovechad lo que ya teníais de C20. *Prueba: ábrelo desde el huerto; compra desde la plaza.*
+- [ ] **C23. Rezo crece** (`upgrades`). *Prueba: compra las tres mejoras y mira cómo cambia el templo.*
+- [ ] **C24. Menú de inicio** *Prueba: ábrelo y ciérralo en plena partida.*
 
 ## Después 💤
-Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar. Las frases de Taller y Plaza, cuando C las revise.
+Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar.
 
 ## Cuándo parar
-Con estas hechas, jugad los 3 días juntos. ¿Se entiende qué comprar? ¿Llega el dinero? ¿Es demasiado fácil?
+Con estas hechas, jugad los 5 días juntos. ¿Se entiende qué hacer el primer minuto? ¿Aprietan los últimos días? ¿Llega el dinero?

@@ -476,7 +476,7 @@ function draw(dt, t) {
     const v = stations[i], u = v.g.userData, info = STATION_INFO[st.type];
     v.g.visible = !isLocked(st, s);
     if (!v.g.visible) { setHTML(v.tag, ''); return; }
-    v.g.rotation.z = isBroken(st) ? 0.12 : 0;
+    v.g.rotation.z = isBroken(st) ? 0.12 : 0; if (u.plant) u.plant.visible = !isBroken(st);
     if (isBroken(st)) { setHTML(v.tag, ''); return; }
     if (v.k !== st.item) {
       if (v.item) v.g.remove(v.item);

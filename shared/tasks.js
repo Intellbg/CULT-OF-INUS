@@ -22,7 +22,7 @@ export const ITEMS = {
   burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
   candle: { name: 'vela', icon: '🕯️', price: 5 }, coin: { name: 'moneda', icon: '🪙' },
   amulet: { name: 'amuleto', icon: '📿', price: 6 }, robe: { name: 'túnica', icon: '👘', price: 12 },
-  stain: { name: 'mancha', icon: '🧽' },
+  stain: { name: 'mancha', icon: '🧽' }, can: { name: 'regadera', icon: '🪣' },
 };
 
 // semillas, cosechas y picados. seedOf, cropOf y cutOf dicen de qué planta son

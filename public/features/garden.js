@@ -1,12 +1,13 @@
 // El huerto: pantalla. Lo que crece en cada parcela, camino y adornos. La caja está en storage.js. Tareas C8 y C12.
 import { PLANTS, STATIONS, plantOf } from '../../shared/tasks.js';
 import { isLocked } from '../../shared/features/zones.js';
+import { isBroken } from '../../shared/features/repair.js';
 
 const PLOTS = STATIONS.map((st, i) => ({ st, i, key: '', g: null })).filter(({ st }) => st.type === 'garden');
 
 /** Una parcela: planta en su tamaño de ahora, que brilla al estar lista, y cartel */
 function plot(o, { s, scene, M, t, sign }) {
-  const { st, i } = o, q = s.stations[i], id = isLocked(st, s) ? '' : plantOf(q), p = PLANTS[id];
+  const { st, i } = o, q = s.stations[i], id = isLocked(st, s) || isBroken(q) ? '' : plantOf(q), p = PLANTS[id];
   const done = p ? Math.max(0, Math.min(1, 1 - q.grow / (q.mod?.time ?? p.grow))) : 0, stage = done >= 1 ? 2 : done >= 0.5 ? 1 : 0, key = p ? id + stage : '';
   if (o.key !== key) {
     if (o.g) scene.remove(o.g);

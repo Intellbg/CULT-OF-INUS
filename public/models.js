@@ -98,6 +98,7 @@ function drawItem(k) {
     case 'pumpkin': { const g = group(...[-0.13, 0, 0.13].map((x) => ball(0.2, x ? '#e88a24' : '#FFA53D', x, 0.18, 0))); g.add(cyl(0.04, 0.06, 0.14, '#4f8f4a', 0, 0.42, 0)); return g; }
     case 'mushroom': { const c = ball(0.26, '#8f6fd8', 0, 0.3, 0); c.scale.y = 0.65; return group(cyl(0.09, 0.12, 0.26, '#FFF1D0', 0, 0.13, 0), c, ball(0.06, '#ffffff', 0.1, 0.42, 0.12), ball(0.05, '#ffffff', -0.12, 0.4, 0.1)); }
     case 'egg': return group(ball(0.2, '#fff3c4', 0, 0.12, 0, 0.35));
+    case 'can': { const g = group(cyl(0.2, 0.22, 0.3, '#4fa3d1', 0, 0.17, 0)), s = cyl(0.04, 0.05, 0.34, '#4fa3d1', 0.3, 0.24, 0); s.rotation.z = -0.9; g.add(s, box(0.06, 0.06, 0.3, '#2f6f95', -0.05, 0.4, 0)); return g; }
     case 'burnt': return group(cyl(0.34, 0.2, 0.22, '#55505c', 0, 0.1, 0), ball(0.18, '#17131c', 0, 0.22, 0));
     case 'wax': return group(box(0.42, 0.26, 0.3, '#ffe9a8', 0, 0.1, 0));
     case 'candle': return group(cyl(0.1, 0.12, 0.42, '#fff7e0', 0, 0.2, 0), ball(0.08, '#FFA53D', 0, 0.49, 0, 1.4));

@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · Fase 5 repartida: empezar de cero
+
+- **La base ya está en `main`** y se puede jugar entera. Mirad «Fase 5» en `DISENO.md`.
+- **C:** gracias por C19. Sí queremos vuestra versión de C20: metedla en C22. Los precios base ya están bajados en `UPGRADES`, y la mesa de velas ya no se compra: viene al abrir el taller.
+- **B:** `n.mod.temple.want` puede ser `school` en vez de `town`. La clase y los pedidos están en `work`, en `temple.js`. Para el agua, el gancho `grow` con 0 para el crecimiento. Si necesitáis que la regadera (`can`) esté en `ITEMS`, ya está puesta.
+- **Pruebas:** usan `test/ready.js`, una partida ya montada. El inicio de verdad se prueba en `inicio.test.js`.
+
 ## 2026-12-25 · Viene la fase 5, con vuestras notas
 
 - **C: no hagas C20.** Pasa a la fase 5, dentro de un menú de compras nuevo. C19 (edades) sigue igual.
