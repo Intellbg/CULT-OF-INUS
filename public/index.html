@@ -18,7 +18,7 @@ div:has(>.bub.top){z-index:3}
 @keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
 .pop{position:absolute;left:0;top:0;font-size:30px;text-shadow:0 2px 4px #000;transition:margin-top 1.1s ease-out,opacity 1.1s ease-in}
 .card{background:#302047ee;border:3px solid #9254DE;border-radius:20px;padding:10px 18px;box-shadow:0 5px 0 #0005}
-#hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
+#hud{position:fixed;top:10px;left:12px;right:94px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
 #clock{display:flex;align-items:center;gap:14px;text-align:center;padding:4px 16px}
 #time{font-size:30px;line-height:1.1}
 #track{display:none;gap:5px;width:170px}
@@ -93,13 +93,24 @@ kbd{background:#FFC857;color:#302047;border-radius:7px;padding:1px 9px;font:inhe
 .g{color:#56D6A0}.r{color:#ff8d8a}
 #panel{position:fixed;inset:0;display:grid;place-items:center;background:#1c1230a6}
 #panel .card{width:min(660px,94vw);max-height:96vh;overflow:auto;text-align:center;padding:22px}
-#panel.side{background:none;pointer-events:none;place-items:center end;padding:12px}
+#panel.side{background:none;pointer-events:none;place-items:center end;padding:64px 12px 12px}#panel.side .card{max-height:calc(100vh - 76px)}
 #panel.side .card{width:330px;pointer-events:auto;padding:10px 14px;font-size:13px}#panel.side p{margin:5px 0}#panel.side ul{line-height:1.35}#panel.side .go{font-size:16px;padding:7px 12px;margin:2px}
 h1{font-size:42px;color:#FFC857;letter-spacing:2px}
 #panel.side h1{font-size:24px}
 #panel p{margin:8px 0}#panel ul{text-align:left;padding-left:20px;line-height:1.55}
 #panel input{font:inherit;font-size:20px;padding:9px 14px;border-radius:12px;border:0;text-align:center;width:220px;background:#FFF1D0;color:#302047}
 .go{font:inherit;font-size:20px;border:0;border-radius:14px;padding:10px 24px;margin:8px;background:#FFC857;color:#302047;cursor:pointer;box-shadow:0 4px 0 #b9862b}
+#bookbtn{position:fixed;top:10px;right:12px;z-index:4;font:inherit;color:inherit;cursor:pointer;padding:7px 10px;border-radius:14px}#bookbtn:hover{border-color:#FFC857}
+#book{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:12px;background:#1c1230b3}#book.open{display:grid}
+#book>.card{position:relative;width:min(780px,95vw);height:min(600px,94vh);display:flex;flex-direction:column;padding:14px 22px}
+#book h1{font-size:30px;text-align:center}#book .x{position:absolute;right:14px;top:12px;padding:3px 11px}
+#book button{font:inherit;color:inherit;cursor:pointer;background:#46306a;border:3px solid #6b4aa3;border-radius:14px}#book button:hover{border-color:#FFC857}
+#book .tabs{display:flex;gap:8px;margin:10px 0}#book .tabs button{flex:1;padding:7px}#book .tabs .me{background:#9254DE;border-color:#FFC857}
+#book .page{flex:1;overflow:auto;line-height:1.45}#book .play{display:grid;justify-items:center;align-content:center;gap:8px;min-height:100%;text-align:center}
+#book button.go{color:#302047;background:#FFC857;border:0;min-width:260px;margin:4px}
+#book .ctl{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px}#book .ctl div{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:10px}#book .ctl span{text-align:right}
+#book h3{color:#FFC857;margin:10px 0 3px}#book h3:first-child{margin-top:0}#book ul{padding-left:22px}
+@media(max-width:700px){#book .ctl{grid-template-columns:1fr}}
 </style></head><body>
 <div id="world"></div>
 <div id="hud">
@@ -116,5 +127,7 @@ h1{font-size:42px;color:#FFC857;letter-spacing:2px}
 </div></div>
 <div id="toast"></div><div id="hint"></div>
 <div id="panel"><div class="card"></div></div>
+<button id="bookbtn" class="card" title="Menú: jugar, controles y cómo se juega">☰ <kbd>H</kbd></button>
+<div id="book"><div class="card"><button class="x" title="Cerrar (H o Esc)">✕</button><h1>CULT INC.</h1><div class="tabs"></div><div class="page"></div></div></div>
 <script type="module" src="/main.js"></script>
 </body></html>

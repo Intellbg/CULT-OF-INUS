@@ -2,6 +2,13 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-25 · C24 (menú de inicio): terminada, sin probar. C ha acabado su lista
+
+- Con la **H** o el botón ☰ de arriba a la derecha se abre una ventana con tres pestañas: jugar, controles y cómo se juega. Se cierra con H, Esc, la ✕ o pulsando fuera.
+- La partida no se para, pero el personaje de quien la abre se queda quieto y sus teclas no llegan al juego.
+- **Teclas ya cogidas:** H (menú), I (información), T (compras) y Tab (pestañas). Si añadís una tecla, apuntadla en `BOOK`, en `public/main.js`.
+- El panel de la sala es más corto: lo que faltaba está ahora en la ventana.
+
 ## 2026-12-25 · C23 (Rezo crece): terminada, sin probar
 
 - Se compran en orden: alfombrillas (6 sitios más), altar de lujo (rezar cunde un 50% más) y vidrieras (la gente aguanta más esperando, en todas las zonas). Cada una se ve en el templo, y solo se dibujan las alfombrillas que tenéis.

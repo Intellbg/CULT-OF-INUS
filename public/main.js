@@ -247,6 +247,7 @@ $('#next').addEventListener('click', (e) => { advance(); e.target.blur(); });
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
+  if (bookTab !== null) book();
   if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
   $('#info').classList.toggle('open', infoOpen); setHTML($('#info'), VIEWS.info.panel(s, mine && sim, infoOpen));
   $('#fn').textContent = `${symbolOf(s).icon} ${s.religion.name}`;
@@ -267,8 +268,8 @@ function hud() {
   if (s.phase === 'lobby') {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
-    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br>🖱️ <b>derecho</b>: lanzar · <kbd>Q</kbd> gesto<br><small>También: E coger, Espacio trabajar, F lanzar</small></p>
-    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🌱 Huerto → 🍳 cocina → 🍲 a la mesa grande</li><li>🙏 Rezar ante la estatua anima a los fieles y calma a quien espera</li><li>🔧 Al empezar todo está roto: arregladlo. 🔨 Pagad para abrir el taller: cera → vela → estatua, o para quien la pida. Al atardecer, ritual <b>todos juntos</b></li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br><kbd>H</kbd> todos los controles y cómo se juega</p>
+    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🔧 Al empezar todo está roto: arregladlo</li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
@@ -286,11 +287,65 @@ function hud() {
 }
 document.querySelectorAll('#vote button').forEach((b, i) => b.addEventListener('click', () => { actions.push('v' + i); b.blur(); }));
 
+// ---------- menú de inicio (C24) ----------
+// ventana grande con pestañas: con la H o el botón de arriba a la derecha. La partida no se para, pero tu personaje se queda quieto
+const BOOK = {
+  play: ['▶️ Jugar', () => {
+    const go = (what, text) => `<button class="go" data-do="${what}">${text}</button>`;
+    if (!snap || me === null) return `<div class="play"><p>Escribe tu nombre y funda tu religión.<br>Podéis jugar de 1 a 4 personas.</p>${go('close', 'Volver')}</div>`;
+    const playing = snap.phase === 'play', state = playing ? `Día ${snap.day} de ${snap.days} · ${PARTS[snap.part].icon} ${PARTS[snap.part].name}` : snap.phase === 'lobby' ? 'Sala de práctica' : 'La partida ha terminado';
+    return `<div class="play"><p>${state}</p><p>${snap.players.map((p) => `<span style="color:${COLORS[p.slot]}">● ${esc(p.name)}</span>`).join(' &nbsp; ')} &nbsp; <small>${snap.players.length}/4</small></p>
+    ${go('close', playing ? 'Seguir jugando' : snap.phase === 'lobby' ? 'Seguir practicando' : 'Volver')}${playing ? '' : go('start', snap.phase === 'lobby' ? 'Empezar partida' : 'Otra partida')}${link ? go('copy', 'Copiar enlace para invitar') : ''}
+    ${playing ? '<small>La partida sigue mientras lees esto</small>' : ''}</div>`;
+  }],
+  keys: ['🎮 Controles', () => `<div class="ctl">${[
+    ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'],
+    ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Compras'], ['Tab', 'Cambiar de pestaña'],
+    ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner el sonido'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
+  ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo</p>`],
+  how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado una religión. Aguantad ${BAL.dayGoals.length} días y llegad cada noche a la fe que se pide: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
+    <h3>Cada día</h3><ul><li>${PARTS.dawn.icon} <b>Amanecer:</b> elegid un rol y repartíos el trabajo.</li><li>${PARTS.work.icon} <b>Jornada:</b> aquí se hace casi todo.</li><li>${PARTS.ritual.icon} <b>Ritual:</b> todos juntos ante la estatua. Con velas da más fe.</li><li>${PARTS.night.icon} <b>Noche:</b> votad un dogma, que se queda para siempre.</li></ul>
+    <h3>Cómo se gana fe</h3><ul><li>💬 Llega gente a 🙏 Rezo. Por lo que dice, adivinad qué quiere y mandadla a su zona.</li><li>🤝 Que alguien la atienda allí. Si sale contenta, se une al culto.</li><li>🙏 Rezad ante la estatua: sube la fe de los fieles y calma a quien espera.</li></ul>
+    <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y recoged nabos.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Haced velas y lo que os pidan.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li></ul>`],
+};
+let bookTab = null; // pestaña abierta; null = cerrado
+/** Pinta la ventana; se llama también con cada aviso del servidor, para que los jugadores estén al día */
+function book() {
+  setHTML($('#book .tabs'), Object.entries(BOOK).map(([id, [name]]) => `<button data-tab="${id}" class="${id === bookTab ? 'me' : ''}">${name}</button>`).join(''));
+  setHTML($('#book .page'), BOOK[bookTab][1]());
+}
+function openBook(tab) {
+  bookTab = tab; $('#book').classList.toggle('open', tab !== null);
+  if (tab === null) return;
+  keys.clear(); mouseWork = false; book(); $('#book .page').scrollTop = 0;
+}
+$('#bookbtn').addEventListener('click', (e) => { e.currentTarget.blur(); openBook('play'); });
+$('#book').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (e.target.id === 'book' || b?.className === 'x') { openBook(null); return; }
+  if (!b) return;
+  b.blur();
+  if (b.dataset.tab) openBook(b.dataset.tab);
+  else if (b.dataset.do === 'copy') navigator.clipboard.writeText(link).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link; });
+  else { if (b.dataset.do === 'start' && snap && snap.phase !== 'play') actions.push('start'); openBook(null); }
+});
+/** Teclas con la ventana abierta: ninguna llega al juego */
+function bookKey(e) {
+  const ids = Object.keys(BOOK), n = Number(/^(?:Digit|Numpad)([1-3])$/.exec(e.code)?.[1]);
+  if (e.code === 'Tab') e.preventDefault();
+  if (e.repeat) return;
+  if (['KeyH', 'Escape'].includes(e.code)) openBook(null);
+  else if (e.code === 'Tab') openBook(ids[(ids.indexOf(bookTab) + 1) % ids.length]);
+  else if (n) openBook(ids[n - 1]);
+}
+
 // ---------- controles ----------
 const keys = new Set();
 const canStart = () => snap?.phase !== 'play' || PARTS[snap.part].skip;
 const KEYS = { KeyE: 'use', KeyF: 'throw', KeyR: 'eat', KeyC: 'swap', KeyQ: 'emote', Digit1: 'v0', Digit2: 'v1', Digit3: 'v2', Digit7: 'dev-next', Digit8: 'dev-faith', Digit9: 'dev-money', Numpad1: 'v0', Numpad2: 'v1' };
 addEventListener('keydown', (e) => {
+  if (bookTab !== null) { bookKey(e); return; }
+  if (e.code === 'KeyH' && !e.repeat && e.target.tagName !== 'INPUT') { openBook('play'); return; }
   if (me === null || e.target.tagName === 'INPUT') return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (!e.repeat) {
