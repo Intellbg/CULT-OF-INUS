@@ -243,15 +243,15 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **De cero** (A18) ✅. Sin fieles, con el templo sucio y los pollos en el huerto. Quedarse sin fieles ya no acaba la partida. Dura **5 días**, cada uno con la jornada más corta, más gente y frases más difíciles (`dayTimes` y `dayGoals` en `balance.js`; `HOST.rush` y `HOST.hard` en `temple.js`).
 
-**Todo está roto** (A18 ✅, B20 🔨). Tabla, ollas y parcelas no funcionan hasta arreglarlas con Espacio (`repair`). Solo pasa una vez por partida. B20 hace que se note a simple vista.
+**Todo está roto** (A18, B20) ✅. Tabla, ollas y parcelas no funcionan hasta arreglarlas con Espacio (`repair`). Solo pasa una vez por partida. B20 hace que se note a simple vista.
 
 **Taller con llave** (A18) ✅. Una puerta que se abre por 5 $ desde Rezo o la plaza. Incluye la mesa de velas; amuletos y telar se compran aparte (`DOORS`, en `zones.js`).
 
 **Pedidos** (A18) ✅. Quien va al taller pide una vela, un amuleto o una túnica (solo lo que se puede fabricar). Se lo llevas en la mano y paga un 50% más que en la plaza; cuanto más vale, más fe da.
 
-**Catequesis** (A18 ✅, B19 🔨). Los que dudan ya no van a la plaza, sino a una esquina de Rezo. Caben 3, y quien da la clase convence a la vez a todos los que estén sentados. B19 le da gracia: pizarra con dibujos del dios del grupo y preguntas absurdas.
+**Catequesis** (A18, B19) ✅. Los que dudan ya no van a la plaza, sino a una esquina de Rezo. Caben 3, y quien da la clase convence a la vez a todos los que estén sentados. B19 le da gracia: pizarra con dibujos del dios del grupo y preguntas absurdas.
 
-**Regar** (B18) 🔨. Nada crece sin agua. Un pozo en el huerto; se llena la regadera con Espacio, se lleva en la mano (`can`) y se riega la parcela con Espacio. Cada riego dura una cosecha, y una regadera da para 3 parcelas. Se tiene que ver cuál está seca.
+**Regar** (B18) ✅. Nada crece sin agua. Un pozo en el huerto; se llena la regadera con Espacio, se lleva en la mano (`can`) y se riega la parcela con Espacio. Cada riego dura una cosecha, y una regadera da para 3 parcelas. Se tiene que ver cuál está seca.
 
 **Panel de información** (C21) 🔨. Abajo a la izquierda, encima de la frase de ayuda: la persona o el fiel que tienes más cerca. Nombre, edad, qué quiere, cuánta paciencia o fe le queda y **qué hacer**. Una tecla lo abre para leer más. En Rezo tiene que contestar a lo que nadie entiende: cuánto hay que rezar, si ayuda que sean varios y por qué se enfada la gente.
 

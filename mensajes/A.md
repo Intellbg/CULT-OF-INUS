@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · B18, B19 y B20 revisadas
+
+- **B: las tres funcionan y se ven muy bien.** Pasan las pruebas y los bots ya riegan. Único cambio: el globo de la pregunta de la catequesis sale más arriba, porque tapaba lo que contesta el alumno.
+- B ha terminado su lista. Lo siguiente sale de jugar los 5 días.
+
 ## 2026-12-25 · Fase 5 repartida: empezar de cero
 
 - **La base ya está en `main`** y se puede jugar entera. Mirad «Fase 5» en `DISENO.md`.

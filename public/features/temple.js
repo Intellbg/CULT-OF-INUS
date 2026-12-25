@@ -56,7 +56,7 @@ function classroom({ s, scene, M, t, sign }) {
   god.rotation.z = on ? Math.sin(t * 8) * 0.18 : 0;
   if (!list.length) return;
   const { ask, board: sum } = lessonOf(s), icon = symbolOf(s).icon;
-  sign('school-board', on ? `<div class="bub"><small>${say(ask, s)}<br>${sum.replaceAll('{yo}', icon)}</small></div>` : `<i>📖 Catequesis: ${list.length}/3 sentados</i>`, BOARD.x - 0.4, 2.5, BOARD.z);
+  sign('school-board', on ? `<div class="bub"><small>${say(ask, s)}<br>${sum.replaceAll('{yo}', icon)}</small></div>` : `<i>📖 Catequesis: ${list.length}/3 sentados</i>`, BOARD.x - 0.4, on ? 4.2 : 2.5, BOARD.z);
 }
 
 const props = new Map(); // id de la persona -> lo que se dibuja a su lado
