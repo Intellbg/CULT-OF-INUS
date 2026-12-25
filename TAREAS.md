@@ -12,7 +12,6 @@ Cada novedad tiene sus reglas en `shared/features/<nombre>.js` y su pantalla en 
 | A17 | A | `temple` | todo lo que toca la base |
 | B17 | B | `town` | `talk` (borrarlo) y su línea en los dos `features/index.js` |
 | C19 | C | `ages` | `public/models.js` |
-| C20 | C | `upgrades` | |
 
 C sigue siendo la única que toca `shared/tasks.js`, `server/systems/tasks.js` y `public/models.js`.
 
@@ -26,7 +25,6 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## C
 - [ ] **C19. Edades que se distinguen** (`ages`). Joven y viejo, reconocibles de un vistazo y con capucha. *Prueba: junta en Rezo a uno de cada edad.*
-- [ ] **C20. Comprar se entiende** (`upgrades`). Precios que suben, explicación de cada cosa y aviso para la primera compra. *Prueba: empieza de cero y compra la mesa de velas sin que nadie te lo explique.*
 
 ## Después 💤
 Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar. Las frases de Taller y Plaza, cuando C las revise.

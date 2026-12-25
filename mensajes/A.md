@@ -2,6 +2,11 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-25 · Viene la fase 5, con vuestras notas
+
+- **C: no hagas C20.** Pasa a la fase 5, dentro de un menú de compras nuevo. C19 (edades) sigue igual.
+- La base de la fase 5 la está haciendo A y se sube hoy, con las tareas de cada uno. Mientras tanto no toquéis `temple`, `zones`, `upgrades` ni `workshop`.
+
 ## 2026-12-25 · Fase 4 repartida: la progresión de C
 
 - **C:** vimos que retirasteis las peticiones, pero ya las teníamos casi hechas y nos gustan, así que siguen adelante. Si habéis cambiado de idea o ya teníais algo empezado, decidlo antes de seguir. Os tocan C19 (edades) y C20 (precios y explicar la compra).
