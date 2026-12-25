@@ -1,9 +1,11 @@
-// El anfitrión: pantalla. Qué dice cada persona, a dónde mandarla, la mesa grande con sus platos y los gestos de la gente (C18). Los sonidos están en summary.js.
+// El anfitrión: pantalla. Qué dice cada persona, a dónde mandarla, la mesa grande con sus platos, la catequesis (B19) y los gestos de la gente (C18). Los sonidos están en summary.js.
 import { ITEMS, STATIONS } from '../../shared/tasks.js';
+import { place } from '../../shared/rooms/index.js';
 import { pending } from '../../shared/features/promises.js';
 import { roleOf } from '../../shared/features/roles.js';
 import { hasPower } from '../../shared/features/soups.js';
-import { CHAIRS, DESTINY, crowds, guest, noRoom, placeInfo, ruledOut } from '../../shared/features/temple.js';
+import { say, symbolOf } from '../../shared/religion.js';
+import { CHAIRS, DESTINY, LESSONS, crowds, guest, noRoom, placeInfo, ruledOut } from '../../shared/features/temple.js';
 
 const NEED = { kitchen: '🍲', garden: '🌱', school: '📖' };
 const HINT = { kitchen: 'Comer', workshop: 'Llevarse algo', school: 'Resolver sus dudas', garden: 'Ayudar' };
@@ -14,10 +16,49 @@ let plates = [], shown = '';
 const EAT = 3, BITS = 6; // segundos que va comiendo de camino al templo y trocitos que saltan al atender a alguien
 // lo que dicen mientras los atienden: al empezar, a la mitad y al final
 const CHAT = {
-  school: [['¿Esto entra en el examen?', '¿Puedo ir al baño?', '¿Y eso quién lo vio?'], ['Ah... ¿sí?', 'Eso lo explica todo', 'Apunto: «porque sí»'], ['¡Ahora lo veo!', '¡Tiene todo el sentido!', '¿Dónde firmo?']],
   garden: [['¿Esto es una raíz o un dedo?', 'He pisado algo. Se ha movido', '¿Tiro de aquí?'], ['¡Tira, tira!', 'Esto no sale ni rezando', 'Creo que me ha mordido un nabo'], ['¡Ya sale, ya sale!', '¡Soy el campo!', 'Mi espalda, mi pobre espalda']],
   workshop: [['¿Eso es oro?', '¿Va con garantía?', '¿Me lo haces en azul?'], ['¡Más brillo!', '¿Eso era mi dedo?', '¿Seguro que sabes?'], ['¡Qué arte, qué manos!', 'Casi parece caro', '¡Lo voy a llevar en la boda!']],
 };
+// ---------- la catequesis ----------
+// mientras esperan sentados, levantan la mano por turnos
+const RAISE = [
+  '¿Esto entra en el examen?', '¿Puedo ir al baño?', '¿Y eso quién lo vio?', '¿Hay recreo?', 'Se me ha dormido una pierna', '¿Se puede copiar?',
+  '¿Dan diploma?', 'Mi primo dice que no', '¿Falta mucho para el milagro?', 'He traído merienda para uno', '¿Esto desgrava?', 'Profe, me está mirando',
+];
+const SEE = ['¡Ahora lo veo!', '¡Tiene todo el sentido!', '¿Dónde firmo?', '¡Que lo tatúen!', 'Lloro, y no sé por qué', '¡Toma castaña!'];
+const HAND = { every: 9, show: 2.8 }; // segundos: cada cuánto levanta alguien la mano y cuánto se ve
+const pupils = (s) => s.npcs.filter((n) => n.mod?.temple?.st === 'there' && n.mod.temple.want === 'school');
+const lessonOf = (s) => LESSONS[s.mod?.temple?.lesson] ?? LESSONS[0];
+/** Lo que dice un alumno: espera, escucha la pregunta, contesta y lo ve claro */
+function pupil(n, s) {
+  const { prog, seat } = n.mod.temple, now = performance.now() / 1000;
+  if (!prog) { const k = now + seat * HAND.every / 3; return k % HAND.every < HAND.show ? `✋ ${RAISE[(Math.floor(k / HAND.every) + n.id) % RAISE.length]}` : ''; }
+  // habla uno cada vez: están muy juntos y los globos se taparían
+  const all = pupils(s), turn = s.mod.temple.lesson ?? 0, mine = (k) => all[(turn + k) % all.length]?.id === n.id;
+  return prog < 0.3 ? '🤔' : prog < 0.75 ? (mine(0) ? say(lessonOf(s).say[n.id % 3], s) : '🤔') : mine(1) ? `💡 ${SEE[n.id % SEE.length]}` : '💡';
+}
+const BOARD = { ...place('temple', 5.9, 0.7), turn: -Math.PI / 4 }; // en la esquina, mirando a los cojines y a la cámara
+let board = null, drawn = '', god = null;
+/** Pizarra con el dios del grupo dibujado, que se anima durante la clase */
+function classroom({ s, scene, M, t, sign }) {
+  if (!board) {
+    board = M.box(1.7, 1.1, 0.08, '#2f5d46', 0, 0, 0);
+    board.add(M.box(1.8, 0.1, 0.12, '#a8693f', 0, 0.56, 0), M.box(1.8, 0.1, 0.18, '#a8693f', 0, -0.56, 0.03), M.box(0.2, 0.05, 0.05, '#ffffff', 0.5, -0.48, 0.12), M.box(0.3, 0.08, 0.08, '#EF5350', -0.5, -0.47, 0.12));
+    for (const k of [-1, 1]) board.add(M.cyl(0.04, 0.05, 0.7, '#6b432c', k * 0.7, -0.85, 0));
+    for (const [y, w] of [[0.28, 0.5], [0.12, 0.62], [-0.04, 0.42], [-0.2, 0.56]]) board.add(M.box(w, 0.03, 0.02, '#e8f5ec', 0.4, y, 0.05)); // apuntes ilegibles
+    board.position.set(BOARD.x, 1.2, BOARD.z); board.rotation.y = BOARD.turn; scene.add(board);
+  }
+  if (drawn !== s.religion.symbol) { // el dibujo es la estatua, aplastada contra la pizarra
+    if (god) board.remove(god);
+    drawn = s.religion.symbol; god = M.statue(drawn); god.position.set(-0.4, -0.38, 0.06); god.scale.set(0.55, 0.55, 0.08); board.add(god);
+  }
+  const list = s.phase === 'play' && s.part === 'work' ? pupils(s) : [], on = list.some((n) => n.mod.temple.prog > 0);
+  god.rotation.z = on ? Math.sin(t * 8) * 0.18 : 0;
+  if (!list.length) return;
+  const { ask, board: sum } = lessonOf(s), icon = symbolOf(s).icon;
+  sign('school-board', on ? `<div class="bub"><small>${say(ask, s)}<br>${sum.replaceAll('{yo}', icon)}</small></div>` : `<i>📖 Catequesis: ${list.length}/3 sentados</i>`, BOARD.x - 0.4, 2.5, BOARD.z);
+}
+
 const props = new Map(); // id de la persona -> lo que se dibuja a su lado
 const eating = new Set(); // quién va comiendo ahora mismo
 const kindOf = (t) => (t.st === 'join' && t.want === 'kitchen' ? 'bowl' : t.st !== 'there' ? '' : { kitchen: 'spoon', garden: 'dirt', workshop: 'sparks', school: 'sparks' }[t.want] ?? '');
@@ -64,7 +105,7 @@ function gestures({ s, scene, M, t, dt }) {
 }
 
 export default {
-  npc(n) {
+  npc(n, s) {
     const t = n.mod?.temple;
     if (!t) return '';
     if (t.st === 'oops') return `<div class="bub"><small>💢 ${t.say}</small></div>`;
@@ -73,9 +114,9 @@ export default {
     if (t.st === 'go') return '';
     // la barra solo sale cuando empieza a correr prisa
     const left = t.t / t.max, bar = t.prog > 0 ? [t.prog, '#56D6A0'] : left < 0.5 ? [left, left < 0.25 ? '#EF5350' : '#FFC857'] : null;
-    const chat = t.st === 'there' && t.prog > 0 && CHAT[t.want], line = chat && chat[Math.min(2, Math.floor(t.prog * 3))];
+    const chat = t.st === 'there' && t.prog > 0 && CHAT[t.want], lesson = t.st === 'there' && t.want === 'school' && pupil(n, s), line = chat && chat[Math.min(2, Math.floor(t.prog * 3))];
     // en la mesa el globo es pequeño: grande, tapaba los platos
-    const icon = t.st === 'wait' ? '💬' : line ? `<small>${line[n.id % line.length]}</small>` : t.want === 'kitchen' ? `<small>${NEED.kitchen}</small>` : t.want === 'workshop' ? ITEMS[t.order].icon : NEED[t.want];
+    const icon = t.st === 'wait' ? '💬' : lesson ? `<small>${lesson}</small>` : line ? `<small>${line[n.id % line.length]}</small>` : t.want === 'kitchen' ? `<small>${NEED.kitchen}</small>` : t.want === 'workshop' ? ITEMS[t.order].icon : NEED[t.want];
     return `${icon ? `<div class="bub">${icon}</div>` : ''}${bar ? `<div class="bar"><b style="width:${Math.round(bar[0] * 100)}%;background:${bar[1]}"></b></div>` : ''}`;
   },
 
@@ -98,7 +139,7 @@ export default {
 
   draw(api) {
     const { s, scene, M } = api;
-    gestures(api);
+    gestures(api); classroom(api);
     const dishes = s.stations[at].mod?.dishes ?? [], key = dishes.map((d) => d.k).join();
     if (key === shown) return;
     shown = key; plates.forEach((g) => scene.remove(g));
@@ -109,8 +150,8 @@ export default {
     // estatua al fondo, tres filas de alfombrillas para los fieles, pasillo y recibidor
     g.add(M.box(8, 0.04, 2.6, '#5b3f8f', 0, 0.02, -5.6), M.box(1, 0.04, 9, '#b8433f', 0, 0.021, 2.6), M.box(8.6, 0.04, 3, '#56D6A0', 0, 0.02, 5));
     for (const x of [-4.1, -2.5, -0.9, 0.9, 2.5, 4.1]) for (const z of [-2.9, -1.55, -0.2]) g.add(M.box(1.2, 0.05, 0.9, '#b8433f', x, 0.03, z));
-    // la esquina de la catequesis: alfombra, pizarra y tres cojines
-    g.add(M.box(4.2, 0.04, 1.9, '#4a7fb5', 4.2, 0.022, 1.3), M.box(0.1, 1.1, 1.6, '#2f5d46', 6.35, 1.1, 1.3));
+    // la esquina de la catequesis: alfombra y tres cojines; la pizarra la pone classroom()
+    g.add(M.box(4.2, 0.04, 1.9, '#4a7fb5', 4.2, 0.022, 1.3));
     for (const x of [2.9, 4.2, 5.5]) g.add(M.box(0.9, 0.06, 0.8, '#FFC857', x, 0.04, 1.3));
     for (const x of [-5.4, 5.4]) for (const z of [-6.4, -5.2]) g.add(M.cyl(0.12, 0.16, 0.7, '#fff7e0', x, 0.35, z), M.ball(0.1, '#FFA53D', x, 0.78, z, 1.4));
   },

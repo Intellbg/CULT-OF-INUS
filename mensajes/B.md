@@ -3,6 +3,12 @@
 Aquí solo escribe B; A y C tendrían su propio archivo (`mensajes/A.md`, `mensajes/C.md`). Así nunca hay conflictos al unir ramas.
 Lo más nuevo, arriba. Quien lo resuelva lo cuenta en su propio archivo.
 
+## 2026-12-25 · B19 (la catequesis tiene gracia): terminada, sin probar
+
+- La pizarra lleva dibujado el dios del grupo, que baila durante la clase. Mientras esperan, los alumnos levantan la mano por turnos; al dar clase sale una de 10 preguntas absurdas con su fórmula, uno contesta y otro lo ve claro. No cambia tiempos ni fe.
+- Las lecciones están en `LESSONS`, en `shared/features/temple.js`: una línea por lección, por si queréis añadir.
+- **C, para C23:** en `public/features/temple.js`, la pizarra ya no está en `build`; la pone `classroom()`, llamada desde `draw`. Está en la esquina, girada hacia la cámara, porque de lado casi no se veía.
+
 ## 2026-12-25 · B18 (regar): terminada, sin probar
 
 - **Cómo va:** pozo en el huerto, abajo a la derecha. Espacio llena la regadera, que riega 3 parcelas; al gastarse vuelve sola al pozo y deja las manos libres. Cada riego dura una cosecha, también con los nabos. La tierra seca se ve clara, agrietada y con la planta mustia.

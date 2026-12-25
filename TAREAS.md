@@ -27,7 +27,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## B
 - [x] **B18. Regar** (`garden`). Pozo, regadera y parcelas secas. *Prueba: arregla una parcela, no la riegues y mira que no crece; riégala y crece.*
-- [ ] **B19. La catequesis tiene gracia** (`temple`). Pizarra, preguntas absurdas y frases nuevas. *Prueba: sienta a tres a la vez y dales clase.*
+- [x] **B19. La catequesis tiene gracia** (`temple`). Pizarra, preguntas absurdas y frases nuevas. *Prueba: sienta a tres a la vez y dales clase.*
 - [ ] **B20. Se nota que está roto** (`repair`). Humo, tablones, malas hierbas, y un golpe de efecto al arreglarlo. *Prueba: empieza una partida y busca qué falla sin leer los carteles.*
 
 ## C
