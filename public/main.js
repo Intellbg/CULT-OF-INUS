@@ -6,6 +6,7 @@ import {
 import * as M from './models.js';
 import { followerLook, npcLook, playerLook, stride } from './characters.js';
 import { running } from '/shared/features/miracles.js';
+import { LOOKS } from './looks/index.js';
 import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
 import { openShop } from './features/upgrades.js';
@@ -69,6 +70,7 @@ function daylight(dt) {
 const tileGeo = new THREE.BoxGeometry(0.97, 0.1, 0.97), tileMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
 for (const r of ROOMS) {
   const g = new THREE.Group(), [W, D] = r.size; g.position.x = r.x; scene.add(g);
+  if (LOOKS[r.id]) { LOOKS[r.id].shell(g, r, DOOR); VIEWS[r.id]?.build?.(g, M); continue; } // zona con aspecto propio: public/looks/
   g.add(M.box(W + 1.4, 1, D + 1.4, '#6b432c', 0, -0.62, 0));
   const tiles = new THREE.InstancedMesh(tileGeo, tileMat, W * D), m4 = new THREE.Matrix4(), c = new THREE.Color();
   for (let i = 0; i < W * D; i++) {

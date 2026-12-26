@@ -5,6 +5,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MODELS, TEXTURES } from './assets.js';
 import { CHARACTERS } from './characters.js';
+import { LOOKS } from './looks/index.js';
 import { ITEMS, PLANTS } from '../shared/tasks.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -232,7 +233,8 @@ export function station(s) {
     case 'factory': g = base(0.7, '#7a4fb0', '#9254DE'); g.add(cyl(0.16, 0.2, 0.7, '#5b5470', 0.45, 1.05, -0.3)); break;
     case 'shop': g = base(0.75, '#c23f3d', '#FFF1D0'); g.add(box(s.w, 0.14, 0.7, '#EF5350', 0, 1.75, -0.2), cyl(0.05, 0.05, 1, wood, -0.55, 1.25, -0.4), cyl(0.05, 0.05, 1, wood, 0.55, 1.25, -0.4)); break;
     case 'altar': {
-      g = group(box(s.w, 0.35, s.d, '#4b3570', 0, 0.17, 0), box(s.w - 0.5, 0.35, s.d - 0.5, '#6b4aa3', 0, 0.5, 0));
+      const [low, high] = LOOKS.temple?.altar ?? ['#4b3570', '#6b4aa3'];
+      g = group(box(s.w, 0.35, s.d, low, 0, 0.17, 0), box(s.w - 0.5, 0.35, s.d - 0.5, high, 0, 0.5, 0));
       const f = new THREE.Group(); f.position.y = 0.65; g.add(f); g.userData.statue = f; // la estatua la pone main.js, según la religión
       g.userData.candles = [-0.75, 0, 0.75].map((x) => { const c = item('candle'); c.position.set(x, 0.35, 0.85); c.visible = false; g.add(c); return c; }); break;
     }

@@ -8,6 +8,7 @@ import { owns } from '../../shared/features/upgrades.js';
 import { say, symbolOf } from '../../shared/religion.js';
 import { CHAIRS, DESTINY, LESSONS, crowds, guest, noRoom, placeInfo, ruledOut } from '../../shared/features/temple.js';
 import { stride } from '../characters.js';
+import { LOOKS } from '../looks/index.js';
 
 const NEED = { kitchen: '🍲', garden: '🌱', school: '📖' };
 const HINT = { kitchen: 'Comer', workshop: 'Llevarse algo', school: 'Resolver sus dudas', garden: 'Ayudar' };
@@ -66,11 +67,13 @@ const SEATS_X = [-0.9, 0.9, -2.5, 2.5, -4.1, 4.1]; // en el orden en que se sien
 const GLASS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857', '#c99bff'];
 const rugs = [], grown = {}; // alfombrillas, una por sitio; y lo que solo se ve al comprarlo: { altar, glass }
 function grow(g, M) {
-  for (let i = 0; i < 18; i++) g.add(rugs[i] = M.box(1.2, 0.05, 0.9, '#b8433f', SEATS_X[i % 6], 0.03, -2.9 + Math.floor(i / 6) * 1.35));
+  const look = LOOKS.temple;
+  for (let i = 0; i < 18; i++) { const x = SEATS_X[i % 6], z = -2.9 + Math.floor(i / 6) * 1.35; g.add(rugs[i] = look ? look.cushion(x, z) : M.box(1.2, 0.05, 0.9, '#b8433f', x, 0.03, z)); }
   // altar de lujo: escalón dorado, dos columnas y un halo detrás de la estatua
   const altar = grown.altar = M.box(2.7, 0.1, 2.7, '#FFC857', 0, 0.05, -5.9);
   for (const k of [-1, 1]) altar.add(M.cyl(0.13, 0.16, 2.3, '#fff7e0', k * 0.85, 1.4, -0.85), M.ball(0.2, '#FFC857', k * 0.85, 2.65, -0.85, 0.4));
   for (let i = 0; i < 11; i++) { const a = i / 10 * Math.PI; altar.add(M.ball(0.09, '#FFE680', Math.cos(a) * 0.85, 2.65 + Math.sin(a) * 0.8, -0.85, 1.2)); }
+  if (look) { grown.glass = look.glass(g); g.add(altar); altar.visible = false; return; }
   // vidrieras: cuatro ventanales sobre la pared del fondo
   const glass = grown.glass = M.box(11.6, 0.12, 0.3, '#4b3570', 0, 1.42, -7.75);
   [-4.8, -2.7, 2.7, 4.8].forEach((x, n) => {
@@ -176,6 +179,7 @@ export default {
   },
 
   build(g, M) {
+    if (LOOKS.temple) { LOOKS.temple.furnish(g); grow(g, M); return; }
     // estatua al fondo, alfombrillas para los fieles, pasillo y recibidor
     g.add(M.box(8, 0.04, 2.6, '#5b3f8f', 0, 0.02, -5.6), M.box(1, 0.04, 9, '#b8433f', 0, 0.021, 2.6), M.box(8.6, 0.04, 3, '#56D6A0', 0, 0.02, 5));
     grow(g, M);
