@@ -4,6 +4,7 @@ import {
   ROOMS, DOOR, roomOf, room, isLocked, isBroken, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
 } from '/shared/config.js';
 import * as M from './models.js';
+import { followerLook, npcLook, playerLook } from './characters.js';
 import { running } from '/shared/features/miracles.js';
 import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
@@ -402,11 +403,22 @@ function ent(id, make) {
   if (!e) { e = { g: make(), tag: null, x: null, z: 0, walk: 0, hk: null, h: null }; scene.add(e.g); ents.set(id, e); }
   e.seen = true; return e;
 }
+/** Rehace el dibujo si le toca otra ficha: al unirse al culto o al hacerse veterano */
+function dress(e, look, make) {
+  if (e.look !== undefined && e.look !== look) { const g = make(); g.position.copy(e.g.position); g.rotation.copy(e.g.rotation); scene.remove(e.g); scene.add(e.g = g); }
+  e.look = look;
+}
 const label = (e, h, y) => { e.tag ??= tag(); setHTML(e.tag, h); project(e.tag, e.g.position.x, y, e.g.position.z); };
 function animate(e, moved, dt, t, busy, carry, rub = false) {
   const u = e.g.userData, sp = Math.min(1.6, moved / Math.max(dt, 0.001) / 4.4);
   e.walk += moved * 3.2; e.sp = (e.sp ?? 0) + (sp - (e.sp ?? 0)) * Math.min(1, dt * 12);
   const s = Math.sin(e.walk), k = Math.min(1, e.sp);
+  if (u.rig) { // modelo .glb: se mueve con sus animaciones y, si no tiene la de andar, a saltitos
+    const hop = u.acts.walk ? 0 : k, wob = busy && !u.acts.work ? Math.sin(t * 22) * 0.04 : 0, b = 1 + wob + (u.acts.idle ? 0 : Math.sin(t * 3 + e.g.id) * 0.015);
+    M.pose(u, e.sp, dt, { busy, carry });
+    e.g.position.y = Math.abs(s) * 0.12 * hop; e.g.rotation.x = e.sp * (u.acts.walk ? 0.04 : 0.1); e.g.rotation.z = Math.cos(e.walk) * 0.09 * hop;
+    u.rig.scale.set(1 / b, b, 1 / b); return;
+  }
   u.footL.position.z = 0.05 + s * 0.25 * k; u.footR.position.z = 0.05 - s * 0.25 * k;
   u.footL.position.y = 0.1 + Math.max(0, s) * 0.14 * k; u.footR.position.y = 0.1 + Math.max(0, -s) * 0.14 * k;
   e.g.position.y = Math.abs(s) * 0.12 * k; e.g.rotation.x = e.sp * 0.1; e.g.rotation.z = Math.cos(e.walk) * 0.09 * k;
@@ -465,7 +477,7 @@ function draw(dt, t) {
   for (const e of ents.values()) e.seen = false;
 
   for (const p of s.players) {
-    const e = ent(p.id, () => M.person(COLORS[p.slot])), ox = e.x ?? p.x, oz = e.z;
+    const e = ent(p.id, () => M.character(playerLook(p), COLORS[p.slot])), ox = e.x ?? p.x, oz = e.z;
     if (p.id === me) {
       if (e.x === null || Math.hypot(sim.x - e.x, sim.z - e.z) > 3) { e.x = sim.x; e.z = sim.z; }
       e.x += (sim.x - e.x) * Math.min(1, dt * 25); e.z += (sim.z - e.z) * Math.min(1, dt * 25);
@@ -474,16 +486,16 @@ function draw(dt, t) {
     turn(e.g, p.id === me ? sim.a : p.a, k);
     animate(e, Math.hypot(e.x - ox, e.z - oz), dt, t, p.busy, p.held, p.busy && workTarget(p, s)?.kind === 'stain');
     if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
+    const top = e.g.userData.top ?? 1.7; if (e.h) e.h.position.y = top + 0.02; // lo que lleva y su nombre, por encima de la capucha
     e.tag ??= tag();
     if (!e.nm) { e.nm = el('i', ''); e.nm.textContent = '▼ ' + p.name; e.nm.style.color = COLORS[p.slot]; e.tag.append(e.nm); e.st = el('div', ''); e.tag.append(e.st); }
-    setHTML(e.st, (p.more ? `${ITEMS[p.held]?.icon ?? '🍲'}×${p.more + 1}` : '') + (p.slow > 0 ? '💸🐌' : '')); project(e.tag, e.x, p.held ? 2.8 : 2.3, e.z);
+    setHTML(e.st, (p.more ? `${ITEMS[p.held]?.icon ?? '🍲'}×${p.more + 1}` : '') + (p.slow > 0 ? '💸🐌' : '')); project(e.tag, e.x, top + (p.held ? 1.1 : 0.6), e.z);
   }
 
   // los seguidores y visitantes caminan en el cliente hasta su sitio
   const npc = (o, visitor) => {
-    const e = ent(o.id, () => M.person(visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85, age: o.mod?.ages?.kind }));
-    if (e.v !== undefined && e.v !== visitor) { scene.remove(e.g); const g = M.person('#7b57b8', { scale: 0.85, age: o.mod?.ages?.kind }); g.position.copy(e.g.position); e.g = g; scene.add(g); }
-    e.v = visitor;
+    const look = visitor ? npcLook(o) : followerLook(o, s), make = () => M.character(look, visitor ? '#8fa3b8' : '#7b57b8', { hood: !visitor, scale: 0.85, age: o.mod?.ages?.kind });
+    const e = ent(o.id, make); dress(e, look, make);
     // los visitantes entran por la puerta de la plaza
     if (e.x === null) { e.x = visitor ? 0 : o.x; e.z = visitor ? 7.4 : o.z; }
     if (Math.abs(o.x - e.x) > 20) { e.x = o.x; e.z = o.z; } // viene de otra zona
@@ -504,8 +516,8 @@ function draw(dt, t) {
   }
 
   for (const n of s.npcs) {
-    const e = ent(n.id, () => M.person(n.color, { hood: false, scale: 0.85, age: n.mod?.ages?.kind }));
-    e.v = true; // si se une al culto, cambia de ropa
+    const look = npcLook(n), make = () => M.character(look, n.color, { hood: false, scale: 0.85, age: n.mod?.ages?.kind });
+    const e = ent(n.id, make); dress(e, look, make); // si se une al culto, cambia de ropa
     if (e.x === null) { e.x = n.x; e.z = n.z; }
     const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4); // de una zona a otra, de golpe
     if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }

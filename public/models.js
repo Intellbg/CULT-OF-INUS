@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MODELS, TEXTURES } from './assets.js';
+import { CHARACTERS } from './characters.js';
 import { ITEMS, PLANTS } from '../shared/tasks.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -23,10 +25,11 @@ export const cyl = (a, b, h, c, x, y, z, e) => mesh(geo(`c${a},${b},${h}`, () =>
 // modelos y texturas de assets.js: se descargan una vez. Si algo falla, se queda el dibujo de siempre
 const files = new Map(), warn = (k) => (e) => { console.warn(`assets.js: no se puede usar ${k}`, e); return null; };
 const load = (k, file, loader) => { if (!files.has(file)) files.set(file, loader.loadAsync('/assets/' + file).catch(warn(k))); return files.get(file); };
+const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // también abre los .glb comprimidos
 /** Cambia el dibujo `g` por el modelo apuntado como `k`. `keep`: partes que se quedan porque el juego las mueve */
 function swap(k, g, { into = g, keep = [] } = {}) {
   const m = Object.hasOwn(MODELS, k) && MODELS[k];
-  if (m) load(k, m.file, new GLTFLoader()).then((r) => {
+  if (m) load(k, m.file, gltf).then((r) => {
     if (!r) return;
     const o = clone(r.scene); o.scale.setScalar(m.scale ?? 1); o.position.y = m.y ?? 0; o.rotation.y = (m.turn ?? 0) * Math.PI / 180;
     o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; });
@@ -75,6 +78,55 @@ export function person(color, { hood = true, scale = 1, age = 'adult' } = {}) {
   g.scale.setScalar(scale);
   g.userData = { body, head, footL, footR, handL, handR };
   return swap('person', g, { into: body });
+}
+
+// ---------- personajes con .glb (fichas en characters.js) ----------
+const rad = (d = 0) => d * Math.PI / 180;
+/** Copia de un modelo medida en metros: { o, size, min }. Cada copia comparte forma y textura */
+function copy(r) {
+  const o = clone(r.scene); o.updateMatrixWorld(true);
+  o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; });
+  const b = new THREE.Box3().setFromObject(o);
+  return { o, size: Math.max(0.001, b.max.y - b.min.y), min: b.min.y };
+}
+/** Personaje según su ficha. `opts`: el dibujo de siempre (person), que se ve mientras no haya archivo */
+export function character(look, color, opts) {
+  const g = person(color, opts), c = CHARACTERS[look], drawn = [...g.children];
+  if (c?.file) load(look, 'characters/' + c.file, gltf).then((r) => {
+    if (!r) return;
+    const { o, size, min } = copy(r), k = c.height / size / g.scale.x, rig = new THREE.Group();
+    o.scale.multiplyScalar(k); o.position.y += (c.y ?? 0) / g.scale.x - min * k; rig.rotation.y = rad(c.turn); rig.add(o);
+    for (const q of drawn) q.visible = false;
+    g.add(rig);
+    const u = g.userData; u.rig = rig; u.top = c.height;
+    // animaciones: por el nombre de la ficha o, si no, la que contenga idle, walk, carry o work
+    u.mixer = new THREE.AnimationMixer(o); u.acts = {};
+    for (const n of ['idle', 'walk', 'carry', 'work']) {
+      const clip = r.animations.find((a) => (c.clips?.[n] ? a.name === c.clips[n] : a.name.toLowerCase().includes(n)));
+      if (clip) { const a = u.acts[n] = u.mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); }
+    }
+    if (c.prop?.file) load(look + ' (accesorio)', 'characters/' + c.prop.file, gltf).then((q) => { if (q) hold(g, o, c.prop, q); });
+  });
+  return g;
+}
+function hold(g, o, p, r) {
+  const { o: thing, size } = copy(r), at = new THREE.Group(), v = new THREE.Vector3();
+  let bone = null; if (p.bone) o.traverse((q) => { if (!bone && q.isBone && q.name.endsWith(p.bone)) bone = q; });
+  if (p.bone && !bone) console.warn(`characters.js: no hay ningún hueso que acabe en ${p.bone}`);
+  const to = bone ?? g; to.updateWorldMatrix(true, false);
+  const k = 1 / to.getWorldScale(v).x; // el hueso puede venir en otra escala
+  thing.scale.multiplyScalar(p.height / size); at.add(thing); at.scale.setScalar(k);
+  at.position.set(...(p.pos ?? (bone ? [0, 0, 0] : [0.5, 0, 0.2]))).multiplyScalar(k); at.rotation.set(...(p.rot ?? [0, 0, 0]).map(rad));
+  to.add(at); g.userData.prop = at;
+}
+/** Mueve un personaje con .glb. `sp`: velocidad (1 = andar normal). Sin animaciones propias, solo se balancea */
+export function pose(u, sp, dt, { busy, carry }) {
+  const a = u.acts, moving = sp > 0.08;
+  const now = busy && a.work ? 'work' : carry && a.carry ? 'carry' : moving && a.walk ? 'walk' : a.idle ? 'idle' : null;
+  for (const n in a) a[n].setEffectiveWeight(a[n].getEffectiveWeight() + ((n === now ? 1 : 0) - a[n].getEffectiveWeight()) * Math.min(1, dt * 10));
+  if (a.walk) a.walk.setEffectiveTimeScale(0.5 + sp);
+  u.mixer.update(dt);
+  if (u.prop) u.prop.visible = !busy && !carry;
 }
 
 export const chicken = () => {
