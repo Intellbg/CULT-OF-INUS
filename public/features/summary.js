@@ -1,5 +1,6 @@
 // Resumen del día y sonido: solo pantalla. Tareas C3 y C18. Ganchos disponibles: ver index.js.
-// Los sonidos se fabrican en el navegador: no hay archivos de audio.
+// Los sonidos se fabrican en el navegador: no hay archivos de audio. La música de fondo está en public/music.js.
+import { muteMusic, startMusic } from '../music.js';
 import { isMeal } from '../../shared/tasks.js';
 import { roomOf } from '../../shared/rooms/index.js';
 
@@ -131,12 +132,13 @@ function play(name) {
 
 if (typeof document !== 'undefined') {
   // el navegador solo deja sonar después de una tecla o un clic
-  const unlock = () => { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); };
+  const unlock = () => { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); startMusic(); };
   addEventListener('keydown', unlock); addEventListener('pointerdown', unlock);
   try { muted = localStorage.cultMuted === '1'; } catch { /* sin almacenamiento */ }
+  muteMusic(muted);
   addEventListener('keydown', (e) => {
     if (e.code !== 'KeyM' || e.repeat || e.target.tagName === 'INPUT') return;
-    muted = !muted;
+    muted = !muted; muteMusic(muted);
     try { localStorage.cultMuted = muted ? '1' : '0'; } catch { /* idem */ }
     play('done');
   });

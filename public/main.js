@@ -8,6 +8,7 @@ import { followerLook, npcLook, playerLook, stride } from './characters.js';
 import { running } from '/shared/features/miracles.js';
 import { LOOKS } from './looks/index.js';
 import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
+import { MAX, musicLevel, setMusic } from './music.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
 import { openShop } from './features/upgrades.js';
 import { religionCard } from './religion.js';
@@ -299,18 +300,20 @@ const BOOK = {
     const playing = snap.phase === 'play', state = playing ? `Día ${snap.day} de ${snap.days} · ${PARTS[snap.part].icon} ${PARTS[snap.part].name}` : snap.phase === 'lobby' ? 'Sala de práctica' : 'La partida ha terminado';
     return `<div class="play"><p>${state}</p><p>${snap.players.map((p) => `<span style="color:${COLORS[p.slot]}">● ${esc(p.name)}</span>`).join(' &nbsp; ')} &nbsp; <small>${snap.players.length}/4</small></p>
     ${go('close', playing ? 'Seguir jugando' : snap.phase === 'lobby' ? 'Seguir practicando' : 'Volver')}${playing ? '' : go('start', snap.phase === 'lobby' ? 'Empezar partida' : 'Otra partida')}${link ? go('copy', 'Copiar enlace para invitar') : ''}
-    ${playing ? '<small>La partida sigue mientras lees esto</small>' : ''}</div>`;
+    ${tune()}${playing ? '<small>La partida sigue mientras lees esto</small>' : ''}</div>`;
   }],
   keys: ['🎮 Controles', () => `<div class="ctl">${[
     ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'],
     ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Compras'], ['Tab', 'Cambiar de pestaña'],
-    ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner el sonido'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
+    ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
   ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo</p>`],
   how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado una religión. Aguantad ${BAL.dayGoals.length} días y llegad cada noche a la fe que se pide: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
     <h3>Cada día</h3><ul><li>${PARTS.dawn.icon} <b>Amanecer:</b> elegid un rol y repartíos el trabajo.</li><li>${PARTS.work.icon} <b>Jornada:</b> aquí se hace casi todo.</li><li>${PARTS.ritual.icon} <b>Ritual:</b> todos juntos ante la estatua. Con velas da más fe.</li><li>${PARTS.night.icon} <b>Noche:</b> votad un dogma, que se queda para siempre.</li></ul>
     <h3>Cómo se gana fe</h3><ul><li>💬 Llega gente a 🙏 Rezo. Por lo que dice, adivinad qué quiere y mandadla a su zona.</li><li>🤝 Que alguien la atienda allí. Si sale contenta, se une al culto.</li><li>🙏 Rezad ante la estatua: sube la fe de los fieles y calma a quien espera.</li></ul>
     <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y recoged nabos.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Haced velas y lo que os pidan.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li></ul>`],
 };
+/** Volumen de la música de fondo, solo para quien lo cambia */
+function tune() { const n = musicLevel(); return `<div class="tune">🎵 Música <button data-do="quieter" title="Bajar">−</button> <b>${n ? `${n}/${MAX}` : 'No'}</b> <button data-do="louder" title="Subir">+</button></div>`; }
 let bookTab = null; // pestaña abierta; null = cerrado
 /** Pinta la ventana; se llama también con cada aviso del servidor, para que los jugadores estén al día */
 function book() {
@@ -329,6 +332,7 @@ $('#book').addEventListener('click', (e) => {
   if (!b) return;
   b.blur();
   if (b.dataset.tab) openBook(b.dataset.tab);
+  else if (['quieter', 'louder'].includes(b.dataset.do)) { setMusic(musicLevel() + (b.dataset.do === 'louder' ? 1 : -1)); book(); }
   else if (b.dataset.do === 'copy') navigator.clipboard.writeText(link).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link; });
   else { if (b.dataset.do === 'start' && snap && snap.phase !== 'play') actions.push('start'); openBook(null); }
 });

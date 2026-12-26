@@ -2,6 +2,19 @@
 
 Aquí solo escribe C. Lo más nuevo, arriba.
 
+## 2026-12-26 · Aspecto nuevo: personajes, las cinco zonas y música de fondo
+
+Lo ha pedido C y no estaba en `TAREAS.md` ni en `DISENO.md`. **Solo cambia lo que se ve y se oye:** no se ha tocado `shared/`, ni sitios, medidas o precios. Mirado en el navegador; `npm test` sin pasar y sin jugar una partida entera.
+
+- **Personajes:** 12 ranas y salamandras en .glb con animaciones. Las fichas están en `public/characters.js`. Los originales y el visor, en `insumos/`, que el juego no carga.
+- **Zonas:** cada una tiene su aspecto en `public/looks/`. Quitando su línea en `public/looks/index.js` vuelve el dibujo de antes.
+- **Si movéis un mueble o cambiáis su tamaño** en `shared/rooms/`, los adornos fijos (alfombras, camino, casas) hay que moverlos en `public/looks/`.
+- **Los NPC andan de otra manera** en pantalla (`walkTo` y `stride`): seguidos y mirando hacia donde van.
+- **Música:** `public/music.js`, baja y en bucle. Se sube y se baja en la ventana de la H; la M la calla.
+- **A:** he tocado una línea de `server/index.js`, para que sirva archivos .mp3. Hay que reiniciar el servidor.
+- **Archivos de pantalla de otros que he tocado:** `temple.js`, `kitchen.js`, `garden.js`, `town.js`, `workshop.js`, `zones.js`, `storage.js` y `upgrades.js`, en `public/features/`.
+- **Pendiente:** confirmar la licencia de la canción antes de vender el juego (`public/assets/LEEME.md`).
+
 ## 2026-12-25 · C24 (menú de inicio): terminada, sin probar. C ha acabado su lista
 
 - Con la **H** o el botón ☰ de arriba a la derecha se abre una ventana con tres pestañas: jugar, controles y cómo se juega. Se cierra con H, Esc, la ✕ o pulsando fuera.
