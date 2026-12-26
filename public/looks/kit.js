@@ -87,10 +87,10 @@ export function arched(p, glass, x, wall, up) {
   p.box(1.4, 0.14, 0.4, CREAM2, [x, up, wall - 0.05]);
 }
 /** Mata de hojas que cuelga del muro */
-export function plant(p, x, y, z, k, rnd) {
+export function plant(p, x, y, z, k, rnd, leaves = ['#5f9a4a', '#77b356', '#4b8443']) {
   for (let i = 0; i < 13; i++) {
     const a = rnd() * Math.PI * 2, far = (0.1 + rnd() * 0.32) * k, g = new THREE.SphereGeometry(1, 7, 5); g.scale(0.17 * k, 0.05 * k, 0.09 * k);
-    p.add(g, ['#5f9a4a', '#77b356', '#4b8443'][i % 3], [x + Math.cos(a) * far, y + (rnd() - 0.35) * 0.4 * k, z + Math.sin(a) * far * 0.7], [rnd() - 0.5, a, rnd() - 0.5], true);
+    p.add(g, leaves[i % 3], [x + Math.cos(a) * far, y + (rnd() - 0.35) * 0.4 * k, z + Math.sin(a) * far * 0.7], [rnd() - 0.5, a, rnd() - 0.5], true);
   }
 }
 

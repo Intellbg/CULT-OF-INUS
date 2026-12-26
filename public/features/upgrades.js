@@ -6,6 +6,7 @@ import { STORES } from '../../shared/features/storage.js';
 import { orderPrice } from '../../shared/features/temple.js';
 import { TEMPLE, TOOLS, UPGRADES, atTools, canBuy, needs, owns, toolPrice } from '../../shared/features/upgrades.js';
 import { DOORS, ZONES, isShut, zonePrice } from '../../shared/features/zones.js';
+import { LOOKS } from '../looks/index.js';
 
 const TABS = { ...Object.fromEntries(['temple', 'kitchen', 'garden', 'workshop'].map((id) => [id, { icon: room(id).icon, name: room(id).name }])), all: { icon: '🎒', name: 'Para todos' } };
 const PLAZA = `${room('town').icon} ${room('town').name}`;
@@ -51,12 +52,15 @@ function notice(s) {
   had = has.length;
 }
 function make(M) {
-  const { x, z, w, d } = TOOLS, g = M.box(w - 0.1, 0.7, d - 0.1, '#5f7fa8', x, 0.35, z);
-  g.add(M.box(w, 0.16, d, '#FFF1D0', 0, 0.35, 0), M.box(w, 0.14, 0.7, '#5f7fa8', 0, 1.4, -0.2));
-  for (const s of [-1, 1]) g.add(M.cyl(0.05, 0.05, 1, '#a8693f', s * (w / 2 - 0.15), 0.9, -0.4));
+  const { x, z, w, d } = TOOLS, look = LOOKS.town?.stall(TOOLS, 'tools'), g = look ?? M.box(w - 0.1, 0.7, d - 0.1, '#5f7fa8', x, 0.35, z);
+  if (look) look.position.set(x, 0, z);
+  else g.add(M.box(w, 0.16, d, '#FFF1D0', 0, 0.35, 0), M.box(w, 0.14, 0.7, '#5f7fa8', 0, 1.4, -0.2));
+  if (!look) for (const s of [-1, 1]) g.add(M.cyl(0.05, 0.05, 1, '#a8693f', s * (w / 2 - 0.15), 0.9, -0.4));
   // martillo y olla de muestra
   const handle = M.cyl(0.04, 0.04, 0.5, '#a8693f', -0.35, 0.48, 0.2); handle.rotation.z = Math.PI / 2;
-  g.add(handle, M.box(0.16, 0.16, 0.34, '#7c8796', -0.6, 0.5, 0.2), M.cyl(0.24, 0.19, 0.26, '#3a3350', 0.4, 0.56, 0.15));
+  const show = [handle, M.box(0.16, 0.16, 0.34, '#7c8796', -0.6, 0.5, 0.2), M.cyl(0.24, 0.19, 0.26, '#3a3350', 0.4, 0.56, 0.15)];
+  if (look) for (const o of show) o.position.y += 0.35; // el puesto nuevo se apoya en el suelo; el de siempre, a media altura
+  g.add(...show);
   return g;
 }
 
