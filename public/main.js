@@ -4,7 +4,7 @@ import {
   ROOMS, DOOR, roomOf, room, isLocked, isBroken, stepPlayer, useTarget, workTarget, mainTarget, isMeal, symbolOf, costOf, say,
 } from '/shared/config.js';
 import * as M from './models.js';
-import { followerLook, npcLook, playerLook } from './characters.js';
+import { followerLook, npcLook, playerLook, stride } from './characters.js';
 import { running } from '/shared/features/miracles.js';
 import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
@@ -434,6 +434,16 @@ function animate(e, moved, dt, t, busy, carry, rub = false) {
 }
 const turn = (g, a, k) => { let d = a - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; };
 
+/** Lleva a alguien andando hasta donde dice el servidor, mirando hacia donde va. `rest`: hacia dónde mira al pararse */
+function walkTo(e, o, dt, t, rest) {
+  const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = stride(d, dt), far = d > 20; // de una zona a otra, de golpe
+  if (d > 0) { e.x += dx / d * m; e.z += dz / d * m; }
+  e.v = (e.v ?? 0) + ((far ? 0 : m / Math.max(dt, 0.001)) - (e.v ?? 0)) * Math.min(1, dt * 8);
+  if (!far && e.v > 0.3 && d > 0.02) { e.face = Math.atan2(dx, dz); e.still = 0; } else if ((e.still = (e.still ?? 1) + dt) > 0.3) e.face = rest;
+  e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, e.face ?? rest, Math.min(1, dt * 10));
+  animate(e, far ? 0 : m, dt, t, false, false);
+}
+
 let lastT = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -498,11 +508,7 @@ function draw(dt, t) {
     const e = ent(o.id, make); dress(e, look, make);
     // los visitantes entran por la puerta de la plaza
     if (e.x === null) { e.x = visitor ? 0 : o.x; e.z = visitor ? 7.4 : o.z; }
-    if (Math.abs(o.x - e.x) > 20) { e.x = o.x; e.z = o.z; } // viene de otra zona
-    const dx = o.x - e.x, dz = o.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, dt * 4);
-    if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
-    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : visitor ? -1.2 : o.z < 0.6 ? Math.PI : 0.2, k);
-    animate(e, m, dt, t, false, false);
+    walkTo(e, o, dt, t, visitor ? -1.2 : o.z < 0.6 ? Math.PI : 0.2);
     return e;
   };
   // de cada fiel solo se cuenta algo si lo tienes al lado; en un milagro, nada
@@ -519,10 +525,7 @@ function draw(dt, t) {
     const look = npcLook(n), make = () => M.character(look, n.color, { hood: false, scale: 0.85, age: n.mod?.ages?.kind });
     const e = ent(n.id, make); dress(e, look, make); // si se une al culto, cambia de ropa
     if (e.x === null) { e.x = n.x; e.z = n.z; }
-    const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4); // de una zona a otra, de golpe
-    if (d > 0.01) { e.x += dx / d * m; e.z += dz / d * m; }
-    e.g.position.x = e.x; e.g.position.z = e.z; turn(e.g, d > 0.1 ? Math.atan2(dx, dz) : 0.2, k);
-    animate(e, d > 20 ? 0 : m, dt, t, false, false); label(e, show && roomOf(n).id === 'temple' ? '' : html('npc', n, s), 2);
+    walkTo(e, n, dt, t, 0.2); label(e, show && roomOf(n).id === 'temple' ? '' : html('npc', n, s), 2);
   }
 
   for (const c of s.chickens) {

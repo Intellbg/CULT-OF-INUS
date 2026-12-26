@@ -124,7 +124,7 @@ export function pose(u, sp, dt, { busy, carry }) {
   const a = u.acts, moving = sp > 0.08;
   const now = busy && a.work ? 'work' : carry && a.carry && (!moving || a.carrywalk) ? (moving ? 'carrywalk' : 'carry') : moving && a.walk ? 'walk' : a.idle ? 'idle' : null;
   for (const n in a) a[n].setEffectiveWeight(a[n].getEffectiveWeight() + ((n === now ? 1 : 0) - a[n].getEffectiveWeight()) * Math.min(1, dt * 10));
-  for (const n of ['walk', 'carrywalk']) a[n]?.setEffectiveTimeScale(0.5 + sp);
+  for (const n of ['walk', 'carrywalk']) a[n]?.setEffectiveTimeScale(Math.min(2.4, 0.3 + sp * 1.9)); // pasos al ritmo de lo que avanza
   u.mixer.update(dt);
   if (u.prop) u.prop.visible = !busy && !carry;
 }

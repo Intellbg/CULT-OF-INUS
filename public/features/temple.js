@@ -7,6 +7,7 @@ import { hasPower } from '../../shared/features/soups.js';
 import { owns } from '../../shared/features/upgrades.js';
 import { say, symbolOf } from '../../shared/religion.js';
 import { CHAIRS, DESTINY, LESSONS, crowds, guest, noRoom, placeInfo, ruledOut } from '../../shared/features/temple.js';
+import { stride } from '../characters.js';
 
 const NEED = { kitchen: '🍲', garden: '🌱', school: '📖' };
 const HINT = { kitchen: 'Comer', workshop: 'Llevarse algo', school: 'Resolver sus dudas', garden: 'Ayudar' };
@@ -111,7 +112,7 @@ function gestures({ s, scene, M, t, dt }) {
     }
     if (kind === 'bowl') {
       // el cuenco sigue a la persona con el mismo paso con que la mueve main.js
-      const dx = n.x - o.x, dz = n.z - o.z, d = Math.hypot(dx, dz), m = Math.min(d, d > 20 ? d : dt * 4), on = t - o.from < EAT, [b] = o.parts;
+      const dx = n.x - o.x, dz = n.z - o.z, d = Math.hypot(dx, dz), m = stride(d, dt), on = t - o.from < EAT, [b] = o.parts;
       if (d > 0.1) o.a = Math.atan2(dx, dz);
       if (d > 0.01) { o.x += dx / d * m; o.z += dz / d * m; }
       b.visible = on; b.position.set(o.x + Math.sin(o.a) * 0.42, 0.62 + Math.abs(Math.sin(t * 9)) * 0.14, o.z + Math.cos(o.a) * 0.42);

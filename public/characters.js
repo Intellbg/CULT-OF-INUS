@@ -31,6 +31,9 @@ export const CHARACTERS = {
   government: { file: 'gobierno.glb', height: 1.6, prop: { file: 'pergamino.glb', bone: 'HandR', pos: [0.26, -0.08, 0.24], rot: [6, 0, -20] } }, // inspector y trato
 };
 
+/** Cuánto avanza en un fotograma quien está a `d` metros de su sitio. Frena al acercarse: así no va a tirones entre dos avisos del servidor */
+export const stride = (d, dt) => (d > 20 ? d : Math.min(d, dt * Math.min(4, d * 8)));
+
 const age = (o) => o.mod?.ages?.kind ?? 'adult';
 /** Qué ficha le toca a cada uno. `s` es lo que recibe la pantalla */
 export const playerLook = (p) => `player-${p.slot}`;
