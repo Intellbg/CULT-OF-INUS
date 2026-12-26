@@ -99,10 +99,10 @@ export function character(look, color, opts) {
     for (const q of drawn) q.visible = false;
     g.add(rig);
     const u = g.userData; u.rig = rig; u.top = c.height;
-    // animaciones: por el nombre de la ficha o, si no, la que contenga idle, walk, carry o work
+    // animaciones: por el nombre de la ficha, por su nombre exacto o, si no, la que lo contenga
     u.mixer = new THREE.AnimationMixer(o); u.acts = {};
-    for (const n of ['idle', 'walk', 'carry', 'work']) {
-      const clip = r.animations.find((a) => (c.clips?.[n] ? a.name === c.clips[n] : a.name.toLowerCase().includes(n)));
+    for (const n of ['idle', 'walk', 'carry', 'carrywalk', 'work']) {
+      const want = c.clips?.[n] ?? n, clip = r.animations.find((a) => a.name === want) ?? r.animations.find((a) => a.name.toLowerCase().includes(want.toLowerCase()));
       if (clip) { const a = u.acts[n] = u.mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); }
     }
     if (c.prop?.file) load(look + ' (accesorio)', 'characters/' + c.prop.file, gltf).then((q) => { if (q) hold(g, o, c.prop, q); });
@@ -111,20 +111,20 @@ export function character(look, color, opts) {
 }
 function hold(g, o, p, r) {
   const { o: thing, size } = copy(r), at = new THREE.Group(), v = new THREE.Vector3();
-  let bone = null; if (p.bone) o.traverse((q) => { if (!bone && q.isBone && q.name.endsWith(p.bone)) bone = q; });
-  if (p.bone && !bone) console.warn(`characters.js: no hay ningún hueso que acabe en ${p.bone}`);
+  let bone = null; if (p.bone) o.traverse((q) => { if (!bone && q.name.endsWith(p.bone)) bone = q; });
+  if (p.bone && !bone) console.warn(`characters.js: no hay ninguna pieza que acabe en ${p.bone}`);
   const to = bone ?? g; to.updateWorldMatrix(true, false);
-  const k = 1 / to.getWorldScale(v).x; // el hueso puede venir en otra escala
-  thing.scale.multiplyScalar(p.height / size); at.add(thing); at.scale.setScalar(k);
+  const k = p.height ? 1 / to.getWorldScale(v).x : 1; // el hueso puede venir en otra escala; sin height, los dos vienen ya a juego
+  if (p.height) thing.scale.multiplyScalar(p.height / size); at.add(thing); at.scale.setScalar(k);
   at.position.set(...(p.pos ?? (bone ? [0, 0, 0] : [0.5, 0, 0.2]))).multiplyScalar(k); at.rotation.set(...(p.rot ?? [0, 0, 0]).map(rad));
   to.add(at); g.userData.prop = at;
 }
 /** Mueve un personaje con .glb. `sp`: velocidad (1 = andar normal). Sin animaciones propias, solo se balancea */
 export function pose(u, sp, dt, { busy, carry }) {
   const a = u.acts, moving = sp > 0.08;
-  const now = busy && a.work ? 'work' : carry && a.carry ? 'carry' : moving && a.walk ? 'walk' : a.idle ? 'idle' : null;
+  const now = busy && a.work ? 'work' : carry && a.carry && (!moving || a.carrywalk) ? (moving ? 'carrywalk' : 'carry') : moving && a.walk ? 'walk' : a.idle ? 'idle' : null;
   for (const n in a) a[n].setEffectiveWeight(a[n].getEffectiveWeight() + ((n === now ? 1 : 0) - a[n].getEffectiveWeight()) * Math.min(1, dt * 10));
-  if (a.walk) a.walk.setEffectiveTimeScale(0.5 + sp);
+  for (const n of ['walk', 'carrywalk']) a[n]?.setEffectiveTimeScale(0.5 + sp);
   u.mixer.update(dt);
   if (u.prop) u.prop.visible = !busy && !carry;
 }
