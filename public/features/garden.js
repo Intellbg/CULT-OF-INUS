@@ -4,6 +4,7 @@ import { isLocked } from '../../shared/features/zones.js';
 import { isBroken } from '../../shared/features/repair.js';
 import { WELL, isDry, loadsOf } from '../../shared/features/garden.js';
 import { room } from '../../shared/rooms/index.js';
+import { LOOKS } from '../looks/index.js';
 
 const PLOTS = STATIONS.map((st, i) => ({ st, i, key: '', g: null, soil: null, wet: null, drops: null, from: -9 })).filter(({ st }) => st.type === 'garden');
 
@@ -55,6 +56,7 @@ export default {
   build(g, M) {
     // pozo: medidas iguales a las de `solids`, en shared/rooms/garden.js
     const x = WELL.x - room('garden').x, { z } = WELL;
+    if (LOOKS.garden) { LOOKS.garden.furnish(g, { ...WELL, x }); return; }
     g.add(M.cyl(0.62, 0.65, 0.7, '#8f8aa3', x, 0.35, z), M.cyl(0.5, 0.5, 0.06, '#6fc3e8', x, 0.7, z, 0.2));
     for (const k of [-1, 1]) g.add(M.cyl(0.06, 0.06, 1.2, '#a8693f', x + k * 0.55, 1.2, z));
     const beam = M.cyl(0.05, 0.05, 1.1, '#6b432c', x, 1.45, z); beam.rotation.z = Math.PI / 2;

@@ -76,3 +76,29 @@ export function rug(w, d, [x, y, z], paint) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), [side, side, top, side, side, side]);
   m.position.set(x, y, z); m.receiveShadow = true; return m;
 }
+/** Ventana en arco sobre la pared del fondo (`wall` es su z; `up`, su altura): marco y cristal van en montones distintos porque el cristal brilla */
+export function arched(p, glass, x, wall, up) {
+  const CREAM = '#e0c896', CREAM2 = '#c7a873';
+  const shape = (rx, h, ry) => { const s = new THREE.Shape(); s.moveTo(-rx, 0); s.lineTo(-rx, h); for (let i = 0; i <= 16; i++) { const t = Math.PI * (1 - i / 16); s.lineTo(Math.cos(t) * rx, h + Math.sin(t) * ry); } s.lineTo(rx, 0); return s; };
+  p.add(new THREE.ExtrudeGeometry(shape(0.62, 0.62, 0.55), { depth: 0.3, bevelEnabled: false }), CREAM, [x, up, wall - 0.22]);
+  p.add(new THREE.ExtrudeGeometry(shape(0.48, 0.62, 0.42), { depth: 0.04, bevelEnabled: false }), '#4d6b62', [x, up + 0.08, wall + 0.05]);
+  for (const [dx, y, w, h, c] of [[-0.23, 0.68, 0.4, 0.27, '#4fd8c8'], [0.23, 0.68, 0.4, 0.27, '#74ead9'], [-0.23, 0.99, 0.4, 0.27, '#8df2e2'], [0.23, 0.99, 0.4, 0.27, '#4fd8c8']]) glass.add(new THREE.BoxGeometry(w, h, 0.03).translate(0, h / 2, 0), c, [x + dx, y - 0.55 + up, wall + 0.11]);
+  for (const k of [0, 1]) { const s = new THREE.Shape(); s.moveTo(0.03, 0); s.lineTo(0.43, 0); for (let i = 0; i <= 8; i++) { const t = i / 16 * Math.PI; s.lineTo(Math.max(0.03, Math.cos(t) * 0.43), Math.sin(t) * 0.36); } s.closePath(); glass.add(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.015), k ? '#74ead9' : '#5fe0d0', [x, up + 0.75, wall + 0.11], [0, k ? Math.PI : 0, 0]); }
+  p.box(1.4, 0.14, 0.4, CREAM2, [x, up, wall - 0.05]);
+}
+/** Mata de hojas que cuelga del muro */
+export function plant(p, x, y, z, k, rnd) {
+  for (let i = 0; i < 13; i++) {
+    const a = rnd() * Math.PI * 2, far = (0.1 + rnd() * 0.32) * k, g = new THREE.SphereGeometry(1, 7, 5); g.scale(0.17 * k, 0.05 * k, 0.09 * k);
+    p.add(g, ['#5f9a4a', '#77b356', '#4b8443'][i % 3], [x + Math.cos(a) * far, y + (rnd() - 0.35) * 0.4 * k, z + Math.sin(a) * far * 0.7], [rnd() - 0.5, a, rnd() - 0.5], true);
+  }
+}
+
+/** Farol encendido sobre el muro, con un jarrón encima. La luz va en otro montón, `fire` */
+export function lantern(p, fire, x, z) {
+  const WOOD = '#8a5532', DARK = '#5f3a26';
+  p.box(0.5, 0.12, 0.5, WOOD, [x, 0.95, z]); p.box(0.4, 0.07, 0.4, DARK, [x, 1.04, z]); p.box(0.46, 0.09, 0.46, DARK, [x, 1.48, z]);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) p.box(0.06, 0.4, 0.06, DARK, [x + a * 0.17, 1.26, z + b * 0.17]);
+  fire.box(0.26, 0.34, 0.26, '#ffc65a', [x, 1.25, z]);
+  p.turned([[0.1, 0], [0.17, 0.12], [0.14, 0.26], [0.07, 0.32], [0.1, 0.38]], '#3f9a86', [x, 1.52, z], 16);
+}

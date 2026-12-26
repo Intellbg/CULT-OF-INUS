@@ -1,27 +1,9 @@
 // Cocina de Bruma: el aspecto de la cocina. Baldosas verde agua, muros de piedra crema, cobre y madera.
 import * as THREE from 'three';
-import { dice, pile, rug, shine, sides, steps } from './kit.js';
+import { arched, dice, lantern, pile, plant, rug, shine, sides, steps } from './kit.js';
 
 const TILE = [['#8fb59a', '#97bca1', '#88ae94'], ['#c3d8bb', '#cbdec3', '#bcd2b4']], SAGE = ['#7fa38c', '#88ab94', '#769983'], CREAM = '#e0c896', CREAM2 = '#c7a873';
 const WOOD = '#8a5532', WOOD2 = '#a86b3f', DARK = '#5f3a26', COPPER = '#cf6f3c', IRON = '#454155', BRASS = '#e2a33a';
-
-const UP = 1.05; // altura de las ventanas: por encima de las ollas
-/** Ventana en arco: marco y cristal van en montones distintos porque el cristal brilla */
-function window3(p, glass, x) {
-  const shape = (rx, h, ry) => { const s = new THREE.Shape(); s.moveTo(-rx, 0); s.lineTo(-rx, h); for (let i = 0; i <= 16; i++) { const t = Math.PI * (1 - i / 16); s.lineTo(Math.cos(t) * rx, h + Math.sin(t) * ry); } s.lineTo(rx, 0); return s; };
-  p.add(new THREE.ExtrudeGeometry(shape(0.62, 0.62, 0.55), { depth: 0.3, bevelEnabled: false }), CREAM, [x, UP, -4.22]);
-  p.add(new THREE.ExtrudeGeometry(shape(0.48, 0.62, 0.42), { depth: 0.04, bevelEnabled: false }), '#4d6b62', [x, UP + 0.08, -3.95]);
-  for (const [dx, y, w, h, c] of [[-0.23, 0.68, 0.4, 0.27, '#4fd8c8'], [0.23, 0.68, 0.4, 0.27, '#74ead9'], [-0.23, 0.99, 0.4, 0.27, '#8df2e2'], [0.23, 0.99, 0.4, 0.27, '#4fd8c8']]) glass.add(new THREE.BoxGeometry(w, h, 0.03).translate(0, h / 2, 0), c, [x + dx, y - 0.55 + UP, -3.89]);
-  for (const k of [0, 1]) { const s = new THREE.Shape(); s.moveTo(0.03, 0); s.lineTo(0.43, 0); for (let i = 0; i <= 8; i++) { const t = i / 16 * Math.PI; s.lineTo(Math.max(0.03, Math.cos(t) * 0.43), Math.sin(t) * 0.36); } s.closePath(); glass.add(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.015), k ? '#74ead9' : '#5fe0d0', [x, UP + 0.75, -3.89], [0, k ? Math.PI : 0, 0]); }
-  p.box(1.4, 0.14, 0.4, CREAM2, [x, UP, -4.05]);
-}
-/** Mata de hojas que cuelga del muro */
-function plant(p, x, y, z, k, rnd) {
-  for (let i = 0; i < 13; i++) {
-    const a = rnd() * Math.PI * 2, far = (0.1 + rnd() * 0.32) * k, g = new THREE.SphereGeometry(1, 7, 5); g.scale(0.17 * k, 0.05 * k, 0.09 * k);
-    p.add(g, ['#5f9a4a', '#77b356', '#4b8443'][i % 3], [x + Math.cos(a) * far, y + (rnd() - 0.35) * 0.4 * k, z + Math.sin(a) * far * 0.7], [rnd() - 0.5, a, rnd() - 0.5], true);
-  }
-}
 
 export const mist = {
   shell(g, r, door) {
@@ -46,14 +28,11 @@ export const mist = {
       p.turned([[0.95, -0.1], [0.92, 0.6], [0.92, 1.25], [1.02, 1.35], [0.98, 1.5], [0, 1.52]], CREAM, [s * (hx + 0.35), 0, -hz - 0.35]);
       p.turned([[0.85, -0.1], [0.82, 0.3], [0.9, 0.4], [0.84, 0.52], [0, 0.54]], CREAM, [s * (hx + 0.35), 0, hz + 0.35]);
       const x = s * (hx + 0.42), z = -hz + 1.25;
-      p.box(0.5, 0.12, 0.5, WOOD, [x, 0.95, z]); p.box(0.4, 0.07, 0.4, DARK, [x, 1.04, z]); p.box(0.46, 0.09, 0.46, DARK, [x, 1.48, z]);
-      for (const a of [-1, 1]) for (const b of [-1, 1]) p.box(0.06, 0.4, 0.06, DARK, [x + a * 0.17, 1.26, z + b * 0.17]);
-      fire.box(0.26, 0.34, 0.26, '#ffc65a', [x, 1.25, z]);
-      p.turned([[0.1, 0], [0.17, 0.12], [0.14, 0.26], [0.07, 0.32], [0.1, 0.38]], '#3f9a86', [x, 1.52, z], 16);
+      lantern(p, fire, x, z);
       plant(p, s * (hx - 0.1), 1.45, -hz - 0.35, 1.25, rnd);
     }
     plant(p, 2.4, 1.2, -hz - 0.35, 0.9, rnd); plant(p, 6.2, 1.2, -hz - 0.35, 1.15, rnd);
-    for (const x of [-4.5, -3.15, -1.8]) window3(p, glass, x);
+    for (const x of [-4.5, -3.15, -1.8]) arched(p, glass, x, -hz, 1.05); // por encima de las ollas
     g.add(p.mesh(), glass.mesh(shine('#2fc9b8', 0.4), false), fire.mesh(shine('#ff9a2e', 0.9), false));
   },
 

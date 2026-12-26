@@ -1,6 +1,7 @@
 // Nevera y caja: pantalla. Los muebles, lo que hay en la caja a la vista y el menú para sacar. Tarea C16.
 import { ITEMS, PLANTS } from '../../shared/tasks.js';
 import { STORES, inside, isThere, openStore, toPick } from '../../shared/features/storage.js';
+import { LOOKS } from '../looks/index.js';
 
 let made = null; // { crate, fridge, slots }
 function make(scene, M) {
@@ -11,7 +12,8 @@ function make(scene, M) {
   const fridge = at(f, M.box(1.2, 1.3, 1, '#dff1fb', 0, 0.66, 0), M.box(1.22, 0.05, 1.02, '#8fb8d0', 0, 0.9, 0), M.box(0.07, 0.3, 0.07, '#7c8796', 0.42, 1.08, 0.52), M.box(0.07, 0.45, 0.07, '#7c8796', 0.42, 0.55, 0.52));
   // caja del huerto, abierta por delante: cajón, postes y tejado al fondo
   const roof = M.box(c.w + 0.4, 0.14, 0.9, '#c23f3d', 0, 1.85, 0.2 - c.d / 2); roof.rotation.x = 0.35;
-  at(c, M.box(c.w, 0.55, c.d, '#8a5a35', 0, 0.27, 0), M.box(c.w - 0.25, 0.1, c.d - 0.25, '#4a3427', 0, 0.54, 0), M.box(c.w, 1.5, 0.15, '#a8693f', 0, 0.95, 0.05 - c.d / 2), roof,
+  if (LOOKS.garden) at(c, LOOKS.garden.chest(c));
+  else at(c, M.box(c.w, 0.55, c.d, '#8a5a35', 0, 0.27, 0), M.box(c.w - 0.25, 0.1, c.d - 0.25, '#4a3427', 0, 0.54, 0), M.box(c.w, 1.5, 0.15, '#a8693f', 0, 0.95, 0.05 - c.d / 2), roof,
     ...[-1, 1].map((s) => M.box(0.16, 1.7, 0.16, '#6b432c', s * (c.w / 2 - 0.08), 0.85, 0.2 - c.d / 2)));
   return { crate, fridge, slots: Array.from({ length: c.max }, () => ({ k: null, g: null })) };
 }

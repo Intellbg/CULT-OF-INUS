@@ -5,12 +5,15 @@
 //
 // Cada aspecto tiene:
 //   shell(g, r, door)   suelo, paredes y puertas. g: el grupo de la zona; r: sus datos (shared/rooms); door: media anchura de las puertas
-//   y las piezas que pida la pantalla de su zona. El templo: furnish, cushion, glass y altar; la cocina: furnish
+//   y las piezas que pida la pantalla de su zona. El templo: furnish, cushion, glass y altar; la cocina: furnish; el huerto: furnish y chest
+//   fence(z)            (opcional) valla de una parte cerrada de la zona
 //   station(s, M)       (opcional) dibujo de un mueble de esa zona, o null para el de siempre
 import { crystal } from './crystal.js';
+import { grove } from './grove.js';
 import { mist } from './mist.js';
 
 export const LOOKS = {
   temple: crystal,
   kitchen: mist,
+  garden: grove,
 };
