@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Visor de personajes</title>
+<style>body{margin:0;overflow:hidden;background:#fbe9d9;font:15px system-ui;color:#4a1d35}.b{position:fixed;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#who{top:12px}#act{bottom:12px}#n{flex-basis:100%;text-align:center}#act{pointer-events:none}#act>*{pointer-events:auto}button,label{background:#5b2540;color:#fff;border:0;border-radius:10px;padding:8px 13px;font:inherit;cursor:pointer}button.on{background:#d9902a}input{display:none}</style>
+<div id="who" class="b"></div><div id="act" class="b"><div id="n"></div><button id="idle">Quieto</button><button id="walk">Andar</button><button id="carry">Llevar algo</button><button id="work">Trabajar</button><button id="prop">Accesorio sí/no</button><button id="spin">Girar solo</button><button id="game">Ver como en el juego</button><label>Abrir otro .glb<input type="file" accept=".glb"></label></div>
+<script type="importmap">/*MAPA*/</script>
+<script type="module">
+import * as T from 'three'; import { OrbitControls } from 'orbit'; import { GLTFLoader } from 'gltf'; import { MeshoptDecoder } from 'meshopt';
+/*DATOS*/
+const $ = (i) => document.getElementById(i), h = new URLSearchParams(location.hash.slice(1)), r = new T.WebGLRenderer({ antialias: true });
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.prepend(r.domElement);
+const s = new T.Scene(); s.background = new T.Color('#fbe9d9'); const c = new T.PerspectiveCamera(30, 1, .1, 100), o = new OrbitControls(c, r.domElement);
+s.add(new T.HemisphereLight('#fff6ec', '#c9a08a', 2)); const l = new T.DirectionalLight('#fff', 2.2); l.position.set(-3, 8, 6); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6 }); l.shadow.normalBias = .04; s.add(l);
+const f = new T.Mesh(new T.CircleGeometry(9, 64), new T.MeshStandardMaterial({ color: '#e9cdb4', roughness: 1 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), bin = (b) => Uint8Array.from(atob(b), (q) => q.charCodeAt(0)).buffer;
+let shown = [], anim = 'idle', far = false, all = true, withProp = true, job = 0;
+const shade = (g) => g.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+function see() {
+  const a = (+h.get('a') || 0) * Math.PI / 180, d = all ? (far ? 19 : 13 * Math.max(1, 1.5 / c.aspect)) : far ? 16 : 5.8, up = far ? d * .85 : all ? 4.5 : 1.7;
+  o.target.set(0, all ? .7 : .9, 0); c.position.set(Math.sin(a) * d, up, Math.cos(a) * d); o.update();
+}
+function play(n) { anim = n; for (const q of shown) { for (const k in q.acts) q.acts[k].stop(); (q.acts[n] ?? Object.values(q.acts).find((x) => x.getClip().name.toLowerCase().includes(n)) ?? Object.values(q.acts)[0])?.play(); } }
+async function put(buf, height, p) {
+  const q = await L.parseAsync(buf, ''), g = q.scene; shade(g); g.updateMatrixWorld(true);
+  const b = new T.Box3().setFromObject(g), k = height / (b.max.y - b.min.y); g.scale.multiplyScalar(k); g.position.y -= b.min.y * k;
+  const at = new T.Group(); at.add(g); const mx = new T.AnimationMixer(g), acts = {};
+  for (const a of q.animations) acts[a.name] = mx.clipAction(a);
+  let prop = null; if (p) { prop = (await L.parseAsync(bin(PROPS[p.f]), '')).scene; shade(prop); prop.position.set(...p.pos); prop.rotation.set(...(p.rot ?? [0, 0, 0])); prop.visible = withProp; g.getObjectByName(p.to).add(prop); }
+  let tri = 0; g.traverse((m) => { if (m.isMesh) tri += (m.geometry.index ?? m.geometry.attributes.position).count / 3; });
+  return { at, mx, acts, prop, tri };
+}
+function swap(list) { for (const q of shown) s.remove(q.at); shown = list; for (const q of list) s.add(q.at); play(anim); see(); }
+const mark = (id) => { for (const b of $('who').children) b.className = b.dataset.id === id ? 'on' : ''; };
+async function pick(id) {
+  const me = ++job; mark(id); all = id === 'todos';
+  const list = await Promise.all(PEOPLE.filter((p) => all || p.id === id).map((p) => put(bin(p.glb), all ? p.h : 1.8, p.prop))); if (me !== job) return;
+  if (all) list.forEach((q, i) => q.at.position.set((i % 6 - 2.5) * 1.75, 0, i < 6 ? -1.3 : 1.3));
+  const p = PEOPLE.find((q) => q.id === id); $('n').textContent = all ? 'Los 12, con el tamaño que tendrán en el juego' : `${p.file} · ${Math.round(p.glb.length * .75 / 1024)} KB · ${Math.round(list[0].tri)} triángulos`; swap(list);
+}
+for (const p of [{ id: 'todos', label: 'Todos juntos' }, ...PEOPLE]) { const b = document.createElement('button'); b.textContent = p.label; b.dataset.id = p.id; b.onclick = () => pick(p.id); $('who').append(b); }
+$('idle').onclick = () => play('idle'); $('walk').onclick = () => play('walk'); $('carry').onclick = () => play('carrywalk'); $('work').onclick = () => play('work'); $('spin').onclick = () => { o.autoRotate = !o.autoRotate; }; $('game').onclick = () => { far = !far; see(); };
+$('prop').onclick = () => { withProp = !withProp; for (const q of shown) if (q.prop) q.prop.visible = withProp; };
+document.querySelector('input').onchange = async (e) => { const q = e.target.files[0]; if (!q) return; const me = ++job; try { const b = await q.arrayBuffer(), one = await put(b, 1.8); if (me !== job) return; all = false; mark(''); $('n').textContent = `${q.name} · ${Math.round(b.byteLength / 1024)} KB · ${Math.round(one.tri)} triángulos · animaciones: ${Object.keys(one.acts).join(', ') || 'ninguna'}`; swap([one]); } catch (x) { $('n').textContent = `No se puede abrir ${q.name}: ${x.message}`; } e.target.value = ''; };
+const size = () => { r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+far = h.has('far'); anim = h.get('p') ?? 'idle'; await pick(h.get('c') ?? 'todos');
+const k = new T.Clock(); r.setAnimationLoop(() => { const d = k.getDelta(); for (const q of shown) q.mx.update(d); o.update(); r.render(s, c); });
+</script></html>
