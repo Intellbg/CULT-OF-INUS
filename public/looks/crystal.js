@@ -1,6 +1,6 @@
 // Santuario de Cristal: el aspecto del templo. Piedra lila, rocas moradas y cristales turquesa.
 import * as THREE from 'three';
-import { dice, pile, rug, shine } from './kit.js';
+import { dice, pile, rug, shine, sides, steps } from './kit.js';
 
 const FLOOR = ['#a3a0e6', '#9995dd', '#aca9ec', '#918dd5'], ROCK = ['#6d5a9c', '#7a67ab', '#625090', '#8573b5'];
 const SAND = '#f0d9b0', SAND2 = '#d9b98a', TEAL = ['#4fe0cf', '#7df0e0', '#2fc4b8'], FRAME = '#54427f';
@@ -52,33 +52,20 @@ export const crystal = {
       const left = hx - x, w = left < 2.1 ? left : Math.min(left - 0.8, 1 + Math.floor(rnd() * 4) * 0.35);
       p.box(w - 0.05, 0.1, 0.95, pick(FLOOR), [x + w / 2, -0.05, j + 0.5 - hz], undefined, 0.3); x += w;
     }
-    for (const side of ['left', 'right', 'back', 'front']) {
-      const flat = side === 'back' || side === 'front', s = side === 'left' || side === 'back' ? -1 : 1, edge = (flat ? hz : hx) * s, end = flat ? hx + 0.9 : hz + 0.3;
-      const tall = { back: 1.35, front: 0.42 }[side] ?? 1.05, put = (u, out) => (flat ? [u, edge + out * s] : [edge + out * s, u]);
-      const wall = (from, to) => {
-        const len = to - from; if (len < 0.2) return;
-        const [x, z] = put((from + to) / 2, 0.42); p.box(flat ? len : 0.6, tall * 0.8, flat ? 0.6 : len, '#4f3f78', [x, tall * 0.4 - 0.1, z], undefined, 0.1);
-        const n = Math.max(1, Math.round(len / 0.95)), step = len / n;
-        for (let i = 0; i < n; i++) for (const row of [0, 1]) { // dos filas: la de fuera, más alta
-          const w = step * (1.02 + rnd() * 0.16), h = tall * (row ? 0.95 + rnd() * 0.35 : 0.6 + rnd() * 0.25), [a, b] = put(from + step * (i + 0.5 + (row ? 0.12 : 0)), row ? 0.86 : 0.42);
-          p.rock(flat ? w : 0.72, h, flat ? 0.72 : w, pick(ROCK), [a, -0.12, b], rnd);
-        }
-      };
-      let from = -end;
-      for (const u of r.doors.filter((d) => d.side === side).map((d) => (flat ? d.x : d.z)).sort((a, b) => a - b)) {
-        wall(from, u - door - 0.2); from = u + door + 0.2;
-        for (const k of [-1, 1]) { // jambas de piedra clara
-          const [x, z] = put(u + k * (door + 0.1), 0.4), h = side === 'front' ? 0.62 : 1.5;
-          p.box(flat ? 0.36 : 0.85, h, flat ? 0.85 : 0.36, SAND, [x, h / 2 - 0.1, z]); p.box(flat ? 0.46 : 0.95, 0.16, flat ? 0.95 : 0.46, SAND2, [x, h - 0.12, z]);
-        }
+    const TALL = { back: 1.35, front: 0.42 };
+    sides(r, door, (from, to, { side, flat, at }) => {
+      const len = to - from, tall = TALL[side] ?? 1.05; if (len < 0.2) return;
+      const [x, z] = at((from + to) / 2, 0.42); p.box(flat ? len : 0.6, tall * 0.8, flat ? 0.6 : len, '#4f3f78', [x, tall * 0.4 - 0.1, z], undefined, 0.1);
+      const n = Math.max(1, Math.round(len / 0.95)), step = len / n;
+      for (let i = 0; i < n; i++) for (const row of [0, 1]) { // dos filas: la de fuera, más alta
+        const w = step * (1.02 + rnd() * 0.16), h = tall * (row ? 0.95 + rnd() * 0.35 : 0.6 + rnd() * 0.25), [a, b] = at(from + step * (i + 0.5 + (row ? 0.12 : 0)), row ? 0.86 : 0.42);
+        p.rock(flat ? w : 0.72, h, flat ? 0.72 : w, pick(ROCK), [a, -0.12, b], rnd);
       }
-      wall(from, end);
-    }
-    for (const d of r.doors) { // umbral
-      const long = door * 2 - 0.2, x = d.x - d.dx * 0.3, z = d.z - d.dz * 0.3;
-      p.box(d.dx ? 1.5 : long, 0.07, d.dx ? long : 1.5, SAND, [x, 0.01, z], undefined, 0.3);
-      p.box(d.dx ? 1.15 : long - 0.3, 0.02, d.dx ? long - 0.3 : 1.15, SAND2, [x, 0.045, z], undefined, 0.3); p.box(d.dx ? 1.05 : long - 0.4, 0.02, d.dx ? long - 0.4 : 1.05, SAND, [x, 0.05, z], undefined, 0.3);
-    }
+    }, (u, { side, flat, at }) => { // jambas de piedra clara
+      const [x, z] = at(u, 0.4), h = side === 'front' ? 0.62 : 1.5;
+      p.box(flat ? 0.36 : 0.85, h, flat ? 0.85 : 0.36, SAND, [x, h / 2 - 0.1, z]); p.box(flat ? 0.46 : 0.95, 0.16, flat ? 0.95 : 0.46, SAND2, [x, h - 0.12, z]);
+    });
+    steps(p, r, door, SAND, SAND2);
     for (const s of [-1, 1]) { cluster(gem, [s * (hx + 0.55), 0.3, hz + 0.3], 0.85, rnd); cluster(gem, [s * (hx + 0.45), 0.95, -hz - 0.25], 1, rnd); cluster(gem, [s * (hx + 0.7), 0.75, 0.2], 0.55, rnd); }
     for (const s of [-1, 1]) cluster(gem, [s * 3.75, 1, -hz - 0.4], 0.55, rnd);
     g.add(p.mesh(), gem.mesh(shine('#1fb5a8', 0.45)));

@@ -3,6 +3,7 @@ import { ITEMS, PLANTS, STATIONS, isMeal } from '../../shared/tasks.js';
 import { BAL } from '../../shared/balance.js';
 import { CHAIRS } from '../../shared/features/temple.js';
 import { isLocked } from '../../shared/features/zones.js';
+import { LOOKS } from '../looks/index.js';
 
 const POTS = STATIONS.map((st, i) => ({ st, i })).filter(({ st }) => st.type === 'pot');
 /** Cómo está una olla: null = vacía */
@@ -27,6 +28,7 @@ function make(scene, M, st) {
 
 export default {
   build(g, M) {
+    if (LOOKS.kitchen) { LOOKS.kitchen.furnish(g, CHAIRS); return; }
     g.add(M.box(6.4, 0.04, 1.9, '#a8433a', -2.5, 0.02, 0.3), M.box(7, 0.04, 4.6, '#5b7a6a', 4.9, 0.02, 1.2)); // alfombra bajo la mesa
     for (const x of [-6.7, 0.4]) { // estantes con tarros en la pared del fondo
       g.add(M.box(2.4, 0.12, 0.5, '#8a5a35', x, 1.45, -4.1));

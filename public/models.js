@@ -7,6 +7,7 @@ import { MODELS, TEXTURES } from './assets.js';
 import { CHARACTERS } from './characters.js';
 import { LOOKS } from './looks/index.js';
 import { ITEMS, PLANTS } from '../shared/tasks.js';
+import { roomOf } from '../shared/rooms/index.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const mats = new Map();
@@ -217,8 +218,8 @@ export function crop(id, stage) {
 export function station(s) {
   const wood = '#a8693f', top = '#d79a5f';
   const base = (h, a = wood, b = top) => group(box(s.w - 0.1, h, s.d - 0.1, a, 0, h / 2, 0), box(s.w, 0.16, s.d, b, 0, h, 0));
-  let g;
-  switch (s.type) {
+  let g = LOOKS[roomOf(s).id]?.station?.(s, { box, ball, cyl });
+  if (!g) switch (s.type) {
     case 'garden': {
       g = group(box(s.w, 0.4, s.d, wood, 0, 0.2, 0), box(s.w - 0.25, 0.2, s.d - 0.25, '#5a3a2b', 0, 0.36, 0));
       break; // lo que crece encima lo pone features/garden.js

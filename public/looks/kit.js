@@ -25,6 +25,8 @@ export function pile() {
     box: (w, h, d, color, pos, rot, r = 0.22) => add(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * r), color, pos, rot),
     cyl: (a, b, h, color, pos, sides = 16, rot) => add(new THREE.CylinderGeometry(a, b, h, sides), color, pos, rot, sides < 9),
     ball: (r, color, pos) => add(new THREE.SphereGeometry(r, 14, 10), color, pos),
+    /** Pieza torneada: `pts` son [radio, altura] de abajo arriba */
+    turned: (pts, color, pos, sides = 24) => add(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map((q) => new THREE.Vector2(...q))).getPoints(14), sides), color, pos),
     /** Roca de caras planas, de w x h x d, apoyada en el suelo */
     rock(w, h, d, color, [x, y, z], rnd) {
       const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, seen = new Map();
@@ -40,6 +42,27 @@ export function pile() {
       const m = new THREE.Mesh(mergeGeometries(all), material); m.castShadow = shadow; m.receiveShadow = true; return m;
     },
   };
+}
+/** Recorre las cuatro paredes de una zona dejando el hueco de sus puertas. `wall(from, to, q)` pinta un trozo y `jamb(u, q)`, cada lado de una puerta.
+ *  q: { side, flat, s, end, at(u, out) }: `at` da la x y la z de un punto de la pared, a `out` metros hacia fuera */
+export function sides(r, door, wall, jamb) {
+  for (const side of ['left', 'right', 'back', 'front']) {
+    const flat = side === 'back' || side === 'front', s = side === 'left' || side === 'back' ? -1 : 1, edge = (flat ? r.hz : r.hx) * s, end = flat ? r.hx + 0.9 : r.hz + 0.3;
+    const q = { side, flat, s, end, at: (u, out) => (flat ? [u, edge + out * s] : [edge + out * s, u]) };
+    let from = -end;
+    for (const u of r.doors.filter((d) => d.side === side).map((d) => (flat ? d.x : d.z)).sort((a, b) => a - b)) {
+      wall(from, u - door - 0.2, q); from = u + door + 0.2;
+      for (const k of [-1, 1]) jamb(u + k * (door + 0.1), q);
+    }
+    wall(from, end, q);
+  }
+}
+/** Umbral de piedra de cada puerta */
+export function steps(p, r, door, light, dark) {
+  for (const d of r.doors) {
+    const long = door * 2 - 0.2, x = d.x - d.dx * 0.3, z = d.z - d.dz * 0.3, slab = (cut, h, color, y) => p.box(d.dx ? 1.5 - cut : long - cut, h, d.dx ? long - cut : 1.5 - cut, color, [x, y, z], undefined, 0.3);
+    slab(0, 0.07, light, 0.01); slab(0.3, 0.02, dark, 0.045); slab(0.4, 0.02, light, 0.05);
+  }
 }
 /** Material que brilla solo, con los colores de sus piezas */
 export const shine = (color, power) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, emissive: color, emissiveIntensity: power });
