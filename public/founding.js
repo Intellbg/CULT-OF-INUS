@@ -8,6 +8,9 @@ const button = (cls, text, go) => { const b = el('button', cls, text); b.onclick
 const ICONS = { name: '✍️', kind: '⚖️', origin: CREED.origin.icon, teach: CREED.teach.icon, after: CREED.after.icon, done: '📜' };
 const ASK = { name: '¿Cómo se llama vuestra religión?', kind: '¿En qué creéis?', done: 'Vuestro credo' };
 
+/** Desde la sala, directos al día 1 */
+export function skipTutorial(send, start) { send({ tutorial: false }); start(); }
+
 /** `send(cambio)` lo manda al servidor. Devuelve { box, update(s, me, link) } */
 export function foundingCard(send, start) {
   const box = el('div', 'founding');
@@ -42,8 +45,8 @@ export function foundingCard(send, start) {
       for (const o of [{ icon: k.icon, line: `${k.name}.`, text: k.text }, ...creedLines(s)]) { const q = el('div'); q.append(el('em', '', o.icon), el('b', '', o.line), el('small', '', o.text)); creed.append(q); }
       const path = el('div'); path.innerHTML = pathHtml(s);
       out.push(el('p', 'cult', `${SYMBOLS[r.symbol].icon} ${r.name}`), creed, el('p', 'aim', `🎯 Juntad ${BAL.dayGoals.at(-1)} de fe en ${BAL.dayGoals.length} días y ${say('{dios}', s)} existirá`), el('p', '', `Jugadores: ${s.players.length}/4`), people(s.players),
-        button(`tut ${r.tutorial ? 'on' : ''}`, r.tutorial ? '✅ Con ensayo: os enseñamos a jugar' : '⬜ Sin ensayo: directos al día 1', () => send({ tutorial: !r.tutorial })),
-        button('go', 'Empezar (Enter)', start));
+        ...(r.tutorial ? [button('go', '🎓 Empezar con tutorial (Enter)', start), button('go soft', '⏭ Saltar tutorial (X)', () => skipTutorial(send, start))]
+          : [button('go', 'Empezar (Enter)', start), button('link', '🎓 Con tutorial', () => send({ tutorial: true }))]));
       if (link) out.push(button('go soft', 'Copiar enlace', (b) => navigator.clipboard.writeText(link).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link; })));
       out.push(button('link', 'Fundar otra', () => send({ again: true })), path);
     } else {

@@ -11,7 +11,7 @@ import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { MAX, musicLevel, setMusic } from './music.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
 import { openShop } from './features/upgrades.js';
-import { foundingCard } from './founding.js';
+import { foundingCard, skipTutorial } from './founding.js';
 import { creedLines, founded } from '/shared/religion.js';
 import { pathHtml, rankHtml, rankOf } from './progress.js';
 import { esc } from './text.js';
@@ -200,7 +200,13 @@ function burst(x, z, c, n, y = 0.6) {
 }
 
 // ---------- interfaz ----------
-const card = foundingCard((m) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'r', ...m })); }, () => actions.push('start'));
+const found = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'r', ...m })); }, begin = () => actions.push('start');
+const card = foundingCard(found, begin);
+/** Saltar el tutorial: vale en la sala, antes de empezar, y con el tutorial en marcha */
+function skip() {
+  if (snap?.phase === 'play' && snap.mod.tutorial) actions.push('tutorial:skip');
+  else if (snap?.phase === 'lobby' && founded(snap.religion) && snap.religion.tutorial) skipTutorial(found, begin);
+}
 initMenu((a) => actions.push(a));
 // de noche, el menú va dentro de su pantalla
 function placeMenu(s) {
@@ -318,8 +324,8 @@ const BOOK = {
   keys: ['🎮 Controles', () => `<div class="ctl">${[
     ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'],
     ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Árbol de mejoras'], ['Tab', 'Cambiar de rama o pestaña'],
-    ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
-  ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo</p>`],
+    ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['X', 'Saltar el tutorial'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
+  ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo · Select: saltar el tutorial</p>`],
   how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado un dios. <b>Tenéis ${BAL.dayGoals.length} días para juntar ${BAL.dayGoals.at(-1)} de fe: así existirá de verdad.</b></p><p>Cada día hay tres <b>encargos</b> 🎯, a la izquierda, que dan mucha fe, y una meta para la noche: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
     <h3>Cada día</h3><ul><li>${PARTS.dawn.icon} <b>Amanecer:</b> elegid un rol y repartíos el trabajo.</li><li>${PARTS.work.icon} <b>Jornada:</b> aquí se hace casi todo.</li><li>${PARTS.ritual.icon} <b>Ritual:</b> todos juntos ante la estatua. Con velas da más fe.</li><li>${PARTS.night.icon} <b>Noche:</b> votad un dogma, que se queda para siempre.</li></ul>
     <h3>Cómo se gana fe</h3><ul><li>💬 Llega gente a 🙏 Rezo. Por lo que dice, adivinad qué quiere y mandadla a su zona.</li><li>🤝 Que alguien la atienda allí. Si sale contenta, se une al culto.</li><li>🙏 Rezad ante la estatua: sube la fe de los fieles y calma a quien espera.</li></ul>
@@ -338,7 +344,7 @@ function openBook(tab) {
   if (tab === null) return;
   keys.clear(); mouseWork = false; book(); $('#book .page').scrollTop = 0;
 }
-$('#skip').addEventListener('click', (e) => { e.currentTarget.blur(); actions.push('tutorial:skip'); });
+$('#skip').addEventListener('click', (e) => { e.currentTarget.blur(); skip(); });
 $('#bookbtn').addEventListener('click', (e) => { e.currentTarget.blur(); openBook('play'); });
 $('#book').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -372,6 +378,7 @@ addEventListener('keydown', (e) => {
   if (!e.repeat) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (n && choose(n[1] - 1)) { /* era para el menú */ } else if (KEYS[e.code] && !(nightStep() === 'result' && KEYS[e.code][0] === 'v')) actions.push(KEYS[e.code]);
+    if (e.code === 'KeyX') skip();
     if (e.code === 'Escape') closeMenu();
     if (e.code === 'KeyT' && snap) toggleMenu('upgrades', openShop);
     if (e.code === 'Tab') nextTab();
@@ -395,7 +402,7 @@ addEventListener('mouseup', (e) => { if (e.button === 0) mouseWork = false; });
 let wheelAt = 0; // un cambio por giro, aunque la rueda mande muchos avisos
 addEventListener('wheel', (e) => { if (me === null || e.target !== renderer.domElement || e.timeStamp - wheelAt < 250) return; wheelAt = e.timeStamp; actions.push('swap'); }, { passive: true });
 addEventListener('contextmenu', (e) => { if (e.target === renderer.domElement) e.preventDefault(); });
-const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 12: 'v2', 14: 'v0', 15: 'v1', 9: 'start' };
+const PAD = { 0: 'use', 1: 'throw', 3: 'emote', 12: 'v2', 14: 'v0', 15: 'v1', 9: 'start', 8: 'tutorial:skip' };
 let padOld = {};
 function readInput() {
   const k = (...c) => c.some((q) => keys.has(q));

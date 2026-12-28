@@ -269,7 +269,7 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 | ¿Cómo la enseñáis? | Cantando: rezar cunde un 20% más · Dando de comer: una ración más por olla · Puerta a puerta: la gente espera un 25% más |
 | ¿Qué hay después de la muerte? | Fiesta sin fin: la fe baja un 25% más despacio · Vuelves siendo gallina: perder un fiel cuesta la mitad · Ni idea, pero hay merienda: más monedas |
 
-**Ensayo** (A21) ✅. Tutorial jugable antes del día 1, sin reloj: 12 pasos con flecha, desde moverse hasta conseguir el primer fiel y rezar. Basta con que uno cumpla cada paso. Lo ganado y lo arreglado se conserva. Sale en la primera partida; se puede quitar en la sala o saltar.
+**Ensayo** (A21) ✅. Tutorial jugable antes del día 1, sin reloj: 12 pasos con flecha, desde moverse hasta conseguir el primer fiel y rezar. Basta con que uno cumpla cada paso. Lo ganado y lo arreglado se conserva. Sale en la primera partida; se salta con un botón o con la X, antes de empezar o en marcha.
 
 **Árbol de mejoras** (A20) ✅. Sustituye a la ventana de compras. Se abre con la T: cinco ramas a la vez (Rezo, Cocina, Huerto, Taller y Equipo), con medallones que se encienden al comprarlos. Abajo, la elegida: qué mejora, cuánto cuesta y cuánto falta. Se sigue comprando solo en la plaza.
 
