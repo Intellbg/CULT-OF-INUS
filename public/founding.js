@@ -1,6 +1,6 @@
 // Fundar la religión en la sala: nombre, votaciones y credo, un paso por pantalla. Las reglas, en server/systems/religion.js. Archivo de A.
-import { CREED, FOUNDING, KINDS, NAME_MAX, SYMBOLS, ballot, creedLines, founded, stepOf } from '/shared/religion.js';
-import { COLORS } from '/shared/config.js';
+import { CREED, FOUNDING, KINDS, NAME_MAX, SYMBOLS, ballot, creedLines, founded, say, stepOf } from '/shared/religion.js';
+import { BAL, COLORS } from '/shared/config.js';
 import { pathHtml } from './progress.js';
 
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
@@ -41,7 +41,7 @@ export function foundingCard(send, start) {
       const k = KINDS[r.kind], creed = el('div', 'creed');
       for (const o of [{ icon: k.icon, line: `${k.name}.`, text: k.text }, ...creedLines(s)]) { const q = el('div'); q.append(el('em', '', o.icon), el('b', '', o.line), el('small', '', o.text)); creed.append(q); }
       const path = el('div'); path.innerHTML = pathHtml(s);
-      out.push(el('p', 'cult', `${SYMBOLS[r.symbol].icon} ${r.name}`), creed, el('p', '', `Jugadores: ${s.players.length}/4`), people(s.players),
+      out.push(el('p', 'cult', `${SYMBOLS[r.symbol].icon} ${r.name}`), creed, el('p', 'aim', `🎯 Juntad ${BAL.dayGoals.at(-1)} de fe en ${BAL.dayGoals.length} días y ${say('{dios}', s)} existirá`), el('p', '', `Jugadores: ${s.players.length}/4`), people(s.players),
         button(`tut ${r.tutorial ? 'on' : ''}`, r.tutorial ? '✅ Con ensayo: os enseñamos a jugar' : '⬜ Sin ensayo: directos al día 1', () => send({ tutorial: !r.tutorial })),
         button('go', 'Empezar (Enter)', start));
       if (link) out.push(button('go soft', 'Copiar enlace', (b) => navigator.clipboard.writeText(link).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link; })));

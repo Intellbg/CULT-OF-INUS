@@ -63,5 +63,5 @@ test('multiplicadores nuevos: bandeja, quemado, crecimiento, habilidad y precios
     for (const x of [-3, 3]) { const q = g.addNpc({ x, z: 1.5 }); q.hungry = true; Object.assign(p, { x: q.x, z: q.z - 1, a: 0 }); g.act(p, 'use'); assert.equal(q.hungry, false); } assert.equal(p.held, null);
     Object.assign(p, { x: plot.x, z: plot.z + 1.4, a: Math.PI }); plot.grow = 0; for (let i = 0; i < 11; i++) { g.input(p, { ...inp(0), w: true }); g.tick(); } assert.equal(p.held, 'turnip');
   } finally { FEATURES.pop(); }
-  g.mod.market = 2; assert.equal(priceOf('candle', g), ITEMS.candle.price * 2); assert.equal(priceOf('turnip', g), 0);
+  g.mod.market = 2; assert.equal(priceOf('candle', g), ITEMS.candle.price * 2); assert.equal(priceOf('egg', g), 0);
 });

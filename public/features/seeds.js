@@ -10,7 +10,7 @@ export default {
       title: '🌱 ¿Qué semilla os pongo?',
       options: Object.entries(GOODS).map(([id, { price }]) => {
         const { name, icon, grow, power } = PLANTS[id], cost = costOf(s, price);
-        return { id, icon, name: name[0].toUpperCase() + name.slice(1), text: `Crece en ${grow} s · Sopa ${power.icon} ${power.text}`, price: cost, off: s.money < cost ? 'No hay dinero' : '' };
+        return { id, icon, name: name[0].toUpperCase() + name.slice(1), text: `Se queda para siempre · ${grow} s · Sopa ${power.icon} ${power.text}`, price: cost, off: s.money < cost ? 'No hay dinero' : '' };
       }),
     };
   },

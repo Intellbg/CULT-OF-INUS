@@ -2,7 +2,7 @@
 // Lo enseña main.js, en #info, encima de la frase de ayuda. Los números salen de las reglas: si cambian, el texto también.
 import { BAL, LAW } from '../../shared/config.js';
 import { room, roomOf } from '../../shared/rooms/index.js';
-import { ITEMS, isMeal } from '../../shared/tasks.js';
+import { ITEMS, PLANTS, isMeal } from '../../shared/tasks.js';
 import { ageOf } from '../../shared/features/ages.js';
 import { DEAL, VISIT } from '../../shared/features/government.js';
 import { WATER, isDry } from '../../shared/features/garden.js';
@@ -13,6 +13,7 @@ import { isBroken } from '../../shared/features/repair.js';
 import { HOST, isFull, orderPrice, placeInfo } from '../../shared/features/temple.js';
 import { TEMPLE, owns } from '../../shared/features/upgrades.js';
 import { stageOf } from '../../shared/features/veterans.js';
+import { BENCHES } from '../../shared/features/workshop.js';
 import { DOORS, isLocked, isShut } from '../../shared/features/zones.js';
 import { costOf } from '../../shared/religion.js';
 import { esc } from '../text.js';
@@ -48,7 +49,7 @@ function soup(s, me) {
 function order(k, me) {
   if (me.held === k) return 'Mantén Espacio a su lado para dárselo';
   if (k === 'candle') return 'Haz una vela: coge cera, llévala a la fábrica de velas y tráesela en la mano';
-  return `Fabrica su ${ITEMS[k].name} en el banco, con las manos vacías y Espacio, y dáselo`;
+  return `Lleva ${BENCHES[k].from} al banco, mantén Espacio y dale su ${ITEMS[k].name}`;
 }
 function guestCard(n, s, me) {
   const t = n.mod.temple, bar = ['Paciencia', t.t / t.max, `${Math.max(0, Math.ceil(t.t / hurry(s)))} s`];
@@ -64,8 +65,8 @@ function guestCard(n, s, me) {
     case 'leave': return { want: 'Se marcha', todo: 'Ya no se puede hacer nada' };
   }
   const job = {
-    kitchen: () => ['Quiere una sopa 🍲', soup(s, me)],
-    garden: () => ['Quiere sentirse útil', 'Mantén Espacio a su lado: os arrancará dos nabos'],
+    kitchen: () => [t.crave ? `Se le antoja sopa de ${PLANTS[t.crave].name} ${PLANTS[t.crave].icon}: da más fe y ${HOST.crave.money} $. Otra también le vale` : 'Quiere una sopa 🍲', soup(s, me)],
+    garden: () => ['Quiere sentirse útil', 'Mantén Espacio a su lado: os regará las parcelas secas'],
     workshop: () => [`Quiere: ${ITEMS[t.order].icon} ${ITEMS[t.order].name} · paga ${orderPrice(t.order)} $`, order(t.order, me)],
     school: () => ['Quiere que le aclaren sus dudas', 'Mantén Espacio a su lado: la clase vale para todos los que estén sentados'],
   }[t.want]();
@@ -108,7 +109,7 @@ const ROOMS = {
   kitchen: (s, me) => ({
     now: soup(s, me),
     more: [
-      ['¿Cómo se hace una sopa?', `Nabo en la tabla, mantén Espacio y a la olla. De cada olla salen varios platos.`],
+      ['¿Cómo se hace una sopa?', `Nabo en la tabla, mantén Espacio y a la olla. De cada ingrediente salen ${BAL.potServings} platos; con dos en la misma olla, el doble.`],
       ['¿A quién se le da?', 'A quien esté sentado con 🍲. Basta con dejarla en la mesa grande: cada uno coge la suya.'],
       ['¿Se quema?', `Sí: una vez hecha, si nadie la saca en unos ${BAL.burnTime} s. Lo quemado va a la basura.`],
     ],
@@ -119,8 +120,9 @@ const ROOMS = {
       now: plots.every(isBroken) ? 'Prepara una parcela: mantén Espacio al lado' : dry ? `${dry === 1 ? 'Hay 1 parcela seca' : `Hay ${dry} parcelas secas`}: ${me.held === 'can' ? 'mantén Espacio al lado para regar' : 'llena la regadera en el pozo'}` : 'Todo regado: recoge lo que esté listo ✨',
       more: [
         ['¿Por qué no crece?', `Sin agua no crece nada. Con las manos vacías, llena la regadera en el pozo y riega con Espacio. Da para ${WATER.loads} parcelas.`],
-        ['¿Hay que volver a regar?', 'Sí: cada riego dura una cosecha.'],
-        ['¿Para qué sirven los nabos?', 'Para la sopa. Llévalos a la tabla de la cocina.'],
+        ['¿Hay que volver a regar?', 'Sí: cada riego dura una cosecha. La planta se queda: no hay que comprarla otra vez.'],
+        ['¿Para qué sirve la cosecha?', 'Para la sopa, para fabricar amuletos y túnicas en el taller, y para vender en la plaza.'],
+        ['¿Y las otras semillas?', 'Se compran una vez en la plaza. La gente tendrá antojo de lo que plantéis, y hacen falta para las túnicas.'],
       ],
     };
   },
@@ -128,6 +130,7 @@ const ROOMS = {
     now: 'Fabrica lo que pida la gente, o velas para el ritual',
     more: [
       ['¿Cómo se hace una vela?', 'Coge cera, llévala a la fábrica y mantén Espacio.'],
+      ['¿Y un amuleto o una túnica?', `Compra el banco en la plaza y trae la cosecha en la mano. Amuleto: ${BENCHES.amulet.from}. Túnica: ${BENCHES.robe.from}.`],
       ['¿Para qué sirve?', 'Se la das a quien la pida, la vendes en la plaza o la dejas en la estatua: el ritual dará más fe.'],
       ['¿Dónde se gana más?', `Aquí: quien pide algo paga un ${Math.round((HOST.order - 1) * 100)}% más que la plaza, y además da fe y se une.`],
     ],
@@ -135,7 +138,8 @@ const ROOMS = {
   town: (s) => ({
     now: 'Aquí se compra y se vende. Los vecinos solo pasean',
     more: [
-      ['¿Qué se vende?', 'Velas, amuletos y túnicas. Llévalo en la mano al puesto «Compramos» y mantén Espacio.'],
+      ['¿Qué se vende?', 'Velas, amuletos, túnicas y verdura. Llévalo en la mano al puesto «Compramos» y mantén Espacio.'],
+      ['¿Por qué baja el precio?', 'Cuanto más vendéis de lo mismo, menos pagan, hasta que no quieren más. Mañana vuelve a subir: vended cosas distintas.'],
       ['¿Qué se compra?', 'Herramientas en un puesto y semillas en otro. Acércate y sale el menú.'],
       ...(isShut('workshop', s) ? [['¿Y el taller?', `Está cerrado. Con ${costOf(s, DOORS.workshop.price)} $, mantén Espacio en su puerta.`]] : []),
     ],

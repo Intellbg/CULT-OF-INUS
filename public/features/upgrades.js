@@ -33,7 +33,7 @@ const PLACES = {
   yard: { tab: 'garden', name: 'Abrir el patio', text: 'Un rincón más del huerto', gain: () => '+1 parcela', foot: '📍 Se paga allí mismo, con Espacio' },
 };
 const opened = (s, id) => !!s.mod.zones?.open[id];
-const SEEDS = { id: 'seeds', icon: '🌰', name: 'Semillas', text: 'Dan sopas con poderes para un rato', state: 'look', off: 'x', foot: `📍 Se compran en su puesto, en ${PLAZA}` };
+const SEEDS = { id: 'seeds', icon: '🌰', name: 'Semillas', text: 'Se pagan una vez y siguen dando: antojos, túnicas y sopas con poderes', state: 'look', off: 'x', foot: `📍 Se compran en su puesto, en ${PLAZA}` };
 /** Las mejoras de una rama, de arriba abajo */
 function nodes(s, me, branch) {
   const here = canBuy(me, s);

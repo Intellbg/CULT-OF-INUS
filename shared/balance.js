@@ -5,12 +5,12 @@ export const MAP = { x: 6.5, z: 7.5 }; // medio ancho y medio fondo del templo; 
 export const COLORS = ['#EF5350', '#3D8BFF', '#56D6A0', '#FFC857'];
 
 export const BAL = {
-  dayGoals: [50, 120, 200, 275, 350],   // fe acumulada que se pide cada día; hay tantos días como metas
+  dayGoals: [60, 150, 240, 330, 420],   // fe acumulada que se pide cada día; hay tantos días como metas
   dayTimes: [240, 220, 200, 180, 165],  // segundos de jornada de cada día: cada vez menos
   startStains: 5, seats: 6,             // manchas con que empieza el templo; sitios para fieles (hay más al comprar bancos: upgrades.js)
   walk: 4.4, run: 7, accel: 14, radius: 0.4,
   zealTime: 600, zealLow: 25,           // fe de cada fiel, de 100 a 0: segundos de jornada en vaciarse y desde cuándo avisa
-  potServings: 4,                       // raciones que da cada olla
+  potServings: 3,                       // raciones por ingrediente: con dos en la misma olla, el doble
   gardenGrow: 5, cookTime: 7, burnTime: 18,
   mealFaith: 6, convertFaith: 2, candleFaith: 3.5, leaveFaith: -8, passiveFaith: 0.02,
   coinValue: 1, coinEvery: 30, coinsMax: 5, // cada cuánto se le cae una moneda a algún fiel (con 3 fieles; con más, antes) y cuántas puede haber en Rezo

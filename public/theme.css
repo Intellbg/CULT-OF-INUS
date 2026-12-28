@@ -91,3 +91,10 @@ kbd{background:linear-gradient(180deg,#ffe3a0,#e3a942)}
 #guide em{float:left;font-style:normal;font-size:40px;line-height:1;margin:2px 12px 4px 0}#guide p{clear:both}body:has(#guide:not(:empty)) :is(#info:not(.open),#help){display:none}#guide b{color:#FFD98A}#guide>div>b{display:block;font:800 21px var(--serif)}#guide p{font-size:15px;line-height:1.45;margin:2px 0 7px}#guide small{color:var(--teal);font-size:12px;letter-spacing:.5px}#guide .pips{justify-content:flex-start}#guide .pips i{width:10px;height:10px}#guide kbd{margin-right:2px}
 #skip{position:fixed;right:12px;bottom:12px;z-index:3;font:inherit;font-size:14px;color:inherit;cursor:pointer;background:#2b1e46;border:2px solid var(--gold2);border-radius:10px;padding:7px 14px}
 .arrow{font-size:44px;line-height:.8;color:var(--teal);text-shadow:0 0 12px var(--teal),0 3px 0 #0b3b32}.arrow small{display:block;font-size:14px;line-height:1.5;color:#fff}
+/* encargos del día */
+#mods .card:has(.quests){border-color:var(--teal);width:205px;padding:8px 10px}
+.quests>b{display:block;font:800 16px var(--serif);color:#FFD98A}.quests>div{display:grid;grid-template-columns:24px 1fr;margin-top:5px;line-height:1.2}.quests i{font-style:normal}
+.quests u{text-decoration:none;color:var(--teal)}.quests small{display:block;font-size:12px;opacity:.8;margin-top:2px}.quests .ok span{opacity:.55;text-decoration:line-through}.quests .prize{margin-top:7px;color:#FFD98A;opacity:1}
+.founding .aim{color:var(--teal);font-size:15px;margin:4px 0}
+#night[data-step=result] #nightmods{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 10px}#night[data-step=result] #nightmods .card{width:auto;max-width:none;margin:0;padding:6px 12px}#night[data-step=result] #nightmods .card:has(.tiles){grid-column:1/-1}
+body:has(#night[style*=grid]) #hint{display:none}

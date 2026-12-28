@@ -53,8 +53,8 @@ export default {
     }
     for (const [id, b] of Object.entries(BENCHES)) {
       if (!owns(s, id)) continue;
-      const p = s.mod.workshop?.prog[id] ?? 0, { icon, name, price } = ITEMS[id];
-      sign('bench-' + id, `<i>${icon} ${name[0].toUpperCase() + name.slice(1)} <span class="g">${price}$</span></i>${p > 0 ? `<div class="bar"><b style="width:${Math.round(p * 100)}%"></b></div>` : ''}`, b.x, id === 'robe' ? 2.9 : 1.6, b.z);
+      const p = s.mod.workshop?.prog[id] ?? 0, { icon, name } = ITEMS[id];
+      sign('bench-' + id, `<i>${icon} ${name[0].toUpperCase() + name.slice(1)}<br><small>🌱 Trae ${b.from}</small></i>${p > 0 ? `<div class="bar"><b style="width:${Math.round(p * 100)}%"></b></div>` : ''}`, b.x, id === 'robe' ? 2.9 : 1.6, b.z);
     }
   },
 };

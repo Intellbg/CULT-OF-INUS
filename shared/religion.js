@@ -67,5 +67,6 @@ export const bigCost = (s, n) => costOf(s, Math.round(n * (BAL.priceByPlayers[s.
 /** Pone la religión en un texto: {nombre}, {dios} (la Gran Rana), {Dios} (La Gran Rana) y {uno} (una rana) */
 export function say(text, s) {
   const y = symbolOf(s), words = { nombre: s.religion?.name ?? '', dios: y.god, Dios: y.god[0].toUpperCase() + y.god.slice(1), uno: y.one };
+  if (y.god.startsWith('el ')) text = text.replace(/\b(a|de) \{dios\}/gi, (_, w) => `${w}l ${y.god.slice(3)}`); // a el -> al, de el -> del
   return text.replace(/\{(\w+)\}/g, (all, k) => words[k] ?? all);
 }

@@ -1,6 +1,7 @@
 // Limpiar la iglesia: manchas que salen en la jornada y frenan la fe pasiva. Archivo de B.
 // Una mancha es un objeto suelto (`items`) de tipo 'stain': así llega sola a la pantalla.
 import { STEP, MAP, STAIN, RECIPES, edgeDist, mult } from '../../shared/config.js';
+import { count } from '../../shared/features/missions.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -45,6 +46,6 @@ export const cleaning = {
     if (!before || Math.floor(before * STAIN.puffs) !== Math.floor(o.prog * STAIN.puffs)) this.emit('poof', o);
     if (o.prog < 1) return;
     this.items = this.items.filter((i) => i !== o);
-    this.emit('done', o);
+    this.emit('done', o); count(this, 'clean');
   },
 };

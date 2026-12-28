@@ -287,3 +287,37 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 ## Límites
 - Religiones inventadas; no nos burlamos de ninguna real.
 - No copiar arte, interfaz, textos ni nombres de otros juegos (*Cult of the Lamb*, *Frostpunk*, *Honey, I Joined a Cult*).
+
+## Objetivo y cadena de trabajo (A22) ✅
+**Objetivo:** juntar 420 de fe en 5 días; entonces el dios existe de verdad. Metas de cada noche: 60, 150, 240, 330 y 420.
+
+**Encargos** (`missions`): tres metas concretas cada día, siempre a la vista. Cada una da fe; las tres, además, dinero y 15 menos de duda.
+| Día | Encargos (jugando uno; con más, se pide más) |
+|---|---|
+| 1 Abrid las puertas | 2 cosechas · 3 personas atendidas · abrir el taller |
+| 2 Que se corra la voz | 4 sopas · 1 mejora · 2 velas |
+| 3 Una fe con marca | 2 cosechas que no sean nabo · 2 amuletos o túnicas · 3 en catequesis |
+| 4 Multitudes | 1 antojo · 7 personas · 5 manchas |
+| 5 El gran despertar | 4 velas · 3 amuletos o túnicas · 8 personas |
+
+**Todo gasta y todo sirve.** Huerto → cocina, taller y plaza.
+- Las plantas se replantan solas: la semilla se paga una vez y solo hay que regar.
+- Quien visita el huerto riega las parcelas secas. Antes regalaba 2 nabos y sobraba el huerto.
+- 3 raciones por ingrediente; con dos en la misma olla, 6.
+- Antojos: si tenéis plantado algo que no sea nabo, parte de la gente pide esa sopa. Acertar da 4 de fe y 2 $ más.
+- El amuleto gasta cualquier cosecha; la túnica, guindilla, calabaza o seta. Nada sale gratis.
+- La plaza compra pocos de cada cosa al día y cada vez paga menos: 100%, 70%, 40% y ya no quiere más. Con 3 o 4 jugadores, dos de cada.
+
+## Expediciones 💤 (propuesta, sin aprobar)
+Idea del equipo: desde la plaza, salir a zonas nuevas a recoger materiales y pelear con bichos, con un combate rápido.
+
+**Para qué sirve:** traer lo que el culto no puede fabricar. Si no, sería otro juego pegado al lado.
+
+**Primera versión, solo para saber si divierte:**
+- Una zona, 🌲 el bosque, con puerta en la plaza. El reloj de la jornada sigue corriendo: quien sale, no atiende.
+- Combate de tres botones: golpe rápido, esquivar y golpe cargado. Dos o tres golpes por bicho.
+- Dos bichos con avisos claros: uno embiste y otro escupe de lejos.
+- Tres materiales: madera, resina y cristal. Con ellos, reliquias: dan mucha fe en el ritual o se venden caras.
+- Si te tumban, vuelves a la plaza y pierdes lo que llevabas. Un compañero puede levantarte.
+
+**Después, si divierte:** más zonas, armas del taller, sopas que ayudan a pelear, un jefe el día 5 y fieles que acompañan.

@@ -1,4 +1,5 @@
 // Aspecto de cada parte del día y textos de la noche. Sin gráficos: se puede probar en Node. Archivo de C.
+import { dayTitle } from '../shared/features/missions.js';
 import { PARTS, workTime, COMMANDMENTS, QUESTIONS } from '../shared/config.js';
 
 // from -> to: la luz avanza mientras corre el reloj. sun: [x, y, z] del sol o la luna
@@ -23,8 +24,8 @@ export function lightAt(s) {
 /** Qué hay que hacer ahora, en una frase */
 export function todo(s) {
   switch (s.part) {
-    case 'dawn': return 'Repartíos las tareas';
-    case 'work': return s.day === 1 && s.stations?.some((q) => q.mod?.broken) ? 'Limpiad Rezo, arreglad la cocina, arreglad y regad el huerto, y recibid a la gente' : 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
+    case 'dawn': return `Hoy: ${dayTitle(s)}. Repartíos los encargos`;
+    case 'work': return s.day === 1 && s.stations?.some((q) => q.mod?.broken !== undefined) ? 'Limpiad Rezo, arreglad la cocina, arreglad y regad el huerto, y recibid a la gente' : 'Recibid a la gente en Rezo, adivinad qué quiere y atendedla en su zona';
     case 'ritual': return 'Todos junto a la estatua: haced los gestos que pide';
     case 'night': return s.vote ? 'Votad un dogma' : 'Leed el dogma y seguid';
   }

@@ -24,6 +24,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 
 ## A
 - [x] **A18. Base de la fase 5.** De cero, 5 días, todo roto, taller con llave, pedidos y catequesis.
+- [x] **A22. Objetivo y cadena de trabajo** (`missions`, `temple`, `town`, `workshop`). Encargos del día, huerto útil siempre y taller sin dinero infinito. *Prueba: ¿sabéis en todo momento qué toca hacer?*
 
 ## B
 - [x] **B18. Regar** (`garden`). Pozo, regadera y parcelas secas. *Prueba: arregla una parcela, no la riegues y mira que no crece; riégala y crece.*

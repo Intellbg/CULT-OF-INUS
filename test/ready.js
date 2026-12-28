@@ -8,6 +8,7 @@ export class Game extends Real {
     if (was || !this.live) return;
     this.items = []; for (const st of this.stations) delete st.mod.broken;
     Object.assign(this.mod.zones.open, { workshop: true, candles: true });
+    this.mod.missions.list.find((q) => q.id === 'open').n = 1; // ya abierto: que no dé fe a mitad de una prueba
     for (const c of this.chickens) c.x -= room('garden').x;
     for (let i = 0; i < 3; i++) this.addFollower(this.id(), this.name(), 85 - i * 18);
   }

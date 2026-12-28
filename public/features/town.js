@@ -5,7 +5,8 @@ import { STALLS, priceOf } from '../../shared/features/town.js';
 import { LOOKS } from '../looks/index.js';
 
 const HALL = place('town', -6.7, 0.9);
-const goods = (s) => Object.keys(ITEMS).filter((k) => ITEMS[k].price).map((k) => `${ITEMS[k].icon} ${priceOf(k, s)}$`).join(' · ');
+// lo fabricado, siempre; de la verdura, solo la que llevas. Cada venta baja el precio hasta mañana
+const goods = (s, held) => Object.keys(ITEMS).filter((k) => ITEMS[k].price && (!ITEMS[k].cropOf || k === held)).map((k) => `${ITEMS[k].icon} ${priceOf(k, s) ? `${priceOf(k, s)}$` : '✖️'}`).join(' · ');
 
 export default {
   build(g, M) {
@@ -46,7 +47,7 @@ export default {
       const prog = me.busy && m?.at === id ? m.prog : 0;
       sign('stall-' + id, `<i>${text}</i>${prog > 0 ? `<div class="bar"><b style="width:${Math.round(prog * 100)}%"></b></div>` : ''}`, STALLS[id].x, 2.5, STALLS[id].z);
     };
-    stall('sell', `💰 Compramos<br>${goods(s)}`);
+    stall('sell', `💰 Compramos<br>${goods(s, me.held)}${ITEMS[me.held]?.price && !priceOf(me.held, s) ? '<br>De eso ya no queremos más hoy' : ''}`);
     stall('buy', '🌱 Semillas');
     sign('town-hall', '<i>🏛️ Ayuntamiento</i>', HALL.x, 0, HALL.z + 1.9);
   },

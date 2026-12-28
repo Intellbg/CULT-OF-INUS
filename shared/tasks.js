@@ -3,13 +3,13 @@ import { BAL } from './balance.js';
 import { costOf } from './religion.js';
 import { ROOM_STATIONS } from './rooms/index.js';
 
-// Lo que se planta. seed: precio de la semilla; grow: segundos que tarda; gives: cuántos da al cosechar; again: se replanta solo.
+// Lo que se planta. seed: precio de la semilla; grow: segundos que tarda; gives: cuántos da al cosechar. Todo se replanta solo: la semilla se paga una vez.
 // power: lo que hace su sopa a quien se la come (los efectos, en features/soups.js)
 export const PLANTS = {
-  turnip: { name: 'nabo', icon: '🥕', color: '#e27bd0', seed: 1, grow: 8, gives: 1, again: true, power: { icon: '💪', text: 'Te cansas la mitad' } },
-  chili: { name: 'guindilla', icon: '🌶️', color: '#EF5350', seed: 2, grow: 14, gives: 2, power: { icon: '🏃', text: 'Corres un 25% más' } },
-  pumpkin: { name: 'calabaza', icon: '🎃', color: '#FFA53D', seed: 3, grow: 20, gives: 2, power: { icon: '🔨', text: 'Trabajas un 50% más rápido' } },
-  mushroom: { name: 'seta', icon: '🍄', color: '#8f6fd8', seed: 3, grow: 16, gives: 2, power: { icon: '👁️', text: 'Al recibir a alguien, descartas una zona' } },
+  turnip: { name: 'nabo', icon: '🥕', color: '#e27bd0', seed: 1, grow: 8, gives: 1, price: 1, power: { icon: '💪', text: 'Te cansas la mitad' } },
+  chili: { name: 'guindilla', icon: '🌶️', color: '#EF5350', seed: 4, grow: 14, gives: 2, price: 2, power: { icon: '🏃', text: 'Corres un 25% más' } },
+  pumpkin: { name: 'calabaza', icon: '🎃', color: '#FFA53D', seed: 6, grow: 20, gives: 2, price: 3, power: { icon: '🔨', text: 'Trabajas un 50% más rápido' } },
+  mushroom: { name: 'seta', icon: '🍄', color: '#8f6fd8', seed: 6, grow: 16, gives: 2, price: 3, power: { icon: '👁️', text: 'Al recibir a alguien, descartas una zona' } },
 };
 export const SOUP_TIME = 60; // segundos que dura un poder; con dos ingredientes iguales, el doble
 /** Qué hay en una parcela: nabos mientras nadie la cambie; null = vacía */
@@ -30,7 +30,7 @@ const CUT = { turnip: 'chopped' }; // planta -> su picado
 for (const [id, p] of Object.entries(PLANTS)) {
   CUT[id] ??= 'chopped_' + id;
   ITEMS['seed_' + id] = { name: 'semilla de ' + p.name, icon: '🌰', seedOf: id };
-  ITEMS[id] = { name: p.name, icon: p.icon, cropOf: id };
+  ITEMS[id] = { name: p.name, icon: p.icon, price: p.price, cropOf: id };
   ITEMS[CUT[id]] = { name: `${p.name} ${p.name.endsWith('a') ? 'picada' : 'picado'}`, icon: id === 'turnip' ? '🥗' : p.icon, cutOf: id };
 }
 // sopas: una por ingrediente, una doble y una por pareja. powers: { planta: segundos }. El huevo no da ningún poder
@@ -84,8 +84,8 @@ export function accepts(st, k) {
     case 'factory': return !st.item && RECIPES.factory.in === k;
     // el segundo ingrediente se añade mientras cuece el primero
     case 'pot': return COOKABLE.includes(k) && (!st.item || (COOKABLE.includes(st.item) && !st.mod?.second));
-    // se planta en una parcela vacía o en lugar de los nabos, que si no nunca la dejarían libre
-    case 'garden': { const seed = ITEMS[k]?.seedOf, now = plantOf(st); return !!seed && (!now || (now === 'turnip' && seed !== 'turnip')); }
+    // se planta en una parcela vacía o en lugar de otra planta
+    case 'garden': { const seed = ITEMS[k]?.seedOf, now = plantOf(st); return !!seed && now !== seed; }
     case 'altar': return k === 'candle' && st.n < BAL.candlesMax;
   }
   return false;

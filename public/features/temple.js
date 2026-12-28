@@ -1,5 +1,5 @@
 // El anfitrión: pantalla. Qué dice cada persona, a dónde mandarla, la mesa grande con sus platos, la catequesis (B19) y los gestos de la gente (C18). Los sonidos están en summary.js.
-import { ITEMS, STATIONS } from '../../shared/tasks.js';
+import { ITEMS, PLANTS, STATIONS } from '../../shared/tasks.js';
 import { place } from '../../shared/rooms/index.js';
 import { pending } from '../../shared/features/promises.js';
 import { roleOf } from '../../shared/features/roles.js';
@@ -148,7 +148,7 @@ export default {
     const left = t.t / t.max, bar = t.prog > 0 ? [t.prog, '#56D6A0'] : left < 0.5 ? [left, left < 0.25 ? '#EF5350' : '#FFC857'] : null;
     const chat = t.st === 'there' && t.prog > 0 && CHAT[t.want], lesson = t.st === 'there' && t.want === 'school' && pupil(n, s), line = chat && chat[Math.min(2, Math.floor(t.prog * 3))];
     // en la mesa el globo es pequeño: grande, tapaba los platos
-    const icon = t.st === 'wait' ? '💬' : lesson ? `<small>${lesson}</small>` : line ? `<small>${line[n.id % line.length]}</small>` : t.want === 'kitchen' ? `<small>${NEED.kitchen}</small>` : t.want === 'workshop' ? ITEMS[t.order].icon : NEED[t.want];
+    const icon = t.st === 'wait' ? '💬' : lesson ? `<small>${lesson}</small>` : line ? `<small>${line[n.id % line.length]}</small>` : t.want === 'kitchen' ? `<small>${NEED.kitchen}${t.crave ? PLANTS[t.crave].icon : ''}</small>` : t.want === 'workshop' ? ITEMS[t.order].icon : NEED[t.want];
     return `${icon ? `<div class="bub">${icon}</div>` : ''}${bar ? `<div class="bar"><b style="width:${Math.round(bar[0] * 100)}%;background:${bar[1]}"></b></div>` : ''}`;
   },
 

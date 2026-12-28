@@ -3,6 +3,7 @@ import { STEP } from '../balance.js';
 import { bigCost } from '../religion.js';
 import { place, roomOf } from '../rooms/index.js';
 import { calm } from './temple.js';
+import { count } from './missions.js';
 
 export const TOOLS = { ...place('town', -8.2, -4.2), w: 1.6, d: 1.2 }; // el puesto; ya corta el paso en rooms/town.js
 const REACH = 1; // metros hasta el borde del puesto
@@ -16,10 +17,10 @@ export const UPGRADES = {
   altar: { tab: 'temple', after: 'pews', icon: '✨', name: 'Altar de lujo', price: 7, text: 'Rezar cunde un 50% más' },
   glass: { tab: 'temple', after: 'altar', icon: '🪟', name: 'Vidrieras', price: 9, text: 'La gente aguanta más esperando, en todas las zonas' },
   fridge: { tab: 'kitchen', icon: '🧊', name: 'Nevera', price: 5, text: 'Guarda picados, huevos y sopas' },
-  bigpot: { tab: 'kitchen', icon: '🫕', name: 'Olla grande', price: 7, text: '6 raciones por olla en vez de 4' },
+  bigpot: { tab: 'kitchen', icon: '🫕', name: 'Olla grande', price: 7, text: 'De cada olla salen la mitad más de raciones' },
   safepot: { tab: 'kitchen', icon: '🧯', name: 'Olla segura', price: 4, text: 'La comida tarda el doble en quemarse' },
-  amulet: { tab: 'workshop', fixed: true, icon: '📿', name: 'Banco de amuletos', price: 5, text: 'Fabricad amuletos: la gente también los pedirá' },
-  robe: { tab: 'workshop', fixed: true, icon: '👘', name: 'Telar', price: 9, text: 'Fabricad túnicas: la gente también las pedirá' },
+  amulet: { tab: 'workshop', fixed: true, icon: '📿', name: 'Banco de amuletos', price: 5, text: 'Convierte cualquier cosecha en un amuleto, para vender o para quien lo pida' },
+  robe: { tab: 'workshop', fixed: true, icon: '👘', name: 'Telar', price: 9, text: 'Convierte guindilla, calabaza o seta en una túnica: es lo que mejor pagan' },
   bag: { tab: 'all', icon: '🎒', name: 'Mochilas', price: 6, text: 'Cada uno lleva una segunda cosa: C o la rueda' },
   tray: { tab: 'all', icon: '🍽️', name: 'Bandeja', price: 7, text: 'Cada uno lleva 2 platos de una vez' },
 };
@@ -45,7 +46,7 @@ export default {
     if (!Object.hasOwn(UPGRADES, id) || owns(g, id) || needs(g, id) || !canBuy(p, g)) return;
     const cost = toolPrice(g, id);
     if (g.money < cost) { g.emit('nope', p); return; }
-    g.money -= cost; g.mod.upgrades.has.push(id);
+    g.money -= cost; g.mod.upgrades.has.push(id); count(g, 'buy');
     g.emit('done', TOOLS);
   },
 

@@ -4,12 +4,15 @@ import { CREED_POWER } from '../religion.js';
 import { STEP } from '../balance.js';
 import { place, room, roomOf } from '../rooms/index.js';
 import ages, { ageOf } from './ages.js';
-import { ITEMS } from '../tasks.js';
+import { ITEMS, PLANTS, plantOf } from '../tasks.js';
 import { owns } from './upgrades.js';
-import { isShut } from './zones.js';
+import { isLocked, isShut } from './zones.js';
 import { route } from './helpers.js';
 import { offer } from './promises.js';
 import { extraFaith, levelOf } from './roles.js';
+import { count } from './missions.js';
+import { isDry } from './garden.js';
+import { isBroken } from './repair.js';
 
 export const HOST = {
   first: 3, every: [16, 22, 16, 13, 11],  // segundos hasta la primera persona y entre una y otra, según los jugadores
@@ -20,6 +23,7 @@ export const HOST = {
   money: [1, 2],                          // lo que deja quien ya no cabe en el culto
   rush: [1, 0.92, 0.84, 0.77, 0.7],       // cada día llega gente más seguido
   hard: [0, 0.3, 0.55, 0.75, 0.9],        // parte de frases difíciles, cada día
+  crave: { chance: 0.7, faith: 4, money: 2 }, // antojos: cuántos piden una sopa concreta, de lo que tengáis plantado, y lo que dan de más
   order: 1.75,                            // en el taller pagan esto por el precio de la plaza
 };
 // easy: el día 1 solo salen estas; hard: se mezclan desde el día 2, y el último día salen casi siempre
@@ -110,7 +114,7 @@ const WRONG = {
 };
 // lo que se hace con Espacio junto a la persona, donde no hay sopa ni charla
 // (en el taller hay que llevar en la mano lo que pide: n.mod.temple.order)
-const JOBS = { garden: { time: 2.5, verb: () => 'enseñarle a cosechar' }, workshop: { time: 0.4, verb: (n) => `darle: ${ITEMS[n.mod.temple.order].name}` }, school: { time: 4, verb: () => 'dar catequesis a todos' } };
+const JOBS = { garden: { time: 2.5, verb: () => 'enseñarle a regar' }, workshop: { time: 0.4, verb: (n) => `darle: ${ITEMS[n.mod.temple.order].name}` }, school: { time: 4, verb: () => 'dar catequesis a todos' } };
 
 // lecciones de la catequesis: lo que pregunta quien da la clase, la fórmula de la pizarra ({yo} es el símbolo del grupo) y lo que contesta cada alumno.
 // En los textos vale todo lo de say(). Para añadir una lección, una línea más y ya sale
@@ -216,7 +220,7 @@ function leave(g, n, icon) { n.hungry = false; n.mod.temple.say = icon; go(g, n,
 function pay(g, n) { const [from, to] = HOST.money, v = from + Math.floor(g.rng() * (to - from + 1)); g.money += v; g.emit('coin', n, { v }); leave(g, n, '💰'); }
 /** Bien atendido: vuelve contento al templo. `p`: quién le ha atendido */
 function happy(g, n, p) {
-  n.hungry = false; n.mod.temple.by = p?.id ?? 0;
+  n.hungry = false; n.mod.temple.by = p?.id ?? 0; count(g, 'served');
   if (p && !isFull(g) && !g.mod.tutorial) offer(g, p, n); // con la persona aún delante, se le promete algo
   n.mod.temple.say = '😊';
   go(g, n, 'join', ALTAR);
@@ -235,17 +239,25 @@ function reached(g, n) {
   else if (t.dest !== t.want) { t.st = 'oops'; t.say = any(g, WRONG[t.dest]); t.oops = HOST.oops; t.tried.push(t.dest); }
   else {
     t.st = 'there'; t.prog = 0; patience(n, HOST.serve * (t.calm ? 2 : 1));
-    if (t.want === 'kitchen') n.hungry = true;
+    if (t.want === 'kitchen') { n.hungry = true; const k = craving(g); if (k) t.crave = k; }
   }
 }
-/** La mesa grande: quien está sentado coge su plato */
+/** Un antojo: algo que no sea nabo y que tengáis plantado; undefined = le vale cualquier sopa */
+function craving(g) {
+  const grown = [...new Set(g.stations.filter((q) => q.type === 'garden' && !isLocked(q, g) && !isBroken(q)).map(plantOf))].filter((k) => PLANTS[k] && k !== 'turnip');
+  return grown.length && !g.mod.tutorial && g.rng() < HOST.crave.chance ? any(g, grown) : undefined;
+}
+/** ¿Es esa sopa la que se le ha antojado? */
+const likes = (n, k) => !!n.mod.temple.crave && !!ITEMS[k]?.powers?.[n.mod.temple.crave];
+/** La mesa grande: quien está sentado coge su plato; si hay algo de su antojo, eso primero */
 function table(g) {
   const st = g.stations.find((q) => q.type === 'table'), dishes = st.mod.dishes ??= [];
   if (!dishes.length) return;
-  const n = mine(g).filter((q) => q.hungry).sort((a, b) => a.mod.temple.t - b.mod.temple.t)[0];
+  const all = mine(g).filter((q) => q.hungry).sort((a, b) => a.mod.temple.t - b.mod.temple.t);
+  const n = all.find((q) => dishes.some((d) => likes(q, d.k))) ?? all[0];
   if (!n) return;
-  const { by } = dishes.shift(); // fuera del find: si no, gasta un plato por jugador
-  g.feed(n, g.players.find((p) => p.id === by));
+  const [{ by, k }] = dishes.splice(Math.max(0, dishes.findIndex((d) => likes(n, d.k))), 1); // fuera del find: si no, gasta un plato por jugador
+  g.feed(n, g.players.find((p) => p.id === by), k);
 }
 
 const clear = (g) => { g.npcs = g.npcs.filter((n) => !n.mod.temple); g.mod.temple = { next: HOST.first, extra: 0, lesson: g.mod.temple?.lesson ?? 0 }; }; // lesson: la última de LESSONS que se ha dado
@@ -303,13 +315,18 @@ export default {
       const t = n.mod.temple;
       if ((t.prog += rate / JOBS[want].time) < 1) continue;
       g.addFaith(HOST.faith, n, p);
-      if (want === 'garden') { g.spawn('turnip', n.x + 0.8, n.z); g.spawn('turnip', n.x - 0.8, n.z); } // arranca lo que pilla
+      if (want === 'garden') for (const st of g.stations) if (isDry(st) && !isLocked(st, g)) { st.mod.wet = true; g.emit('put', st); } // riega lo que esté seco: ayuda, pero no regala la cosecha
+      if (want === 'school') count(g, 'school');
       if (want === 'workshop') { const v = orderPrice(t.order); p.held = null; g.money += v; g.emit('coin', n, { v }); g.addFaith(ITEMS[t.order].price / 2, n, p); } // cuanto más vale, más fe
       happy(g, n, p);
     }
   },
 
-  fed(p, n, g) { if (n.mod.temple?.st === 'there') happy(g, n, p); },
+  fed(p, n, g, k) {
+    if (n.mod.temple?.st !== 'there') return;
+    if (likes(n, k)) { g.addFaith(HOST.crave.faith, n, p); g.money += HOST.crave.money; g.emit('coin', n, { v: HOST.crave.money }); count(g, 'crave'); }
+    happy(g, n, p);
+  },
 };
 /** Rezar calma a quien espera: les devuelve paciencia */
 export const calm = (s, v) => { for (const n of waiting(s)) { const t = n.mod.temple; t.t = Math.min(t.max, t.t + v); } };

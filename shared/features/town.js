@@ -4,13 +4,15 @@ import { STEP } from '../balance.js';
 import { ITEMS } from '../tasks.js';
 import { SOLIDS, place, roomOf } from '../rooms/index.js';
 
+/** Lo que pagan por la primera, la segunda... de cada cosa en un día; luego no quieren más. Con 3 o 4 jugadores, dos de cada */
+export const DEMAND = [1, 0.7, 0.4];
 export const TOWN = { time: 0.6, neighbours: 5, walk: 1.6, rest: [1, 5] }; // segundos de Espacio, vecinos, su velocidad y cuánto se paran
 export const STALLS = {
   sell: { ...place('town', -3, -4.2), w: 2.4, d: 1.2 },
   buy: { ...place('town', 3, -4.2), w: 2.4, d: 1.2 },
 };
-/** Lo que paga hoy la tienda; 0 = no lo compra */
-export const priceOf = (k, s) => Math.round((ITEMS[k]?.price ?? 0) * (s.mod.market ?? 1));
+/** Lo que paga ahora la tienda; 0 = no lo compra, o hoy ya no quiere más */
+export const priceOf = (k, s) => { const v = (ITEMS[k]?.price ?? 0) * (DEMAND[Math.floor((s.mod.sold?.[k] ?? 0) / (s.players.length > 2 ? 2 : 1))] ?? 0); return v && Math.max(1, Math.round(v * (s.mod.market ?? 1))); };
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b', '#5f7fa8'];
 const WALLS = SOLIDS.filter((b) => roomOf(b).id === 'town');
 
@@ -50,6 +52,9 @@ function stroll(g, n) {
 }
 
 export default {
+  // mod.sold: { cosa: cuántas han comprado hoy }
+  start(g) { g.mod.sold = {}; },
+  dawn(g) { g.mod.sold = {}; },
   // mod.town del jugador: { at: tienda en la que está, prog: de 0 a 1 }
   player(p) { p.mod.town = { at: '', prog: 0 }; },
 
@@ -73,6 +78,8 @@ export default {
     if ((m.prog += rate / TOWN.time) < 1) return;
     m.prog = 0;
     const v = priceOf(p.held, g);
+    if (!v) return; // la última la acaba de vender otro
+    g.mod.sold[p.held] = (g.mod.sold[p.held] ?? 0) + 1;
     g.money += v; p.held = null; g.emit('coin', o, { v });
   },
 };

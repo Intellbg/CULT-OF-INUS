@@ -1,6 +1,7 @@
 // Tareas manuales: coger, dejar, trabajar, cocinar. Archivo de B.
 import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, isBroken, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { extraCrop } from '../../shared/features/roles.js';
+import { count } from '../../shared/features/missions.js';
 import { cleaning } from './cleaning.js';
 
 export const tasks = {
@@ -10,7 +11,7 @@ export const tasks = {
     const t = useTarget(p, this);
     if (p.held) {
       if (t?.kind === 'station') { if (this.put(t.o, p.held, p)) this.spend(p); }
-      else if (t?.kind === 'person') { this.feed(t.o, p); this.spend(p); }
+      else if (t?.kind === 'person') { this.feed(t.o, p, p.held); this.spend(p); }
       // junto a una estación que no lo admite no se suelta: evita tirar cosas sin querer. La regadera sí: siempre se acaba al lado de una parcela
       else if (p.held !== 'can' && this.stations.some((s) => edgeDist(s, p) < 0.7 && (s.x - p.x) * Math.sin(p.a) + (s.z - p.z) * Math.cos(p.a) > 0)) this.emit('nope', p);
       else { const k = p.held; this.spend(p); this.land(this.spawn(k, p.x + Math.sin(p.a) * 0.7, p.z + Math.cos(p.a) * 0.7)); }
@@ -29,7 +30,7 @@ export const tasks = {
 
   put(st, k, p) {
     if (!accepts(st, k) || isLocked(st, this) || isBroken(st)) return false;
-    if (st.type === 'altar') st.n++;
+    if (st.type === 'altar') { st.n++; count(this, 'candles'); }
     else if (st.type === 'table') (st.mod.dishes ??= []).push({ k, by: p?.id });
     else if (st.type === 'garden') {
       if (plantOf(st) && st.grow <= 0) this.spawn(plantOf(st), st.x, st.z + st.d / 2 + 0.4); // lo que ya estaba listo no se pierde
@@ -53,10 +54,10 @@ export const tasks = {
     return k;
   },
 
-  /** Da de comer a alguien con hambre. `p` es quien le ha dado el plato, si sigue en la partida */
-  feed(f, p) {
-    f.hungry = false; this.stats.meals++;
-    this.addFaith(BAL.mealFaith, f, p); run('fed', p, f, this);
+  /** Da de comer a alguien con hambre. `p` es quien le ha dado el plato, si sigue en la partida; `k`, qué plato */
+  feed(f, p, k) {
+    f.hungry = false; this.stats.meals++; count(this, 'meals');
+    this.addFaith(BAL.mealFaith, f, p); run('fed', p, f, this, k);
     // delante; si ahí hay un mueble, detrás: encima de la mesa nadie la alcanza
     const x = f.x + this.rng() - 0.5, back = this.stations.some((s) => edgeDist(s, { x, z: f.z - 1.3 }) < 0.4);
     this.spawn('coin', x, f.z + (back ? 0.8 : -1.3));
@@ -80,8 +81,8 @@ export const tasks = {
         if (st.prog < 1) continue;
         st.prog = 0; this.emit('done', st);
         if (st.type !== 'garden') { st.item = cutOf(st.item) ?? rec.out; continue; }
-        const id = plantOf(st), { gives, again } = PLANTS[id];
-        this.plant(st, again ? id : null);
+        const id = plantOf(st), { gives } = PLANTS[id];
+        this.plant(st, id); count(this, 'harvest'); if (id !== 'turnip') count(this, 'exotic'); // se replanta sola: solo hay que volver a regar
         // uno a la mano, si está libre; el resto, al suelo
         for (let i = 0; i < gives + extraCrop(p); i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
       }
@@ -97,7 +98,8 @@ export const tasks = {
       const cooking = !isMeal(st.item);
       st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
-      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? Math.round(BAL.potServings * mult('servings', st, this)) : 0;
+      const parts = st.mod.second ? 2 : 1;
+      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? Math.round(BAL.potServings * parts * mult('servings', st, this)) : 0;
       this.emit(cooking ? 'done' : 'burnt', st);
     }
   },

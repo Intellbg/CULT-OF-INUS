@@ -16,6 +16,7 @@ import { creedLines, founded } from '/shared/religion.js';
 import { pathHtml, rankHtml, rankOf } from './progress.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
+import { MISSIONS, allMoney } from '/shared/features/missions.js';
 import { lightAt, nightInfo, progress, todo, voters } from './day.js';
 
 const $ = (q) => document.querySelector(q);
@@ -165,6 +166,7 @@ function onEvent(e) {
     case 'done': case 'put': burst(e.x, e.z, '#56D6A0', 6, 1.1); break;
     case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
     case 'guide': toast('¡Bien hecho!', 1200); break;
+    case 'mission': toast(e.all ? `🎯 ¡Los tres encargos! +${e.v} fe, +${allMoney(snap)} $ y menos duda` : `🎯 ${MISSIONS[e.id].text(e.need)}: ¡hecho! +${e.v} fe`, 3500); break;
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
     case 'ritual': toast(say(`${symbolOf(snap).icon} «${symbolOf(snap).sound}» {Dios} os escucha`, snap)); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
@@ -264,7 +266,7 @@ function rank(s) {
 }
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
-  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
+  if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['missions', 'doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
   if (bookTab !== null) book();
   if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me, link); }
   setHTML($('#guide'), VIEWS.tutorial.panel(s)); $('#skip').style.display = s.phase === 'play' && s.mod.tutorial ? '' : 'none';
@@ -274,7 +276,7 @@ function hud() {
   const t = $('#time'); t.textContent = s.mod.tutorial ? '∞' : `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
   $('#part').textContent = s.mod.tutorial ? '🎓 Ensayo: sin reloj' : part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
-  $('#todo').textContent = part && !s.mod.tutorial ? todo(s) : ''; track(s); rank(s); night(s);
+  $('#todo').textContent = part && !s.mod.tutorial && (s.part !== 'work' || s.day === 1 && s.stations.some((q) => q.mod.broken !== undefined)) ? todo(s) : ''; track(s); rank(s); night(s);
   $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${s.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}${s.part === 'dawn' ? `<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small>` : ''}</div>`; }).join(''));
@@ -318,10 +320,10 @@ const BOOK = {
     ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Árbol de mejoras'], ['Tab', 'Cambiar de rama o pestaña'],
     ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
   ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo</p>`],
-  how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado una religión. Aguantad ${BAL.dayGoals.length} días y llegad cada noche a la fe que se pide: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
+  how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado un dios. <b>Tenéis ${BAL.dayGoals.length} días para juntar ${BAL.dayGoals.at(-1)} de fe: así existirá de verdad.</b></p><p>Cada día hay tres <b>encargos</b> 🎯, a la izquierda, que dan mucha fe, y una meta para la noche: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
     <h3>Cada día</h3><ul><li>${PARTS.dawn.icon} <b>Amanecer:</b> elegid un rol y repartíos el trabajo.</li><li>${PARTS.work.icon} <b>Jornada:</b> aquí se hace casi todo.</li><li>${PARTS.ritual.icon} <b>Ritual:</b> todos juntos ante la estatua. Con velas da más fe.</li><li>${PARTS.night.icon} <b>Noche:</b> votad un dogma, que se queda para siempre.</li></ul>
     <h3>Cómo se gana fe</h3><ul><li>💬 Llega gente a 🙏 Rezo. Por lo que dice, adivinad qué quiere y mandadla a su zona.</li><li>🤝 Que alguien la atienda allí. Si sale contenta, se une al culto.</li><li>🙏 Rezad ante la estatua: sube la fe de los fieles y calma a quien espera.</li></ul>
-    <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y recoged nabos.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Haced velas y lo que os pidan.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li></ul>`],
+    <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y cosechad. La cosecha es sopa, amuletos y dinero.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Velas con cera; amuletos y túnicas con lo del huerto.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li></ul>`],
 };
 /** Volumen de la música de fondo, solo para quien lo cambia */
 function tune() { const n = musicLevel(); return `<div class="tune">🎵 Música <button data-do="quieter" title="Bajar">−</button> <b>${n ? `${n}/${MAX}` : 'No'}</b> <button data-do="louder" title="Subir">+</button></div>`; }

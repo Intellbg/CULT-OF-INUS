@@ -209,3 +209,10 @@ A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQU
 3. Con Puertas abiertas hay una segunda fila de fieles, detrás de la primera. Mira si los bocadillos se tapan.
 4. `s.vote.by` ya dice qué ha votado cada jugador: `{ id: 0 o 1 }`.
 5. La barra de limpiar ya puede usar `prog`.
+
+## 2026-12-28 · A22: objetivo, huerto y taller
+
+- **Encargos del día:** `shared/features/missions.js`. Si tu novedad hace algo que pueda ser un encargo, avisa con `count(g, 'nombre')`.
+- **C:** he cambiado `shared/tasks.js` y `server/systems/tasks.js` (las plantas se replantan solas, la verdura tiene precio, dos ingredientes dan el doble de raciones) y el taller, que ahora gasta una cosecha.
+- **B:** en `temple` hay antojos (`n.mod.temple.crave`) y quien va al huerto riega en vez de dar nabos. La plaza paga cada vez menos por lo mismo (`g.mod.sold`).
+- El bosque con bichos está en `DISENO.md`, en «Expediciones». Es una propuesta: no lo empecéis todavía.

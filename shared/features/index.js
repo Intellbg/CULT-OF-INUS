@@ -35,7 +35,7 @@
 // Textos con la religión del grupo: say('{Dios} os mira', g), de '../religion.js'. Nunca escribas «la Rana».
 // Zonas del mapa: roomOf(o).id dice dónde está algo y place('town', x, z) da una posición (../rooms/index.js).
 // Gente que no es fiel ni visitante: g.addNpc({ x, z, color }) la crea y la pantalla la dibuja y la lleva andando
-//   si cambias su x y su z. Con n.hungry = true acepta comida; al dársela se llama a fed(p, n, g). Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
+//   si cambias su x y su z. Con n.hungry = true acepta comida; al dársela se llama a fed(p, n, g, plato). Lo tuyo, en n.mod. Para quitarla, sácala de g.npcs. Se vacía en cada partida.
 // Movimiento, tras cada paso:
 //   move(p, inp, s)   cambia solo p.mod
 // Ojo: speed, move y targets se ejecutan también en el navegador. Usa solo p, inp y s (laws, items, followers, mod...), sin azar.
@@ -70,8 +70,9 @@ import roles from './roles.js';
 import upgrades from './upgrades.js';
 import creed from './creed.js';
 import tutorial from './tutorial.js';
+import missions from './missions.js';
 
-export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news, creed, tutorial };
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news, creed, tutorial, missions };
 export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
