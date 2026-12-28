@@ -1,5 +1,6 @@
 // El anfitrión: reglas. La gente entra con una pregunta, un jugador adivina qué quiere y la manda a una zona.
 // Si acierta y la atienden allí, vuelve al templo y se une. Si falla, protesta y vuelve a la entrada: solo se pierde tiempo.
+import { CREED_POWER } from '../religion.js';
 import { STEP } from '../balance.js';
 import { place, room, roomOf } from '../rooms/index.js';
 import ages, { ageOf } from './ages.js';
@@ -203,8 +204,8 @@ function queueUp(g, n) {
   t.spot = Math.max(0, QUEUE.findIndex((_, i) => !used.includes(i)));
   go(g, n, 'come', QUEUE[t.spot]);
 }
-function arrive(g) {
-  const n = g.addNpc({ ...DOOR, color: any(g, COLORS) }), want = any(g, LIKELY.filter((id) => id !== 'workshop' || shopOpen(g))), { easy, hard } = WANTS[want];
+function arrive(g, only = '') {
+  const n = g.addNpc({ ...DOOR, color: any(g, COLORS) }), want = only || any(g, LIKELY.filter((id) => id !== 'workshop' || shopOpen(g))), { easy, hard } = WANTS[want];
   ages.visitor(n, g);
   const line = any(g, g.rng() < HOST.hard[Math.min(HOST.hard.length, g.day) - 1] ? hard : easy);
   n.mod.temple = { st: 'come', want, line, tried: [], dest: '', seat: 0, spot: 0, t: 0, max: 1, prog: 0, say: '', by: 0, path: [], leg: '', to: null };
@@ -216,7 +217,7 @@ function pay(g, n) { const [from, to] = HOST.money, v = from + Math.floor(g.rng(
 /** Bien atendido: vuelve contento al templo. `p`: quién le ha atendido */
 function happy(g, n, p) {
   n.hungry = false; n.mod.temple.by = p?.id ?? 0;
-  if (p && !isFull(g)) offer(g, p, n); // con la persona aún delante, se le promete algo
+  if (p && !isFull(g) && !g.mod.tutorial) offer(g, p, n); // con la persona aún delante, se le promete algo
   n.mod.temple.say = '😊';
   go(g, n, 'join', ALTAR);
 }
@@ -257,8 +258,9 @@ export default {
 
   // extra: turistas que faltan por llegar (events.js)
   tick(g) {
-    const m = g.mod.temple;
-    if ((m.next -= STEP) <= 0) {
+    const m = g.mod.temple, lesson = g.mod.tutorial;
+    if (lesson) { if (lesson.guest && !mine(g).length && !g.stats.converts) arrive(g, 'kitchen'); } // en el ensayo, una sola persona y con hambre
+    else if ((m.next -= STEP) <= 0) {
       if (inQueue(g).length < HOST.queue && mine(g).length < HOST.max) {
         m.next = m.extra > 0 ? 1.5 : (HOST.every[g.players.length] ?? 16) * (HOST.rush[g.day - 1] ?? 0.65) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
         if (m.extra > 0) m.extra--;
@@ -266,7 +268,7 @@ export default {
       } else m.next = 1;
     }
     table(g);
-    const rate = STEP * (g.has('open') ? 1.6 : 1) * (g.has('nowork') ? 0.5 : 1);
+    const rate = lesson ? 0 : STEP * (g.religion.teach === 'door' ? CREED_POWER.wait : 1) * (g.has('open') ? 1.6 : 1) * (g.has('nowork') ? 0.5 : 1);
     for (const n of mine(g)) {
       const t = n.mod.temple;
       if (t.st === 'oops') { if ((t.oops -= STEP) <= 0) { t.say = '🙄'; patience(n, HOST.wait * 0.7); queueUp(g, n); } continue; }

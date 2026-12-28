@@ -7,7 +7,7 @@ export const days = {
     this.day = n; this.items = [];
     if (n === 1) for (let i = 0; i < BAL.startStains; i++) this.addStain(); // el templo empieza hecho un asco
     for (const p of this.players) this.place(p);
-    this.goPart('dawn');
+    this.goPart(this.mod.tutorial ? 'work' : 'dawn'); // el ensayo va antes del primer amanecer
   },
 
   goPart(part) {
@@ -32,7 +32,7 @@ export const days = {
   },
 
   dayTick() {
-    this.time = Math.max(0, this.time - STEP);
+    if (!this.mod.tutorial) this.time = Math.max(0, this.time - STEP);
     if (this.part === 'work') { this.community(); run('tick', this); }
     if (!this.live) return; // una novedad puede terminar la partida
     if (this.part === 'ritual') this.ritualTick();

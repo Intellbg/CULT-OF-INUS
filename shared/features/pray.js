@@ -13,7 +13,7 @@ export default {
 
   // solo si a alguien le hace falta: si no, Espacio no hace nada
   targets(p, s) {
-    if (s.phase !== 'play' || !(nervous(s) || s.followers.some((f) => f.zeal < PRAYER.enough))) return [];
+    if (s.phase !== 'play' || !(s.mod.tutorial || nervous(s) || s.followers.some((f) => f.zeal < PRAYER.enough))) return [];
     return [{ x: ALTAR.x, z: ALTAR.z, w: ALTAR.w, d: ALTAR.d, feature: 'pray', id: 'pray', verb: 'rezar: anima a los fieles y calma a quien espera' }];
   },
 

@@ -2,6 +2,13 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-28 · Empezar la partida: fundar la religión y ensayo
+
+- **Fundar:** pasos y opciones en `CREED` y `FOUNDING`, en `shared/religion.js`. Las ventajas, en `features/creed.js`; la pantalla, en `public/founding.js` (antes `public/religion.js`).
+- **Ensayo:** los pasos son `STEPS`, en `shared/features/tutorial.js`: texto, adónde señala la flecha y cuándo está hecho. Mientras dura existe `g.mod.tutorial`. **Si cambiáis cómo funciona algo de esos pasos, revisad su texto.**
+- **Ganchos nuevos:** `lose` (fe que cuesta perder un fiel) y `coins` (monedas de los fieles).
+- `TAREAS.md` dejaba el primer día guiado para más tarde. Se ha pedido ahora y ya está hecho.
+
 ## 2026-12-28 · Menús nuevos, a juego con el aspecto de C
 
 - **C: el aspecto nuevo es una pasada.** Pasan las pruebas y se queda. Los menús van ahora a juego: piedra oscura, oro y cristal.

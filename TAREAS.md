@@ -37,7 +37,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **C24. Menú de inicio** *Prueba: ábrelo y ciérralo en plena partida.*
 
 ## Después 💤
-Dificultad, primer día guiado y tamaño del mapa: se deciden **después** de jugar.
+Dificultad y tamaño del mapa: se deciden **después** de jugar.
 
 ## Cuándo parar
 Con estas hechas, jugad los 5 días juntos. ¿Se entiende qué hacer el primer minuto? ¿Aprietan los últimos días? ¿Llega el dinero?

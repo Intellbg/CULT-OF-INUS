@@ -56,7 +56,7 @@ export const faith = {
     this.addFaith((this.followers.reduce((n, f) => n + mult('faith', f, this), 0) * BAL.passiveFaith * (this.cleanMult?.() ?? 1) + (this.has('norun') ? LAW.noRunFaith : 0)) * STEP);
 
     // de vez en cuando, a un fiel se le cae una moneda
-    if ((this.coinT -= STEP * (0.5 + this.followers.length / 6)) <= 0) {
+    if ((this.coinT -= STEP * (0.5 + this.followers.length / 6) * mult('coins', this)) <= 0) {
       this.coinT = BAL.coinEvery;
       const f = this.followers[Math.floor(this.rng() * this.followers.length)];
       if (f && this.items.filter((i) => i.k === 'coin' && roomOf(i).id === 'temple').length < BAL.coinsMax) this.spawn('coin', f.x + this.rng() - 0.5, f.z + 0.7);
@@ -68,7 +68,7 @@ export const faith = {
       f.zeal -= rate * mult('fade', f, this) * STEP;
       if (f.zeal > 0) continue;
       this.followers = this.followers.filter((q) => q !== f); this.stats.lost++;
-      this.addFaith(BAL.leaveFaith * (this.has('open') ? LAW.openLeave : 1), f); this.emit('leave', f, { n: f.name });
+      this.addFaith(BAL.leaveFaith * (this.has('open') ? LAW.openLeave : 1) * mult('lose', f, this), f); this.emit('leave', f, { n: f.name });
     }
   },
 };

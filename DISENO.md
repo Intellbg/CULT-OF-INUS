@@ -261,6 +261,16 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Equilibrio** (A19) ✅. Medido con bots torpes, que se paran y se equivocan: cuatro jugadores lo compraban todo el día 2 y uno solo no compraba nada. Ahora mejoras y zonas cuestan más cuantos más seáis (`priceByPlayers`), las propinas bajan a 1-2 $, los pedidos del taller pagan un 75% más que la plaza y cada compra encarece las demás un 20%. Metas de fe: 50, 120, 200, 275 y 350. Jornadas: 240, 220, 200, 180 y 165 s. **Falta comprobarlo con personas.**
 
+**Fundar la religión** (A21) ✅. Antes de jugar, entre todos y un paso por pantalla: nombre y símbolo, en qué creéis (los 3 modos), cómo empezó todo, cómo se enseña y qué hay después de la muerte. Gana lo más votado; con empate, a suertes. Quien no contesta no bloquea: a los 25 s se cierra. Al final sale vuestro credo. «Todo al azar» se lo salta.
+
+| Pregunta | Opciones y ventaja |
+|---|---|
+| ¿Cómo empezó todo? | Cayó del cielo: 10 de fe · Estaba en un cajón: 6 $ · Alguien lo soñó: un fiel |
+| ¿Cómo la enseñáis? | Cantando: rezar cunde un 20% más · Dando de comer: una ración más por olla · Puerta a puerta: la gente espera un 25% más |
+| ¿Qué hay después de la muerte? | Fiesta sin fin: la fe baja un 25% más despacio · Vuelves siendo gallina: perder un fiel cuesta la mitad · Ni idea, pero hay merienda: más monedas |
+
+**Ensayo** (A21) ✅. Tutorial jugable antes del día 1, sin reloj: 12 pasos con flecha, desde moverse hasta conseguir el primer fiel y rezar. Basta con que uno cumpla cada paso. Lo ganado y lo arreglado se conserva. Sale en la primera partida; se puede quitar en la sala o saltar.
+
 **Árbol de mejoras** (A20) ✅. Sustituye a la ventana de compras. Se abre con la T: cinco ramas a la vez (Rezo, Cocina, Huerto, Taller y Equipo), con medallones que se encienden al comprarlos. Abajo, la elegida: qué mejora, cuánto cuesta y cuánto falta. Se sigue comprando solo en la plaza.
 
 **Nivel y rango del culto** (A20) ✅. Cada meta de fe alcanzada sube un nivel, de «Rumor de barrio» a «Leyenda viva». Sale en la barra de fe, de noche con el camino de los 5 días y al final. **Solo se ve:** no da ventajas.

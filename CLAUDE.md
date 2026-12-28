@@ -37,6 +37,7 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.
 - `shared/features/repair.js`: lo roto lleva `st.mod.broken`. `DOORS`, en `zones.js`: zonas enteras con llave.
 - La gente nueva entra por el anfitrión, `shared/features/temple.js`: `n.mod.temple.st` dice en qué paso va cada persona, y ella sola cruza de una zona a otra. Se crea con `this.addNpc(...)`.
+- La sala funda la religión por pasos (`FOUNDING`) y el ensayo (`features/tutorial.js`) va antes del día 1. Solo con `g.guided`, que pone `server/index.js`: las pruebas empiezan directas.
 
 ## Mapa (`shared/rooms/`)
 - Cinco zonas, cada una con su `size`, separadas `GAP` metros en el mismo mundo. No hay campo «zona»: la dice la posición, con `roomOf(o)`; sus medidas son `hx` y `hz`. El templo es la zona del (0, 0) y `MAP` son sus medidas: asientos, visitantes y manchas usan sus coordenadas.

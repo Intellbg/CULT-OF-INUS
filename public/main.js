@@ -11,7 +11,8 @@ import { VIEWS, view, html, boxes, boxesOf } from './features/index.js';
 import { MAX, musicLevel, setMusic } from './music.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
 import { openShop } from './features/upgrades.js';
-import { religionCard } from './religion.js';
+import { foundingCard } from './founding.js';
+import { creedLines, founded } from '/shared/religion.js';
 import { pathHtml, rankHtml, rankOf } from './progress.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
@@ -163,10 +164,11 @@ function onEvent(e) {
     case 'poof': burst(e.x, e.z, '#c9b8dd', 10); break;
     case 'done': case 'put': burst(e.x, e.z, '#56D6A0', 6, 1.1); break;
     case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
+    case 'guide': toast('¡Bien hecho!', 1200); break;
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
     case 'ritual': toast(say(`${symbolOf(snap).icon} «${symbolOf(snap).sound}» {Dios} os escucha`, snap)); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
-    case 'part': lastVote = null; if (e.part === 'night') { resultUntil = performance.now() + 7000; lawUntil = 0; } if (PART_TOAST[e.part]) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
+    case 'part': lastVote = null; if (e.part === 'night') { resultUntil = performance.now() + 7000; lawUntil = 0; } if (PART_TOAST[e.part] && !snap?.mod.tutorial) toast(PART_TOAST[e.part], 4000); else $('#toast').style.opacity = 0; break; // la noche tiene su pantalla
     case 'law': flash = 1; lawUntil = performance.now() + 5000; lastVote = e.by && e.opts ? e : null; break;
   }
 }
@@ -196,7 +198,7 @@ function burst(x, z, c, n, y = 0.6) {
 }
 
 // ---------- interfaz ----------
-const card = religionCard((m) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'r', ...m })); });
+const card = foundingCard((m) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'r', ...m })); }, () => actions.push('start'));
 initMenu((a) => actions.push(a));
 // de noche, el menú va dentro de su pantalla
 function placeMenu(s) {
@@ -264,39 +266,35 @@ function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
   if (bookTab !== null) book();
-  if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me); }
+  if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me, link); }
+  setHTML($('#guide'), VIEWS.tutorial.panel(s)); $('#skip').style.display = s.phase === 'play' && s.mod.tutorial ? '' : 'none';
   $('#info').classList.toggle('open', infoOpen); setHTML($('#info'), VIEWS.info.panel(s, mine && sim, infoOpen));
   $('#fn').textContent = `${symbolOf(s).icon} ${s.religion.name}`;
   $('#fv').textContent = Math.floor(s.faith); $('#fg').textContent = s.goal; $('#fb b').style.width = `${Math.min(100, s.faith / s.goal * 100)}%`;
-  const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
+  const t = $('#time'); t.textContent = s.mod.tutorial ? '∞' : `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
-  $('#part').textContent = part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
-  $('#todo').textContent = part ? todo(s) : ''; track(s); rank(s); night(s);
+  $('#part').textContent = s.mod.tutorial ? '🎓 Ensayo: sin reloj' : part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
+  $('#todo').textContent = part && !s.mod.tutorial ? todo(s) : ''; track(s); rank(s); night(s);
   $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${s.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}${s.part === 'dawn' ? `<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small>` : ''}</div>`; }).join(''));
-  const key = s.phase + link + s.players.length;
+  const key = s.phase + (s.phase === 'lobby' ? founded(s.religion) : link + s.players.length);
   if (key === panelKey) return;
   panelKey = key;
   const p = $('#panel'), c = p.firstElementChild;
   p.style.display = s.phase === 'play' ? 'none' : 'grid';
-  p.className = s.phase === 'lobby' ? 'side' : '';
+  p.className = s.phase !== 'lobby' ? '' : founded(s.religion) ? 'side' : 'found';
   if (s.phase === 'lobby') {
-    c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
-    <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
-    <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br><kbd>H</kbd> todos los controles y cómo se juega</p>
-    <p>Aguantad <b>${s.days} días</b>. Cada noche se pide más fe:</p>${pathHtml(s)}`;
-    c.insertBefore(card.box, c.children[2]);
+    c.replaceChildren(card.box);
   } else if (s.phase !== 'play') {
     c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${rankHtml(s)}${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
   }
   $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
   $('#lobby')?.addEventListener('click', (e) => { e.target.blur(); actions.push('lobby'); });
-  $('#copy')?.addEventListener('click', (e) => { navigator.clipboard.writeText(link).then(() => { e.target.textContent = '¡Copiado!'; }, () => { e.target.textContent = link; }); e.target.blur(); });
 }
 {
   const p = $('#panel').firstElementChild;
-  p.innerHTML = '<h1>CULT INC.</h1><p>Fake it until God exists</p><form><input maxlength="12" placeholder="Tu nombre" autofocus><br><button class="go">Fundar religión</button></form>';
+  p.innerHTML = '<h1>CULT INC.</h1><p>Fake it until God exists</p><form><input maxlength="12" placeholder="Tu nombre" autofocus><br><button class="go">Entrar</button></form>';
   const inp = p.querySelector('input');
   try { inp.value = localStorage.cultName || ''; } catch { /* sin almacenamiento */ }
   p.querySelector('form').onsubmit = (e) => { e.preventDefault(); try { localStorage.cultName = inp.value; } catch { /* idem */ } p.innerHTML = '<h1>Conectando...</h1>'; connect(inp.value); };
@@ -312,6 +310,7 @@ const BOOK = {
     const playing = snap.phase === 'play', state = playing ? `Día ${snap.day} de ${snap.days} · ${PARTS[snap.part].icon} ${PARTS[snap.part].name}` : snap.phase === 'lobby' ? 'Sala de práctica' : 'La partida ha terminado';
     return `<div class="play"><p>${state}</p><p>${snap.players.map((p) => `<span style="color:${COLORS[p.slot]}">● ${esc(p.name)}</span>`).join(' &nbsp; ')} &nbsp; <small>${snap.players.length}/4</small></p>
     ${go('close', playing ? 'Seguir jugando' : snap.phase === 'lobby' ? 'Seguir practicando' : 'Volver')}${playing ? '' : go('start', snap.phase === 'lobby' ? 'Empezar partida' : 'Otra partida')}${link ? go('copy', 'Copiar enlace para invitar') : ''}
+    ${creedLines(snap).map((o) => `<small>${o.icon} ${esc(o.line)}</small>`).join('')}
     ${tune()}${playing ? '<small>La partida sigue mientras lees esto</small>' : ''}</div>`;
   }],
   keys: ['🎮 Controles', () => `<div class="ctl">${[
@@ -337,6 +336,7 @@ function openBook(tab) {
   if (tab === null) return;
   keys.clear(); mouseWork = false; book(); $('#book .page').scrollTop = 0;
 }
+$('#skip').addEventListener('click', (e) => { e.currentTarget.blur(); actions.push('tutorial:skip'); });
 $('#bookbtn').addEventListener('click', (e) => { e.currentTarget.blur(); openBook('play'); });
 $('#book').addEventListener('click', (e) => {
   const b = e.target.closest('button');

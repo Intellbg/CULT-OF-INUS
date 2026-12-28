@@ -1,6 +1,6 @@
 // Simulación autoritativa: estado y orden de cada tick. Las reglas están en systems/. Archivo de A.
 // No sabe nada de la red: recibe entradas y expone estado.
-import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf, place as at } from '../shared/config.js';
+import { STEP, BAL, PARTS, STATIONS, MAX_PLAYERS, stepPlayer, run, BY_NAME, isMeal, newReligion, symbolOf, ballot, stepOf, founded, place as at } from '../shared/config.js';
 import { religion } from './systems/religion.js';
 import { ritual } from './systems/ritual.js';
 import { days } from './systems/days.js';
@@ -65,7 +65,7 @@ export class Game {
     if (p.held) this.spawn(p.held, p.x, p.z);
     this.players = this.players.filter((q) => q !== p);
     if (this.vote) delete this.vote.by[id];
-    delete this.religion.by[id];
+    for (const by of Object.values(this.religion.by)) delete by[id];
     if (!this.players.length) { this.religion = newReligion(this.rng); this.reset('lobby'); }
   }
 
@@ -80,19 +80,20 @@ export class Game {
     else if (a === 'throw') this.throwItem(p);
     else if (a === 'emote') this.emit('emote', p, { id: p.id, e: [...EMOTES, symbolOf(this).icon][Math.floor(this.rng() * (EMOTES.length + 1))] });
     else if (a?.includes(':')) { const [name, id] = a.split(':'); if (this.live && Object.hasOwn(BY_NAME, name)) BY_NAME[name].pick?.(p, id, this); }
-    else if (a === 'lobby') { if (!this.live) this.reset('lobby'); }
+    else if (a === 'lobby') { if (!this.live) { this.reset('lobby'); this.refound(); } }
     else if (['v0', 'v1', 'v2'].includes(a)) {
       const n = Number(a[1]);
+      if (this.phase === 'lobby') { this.found(p, { vote: Object.keys(ballot(stepOf(this.religion)) ?? {})[n] }); return; }
       if (!this.vote) run('choose', p, n, this); else if (n < 2) this.vote.by[p.id] = n;
     }
     else if (a?.startsWith('dev-')) this.cheat(a);
-    else if (a === 'start') { if (!this.live) this.start(); else if (PARTS[this.part].skip) p.ready = true; }
+    else if (a === 'start') { if (this.phase === 'lobby' && this.guided && !founded(this.religion)) this.found(p, { ready: true }); else if (!this.live) this.start(); else if (PARTS[this.part].skip) p.ready = true; }
   }
 
   /** Atajos para probar sin esperar. Solo con `npm run dev` */
   cheat(a) {
     if (!this.dev || !this.live) return;
-    if (a === 'dev-next') { this.vote = null; this.nextPart(); }
+    if (a === 'dev-next') { this.vote = null; if (this.mod.tutorial) BY_NAME.tutorial.pick(null, 'skip', this); else this.nextPart(); }
     else if (a === 'dev-faith') this.faith += 50;
     else if (a === 'dev-money') this.money += 20;
   }
@@ -113,7 +114,7 @@ export class Game {
       p.slow = Math.max(0, p.slow - STEP); p.bump = Math.max(0, p.bump - STEP);
     }
     this.bumps(); this.work(); this.cook(); this.physics(); this.birds();
-    if (this.live) this.dayTick();
+    if (this.live) this.dayTick(); else if (this.phase === 'lobby') this.foundTick();
   }
 
   finish(phase, reason) { this.phase = phase; this.reason = reason; this.vote = null; }

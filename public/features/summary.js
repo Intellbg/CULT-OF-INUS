@@ -29,6 +29,7 @@ export const SOUNDS = {
   burnt: [[180, 0, 0.35, 0.2, 'sawtooth', 60]],
   bump: [[160, 0, 0.12, 0.35, 'sine', 60]],
   catch: [[440, 0, 0.12, 0.2, 'triangle', 880]],
+  guide: [[659, 0, 0.12, 0.2, 'triangle'], [988, 0.1, 0.25, 0.2, 'triangle']],
   done: [[784, 0, 0.1, 0.18, 'triangle']],
   put: [[330, 0, 0.06, 0.18, 'triangle', 220]],
   emote: [[600, 0, 0.1, 0.15, 'sine', 900]],

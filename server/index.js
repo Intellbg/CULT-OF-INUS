@@ -20,7 +20,7 @@ export function parseInput(m) {
 
 export function createServer({ dev = false } = {}) {
   const game = new Game();
-  game.dev = dev;
+  game.dev = dev; game.guided = true; // guided: se funda la religión paso a paso y hay ensayo; las pruebas empiezan directas
   const info = { url: '' };
 
   const server = http.createServer(async (req, res) => {
