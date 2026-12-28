@@ -5,7 +5,6 @@ import { Game } from './ready.js';
 import { BAL, ITEMS, ROOMS, STATIONS, SOLIDS, DOOR, edgeDist, roomOf, stepPlayer } from '../shared/config.js';
 import { FEATURES } from '../shared/features/index.js';
 import { priceOf } from '../shared/features/town.js';
-import { ZONES } from '../shared/features/zones.js';
 
 const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; g.stainT = 1e9; return [g, p]; };
 const inp = (x, z = 0) => ({ s: 0, x, z, r: false, w: false, a: null });
@@ -16,7 +15,7 @@ test('las puertas son las del dibujo y llevan de ida y vuelta; el navegador lo p
   const pairs = new Set();
   for (const r of ROOMS) for (const d of r.doors) {
     pairs.add([r.id, d.to].sort().join('-'));
-    const [g, p] = setup(); Object.assign(p, inside(r, d)); g.mod.zones.open = { yard: true, kitchen: true, workshop: true };
+    const [g, p] = setup(); Object.assign(p, inside(r, d)); g.mod.zones.open = { workshop: true };
     const s = JSON.parse(JSON.stringify(g.snapshot())), me = s.players[0], [x, z] = PUSH[d.side];
     const push = (a, b, until) => { for (let i = 0; i < 60 && roomOf(p).id !== until; i++) { g.input(p, inp(a, b)); g.tick(); stepPlayer(me, inp(a, b), s); assert.ok(Math.hypot(me.x - p.x, me.z - p.z) < 1e-6); } assert.equal(roomOf(p).id, until); };
     push(x, z, d.to); push(d.twin.dx, d.twin.dz, r.id);
@@ -30,7 +29,7 @@ test('solo se cruza por la puerta y empujando', () => {
   }
 });
 test('cada cosa está dentro de su zona, no tapa puertas y no deja huecos donde quedarse encajado', () => {
-  const all = [...STATIONS.filter((s) => !s.zone), ...SOLIDS, ...Object.values(ZONES)];
+  const all = [...STATIONS, ...SOLIDS];
   for (const o of all) {
     const r = roomOf(o), x = Math.abs(o.x - r.x);
     assert.ok(x + o.w / 2 <= r.hx + 0.05 && Math.abs(o.z) + o.d / 2 <= r.hz + 0.05, JSON.stringify(o));
@@ -40,7 +39,7 @@ test('cada cosa está dentro de su zona, no tapa puertas y no deja huecos donde 
       const gap = Math.abs(q.x - o.x) - (q.w + o.w) / 2; assert.ok(gap < BAL.radius * 2 || gap > BAL.radius * 2 + 0.3, `hueco de ${gap.toFixed(2)} entre ${JSON.stringify(o)} y ${JSON.stringify(q)}`);
     }
   }
-  assert.equal(STATIONS.filter((s) => s.room === 'garden' && !s.zone).length, 4); assert.equal(ROOMS.length, 7);
+  assert.equal(STATIONS.filter((s) => s.room === 'garden' && !s.zone).length, 2); assert.equal(ROOMS.length, 7);
 });
 test('la olla da las raciones de BAL.potServings y luego queda vacía', () => {
   const [g] = setup(), o = g.stations.find((s) => s.type === 'pot'); g.put(o, 'chopped');

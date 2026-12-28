@@ -67,7 +67,7 @@ Números para empezar; se ajustan jugando.
 
 Así, un culto de veteranos funciona solo pero casi no da fe: siempre hacen falta conversos nuevos.
 
-**Zonas cerradas** ✅ (en el huerto, el patio: 15 $, con una parcela más; en la cocina, la cocina vieja: 25 $, con otra olla). Partes del mapa con una valla y un cartel con el precio. Se abren manteniendo Espacio con el dinero del grupo, para toda la partida.
+**Empezar con poco** (A26) ✅. El huerto empieza con 2 parcelas y la cocina con un puesto: una tabla, una olla y dos mesas. Crecen con las mejoras «Más parcelas» (hasta 6) y «Cocina más grande» (hasta 3 tablas y 3 ollas): siempre hay tantas tablas como ollas. El siguiente hueco se ve marcado en el suelo con su precio; se paga poniéndose encima y manteniendo Espacio, o con el menú. Sustituye a las zonas valladas (el patio y la cocina vieja).
 
 ## El mapa ✅
 Tres salas pequeñas, el rezo en medio y la plaza abajo, que lo une todo. Se pasa por las puertas, y **la cámara enseña solo la zona de tu jugador**.
@@ -80,9 +80,9 @@ Tres salas pequeñas, el rezo en medio y la plaza abajo, que lo une todo. Se pas
 
 | Zona | Qué hay | Estado |
 |---|---|---|
-| 🌱 Huerto | 4 parcelas para cosechar | ✅ |
+| 🌱 Huerto | 2 parcelas para empezar, hasta 6 | ✅ |
 | | Almacén: guarda hasta 12 nabos entre todos; se mete y se saca con Espacio, y se conserva de un día a otro | ✅ |
-| 🍳 Cocina | Basura, tabla, ollas y mesa. Cada olla da 4 raciones (`potServings` en `shared/balance.js`) | ✅ |
+| 🍳 Cocina | Basura, una tabla con su olla para empezar (hasta 3) y mesas. Cada olla da 4 raciones (`potServings` en `shared/balance.js`) | ✅ |
 | | Aspecto propio y avisos claros | ✅ |
 | 🙏 Rezo | Estatua en el centro, fieles sentados y ritual | ✅ |
 | | Gente que entra a rezar y a la que se le pide algo | ✅ |
@@ -271,13 +271,13 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Ensayo** (A21) ✅. Tutorial jugable antes del día 1, sin reloj: 12 pasos con flecha, desde moverse hasta conseguir el primer fiel y rezar. Basta con que uno cumpla cada paso. Lo ganado y lo arreglado se conserva. Sale en la primera partida; se salta con un botón o con la X, antes de empezar o en marcha.
 
-**Mejoras por sitio y con niveles** (A25) ✅. Sustituye al árbol de mejoras. Con la T: siete pestañas (Rezo, Cocina, Huerto, Taller, Plaza, Aventura y Equipo) y se abre por la del sitio donde estás. Cada mejora tiene de 3 a 5 niveles; se ve lo que da ahora, lo que dará y el precio. Cada nivel cuesta más que el anterior (`STEPS`), pero comprar una cosa ya no encarece las demás. El taller, la cocina vieja y el patio también se pagan aquí. Las semillas, solo en su puesto. Se sigue comprando solo en la plaza. **Los números que valen son los de `shared/upgrades.js`**, no los de las tablas antiguas.
+**Mejoras por sitio y con niveles** (A25) ✅. Sustituye al árbol de mejoras. Con la T: siete pestañas (Rezo, Cocina, Huerto, Taller, Plaza, Aventura y Equipo) y se abre por la del sitio donde estás. Cada mejora tiene de 3 a 5 niveles; se ve lo que da ahora, lo que dará y el precio. Cada nivel cuesta más que el anterior (`STEPS`), pero comprar una cosa ya no encarece las demás. El taller también se paga aquí. Las semillas, solo en su puesto. Se sigue comprando solo en la plaza. **Los números que valen son los de `shared/upgrades.js`**, no los de las tablas antiguas.
 
 | Pestaña | Mejoras |
 |---|---|
 | 🙏 Rezo | Alfombrillas · Altar de lujo · Vidrieras · Cepillo |
-| 🍳 Cocina | Cocina vieja · Olla grande · Fogón rápido · Olla segura · Nevera |
-| 🌱 Huerto | Patio · Abono · Regadera grande · Cosecha abundante |
+| 🍳 Cocina | Cocina más grande · Olla grande · Fogón rápido · Olla segura · Nevera |
+| 🌱 Huerto | Más parcelas · Abono · Regadera grande · Cosecha abundante |
 | 🔨 Taller | Taller · Banco de amuletos · Telar · Molde de velas |
 | 🏪 Plaza | Regateo · Clientes fijos · Carteles |
 | ⚔️ Aventura | Túnica acolchada · Báculo · Sandalias ligeras · Saco con candado |

@@ -1,26 +1,26 @@
 // Mejoras: datos. Qué hay en cada pestaña, sus niveles y lo que cuestan. Las reglas de comprar, en features/upgrades.js. Archivo de A.
 import { bigCost } from './religion.js';
-import { DOORS, ZONES, zonePrice } from './features/zones.js';
+import { DOORS, zonePrice } from './features/zones.js';
 
 /** Las pestañas, una por sitio. Con `room`, el nombre y el icono son los de la zona */
 export const TABS = [{ id: 'temple', room: 'temple' }, { id: 'kitchen', room: 'kitchen' }, { id: 'garden', room: 'garden' }, { id: 'workshop', room: 'workshop' }, { id: 'town', room: 'town' }, { id: 'wild', icon: '⚔️', name: 'Aventura' }, { id: 'all', icon: '🎒', name: 'Equipo' }];
 const times = (v) => `×${String(v).replace('.', ',')}`;
 const more = (v) => `+${Math.round((v - 1) * 100)}%`;
 // levels: lo que vale cada nivel, tal cual lo usan las reglas con valueOf(); say(v): cómo se cuenta. price: el primer nivel jugando uno solo
-// place: es una parte cerrada del mapa (zones.js), con un solo nivel; needs: lo que hay que tener antes
+// place: es una puerta con llave (zones.js), con un solo nivel; needs: lo que hay que tener antes
 export const UPGRADES = {
   pews: { tab: 'temple', icon: '🪑', name: 'Alfombrillas', price: 4, levels: [2, 4, 6], text: 'Caben más fieles', say: (v) => `+${v} sitios` },
   altar: { tab: 'temple', icon: '✨', name: 'Altar de lujo', price: 5, levels: [1.25, 1.5, 1.75, 2, 2.5], text: 'Rezar cunde más', say: more },
   glass: { tab: 'temple', icon: '🪟', name: 'Vidrieras', price: 6, levels: [0.1, 0.2, 0.35], text: 'Quien espera, en cualquier zona, recupera paciencia', say: (v) => `+${Math.round(v * 60)} s por minuto` },
   alms: { tab: 'temple', icon: '🪙', name: 'Cepillo', price: 5, levels: [1.3, 1.6, 2], text: 'A los fieles se les caen monedas más a menudo', say: more },
 
-  oldkitchen: { tab: 'kitchen', place: 'kitchen', icon: '🔑', name: 'Abrir la cocina vieja', text: 'Una olla más', say: () => '+1 olla' },
+  cooks: { tab: 'kitchen', icon: '🔪', name: 'Cocina más grande', price: 7, levels: ['2 tablas y 2 ollas', '4 mesas', '3 tablas y 3 ollas'], text: 'Otra tabla con su olla, o más mesas', say: (v) => v },
   bigpot: { tab: 'kitchen', icon: '🫕', name: 'Olla grande', price: 5, levels: [1, 2, 3], text: 'Más raciones por cada ingrediente', say: (v) => `+${v} por ingrediente` },
   stove: { tab: 'kitchen', icon: '🔥', name: 'Fogón rápido', price: 4, levels: [1.3, 1.6, 2], text: 'La sopa se hace antes', say: more },
   safepot: { tab: 'kitchen', icon: '🧯', name: 'Olla segura', price: 3, levels: [1.5, 2, 3], text: 'La comida tarda más en quemarse', say: times },
   fridge: { tab: 'kitchen', icon: '🧊', name: 'Nevera', price: 4, levels: [4, 8, 12], text: 'Guarda picados, huevos y sopas', say: (v) => `${v} huecos` },
 
-  yard: { tab: 'garden', place: 'yard', icon: '🔑', name: 'Abrir el patio', text: 'Una parcela más', say: () => '+1 parcela' },
+  plots: { tab: 'garden', icon: '🌾', name: 'Más parcelas', price: 4, levels: [3, 4, 5, 6], text: 'Otra parcela en el campo', say: (v) => `${v} parcelas` },
   soil: { tab: 'garden', icon: '🪱', name: 'Abono', price: 4, levels: [1.2, 1.4, 1.6, 1.8, 2.2], text: 'Todo crece más deprisa', say: more },
   bucket: { tab: 'garden', icon: '🪣', name: 'Regadera grande', price: 3, levels: [4, 5, 6], text: 'Riega más parcelas sin volver al pozo', say: (v) => `${v} parcelas` },
   crop: { tab: 'garden', icon: '🧺', name: 'Cosecha abundante', price: 7, levels: [0.25, 0.5, 1], text: 'A veces sale una pieza más', say: (v) => (v === 1 ? 'siempre' : `${v * 100}% de las veces`) },
@@ -60,5 +60,5 @@ export const toolPrice = (s, id) => {
   const { price, place } = UPGRADES[id], n = lvl(s, id);
   return n >= topOf(id) ? null : place ? zonePrice(s, place) : bigCost(s, price * STEPS[n]);
 };
-/** Zonas que se abren al comprar esa parte cerrada */
-export const opensOf = (place) => [place, ...(DOORS[place]?.also ?? [])].filter((id) => ZONES[id] || DOORS[id]);
+/** Lo que se abre al comprar esa puerta */
+export const opensOf = (place) => [place, ...(DOORS[place]?.also ?? [])];

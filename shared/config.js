@@ -2,7 +2,7 @@
 // Reúne también los datos: todos importan desde aquí.
 import { STEP, BAL, isOpen } from './balance.js';
 import { run, mult, list } from './features/index.js';
-import { isLocked, isShut, fences } from './features/zones.js';
+import { isLocked, isShut } from './features/zones.js';
 import { isBroken } from './features/repair.js';
 import { ROOMS, SOLIDS, crossDoor, roomOf } from './rooms/index.js';
 import { STATIONS, accepts, canTake, canWork, isMeal } from './tasks.js';
@@ -23,12 +23,13 @@ export const seatPos = (i) => ({ x: SEATS[i % 6], z: -2.9 + Math.floor(i / 6) * 
 // ---------- movimiento ----------
 // lo que corta el paso en cada zona, para no mirar lo de las demás
 const BLOCKS = ROOMS.map((r) => [...STATIONS, ...SOLIDS].filter((b) => roomOf(b) === r));
-/** `s` es la partida: hace falta para saber qué zonas están cerradas */
+/** `s` es la partida: hace falta para saber qué muebles se han comprado ya */
 export function collide(o, r, s) {
   const here = roomOf(o), cx = here.x;
   o.x = Math.max(cx - here.hx + r, Math.min(cx + here.hx - r, o.x));
   o.z = Math.max(-here.hz + r, Math.min(here.hz - r, o.z));
-  for (const b of [...fences(s), ...BLOCKS[here.i]]) {
+  for (const b of BLOCKS[here.i]) {
+    if (b.zone && isLocked(b, s)) continue; // aún no está: se pasa por encima
     const hw = b.w / 2, hd = b.d / 2;
     const nx = Math.max(b.x - hw, Math.min(b.x + hw, o.x)), nz = Math.max(b.z - hd, Math.min(b.z + hd, o.z));
     const dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);

@@ -5,7 +5,7 @@ import { BAL } from '../shared/balance.js';
 import { Game } from './ready.js';
 import { HELPERS, isHelper, route } from '../shared/features/helpers.js';
 import view from '../public/features/helpers.js';
-import { STAIN, edgeDist, stepPlayer } from '../shared/config.js';
+import { STAIN, edgeDist, isLocked, stepPlayer } from '../shared/config.js';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const setup = (n = 1, seed = 7) => { const g = new Game(seeded(seed)), ps = Array.from({ length: n }, (_, i) => g.join('p' + i)); g.start(); g.faith = 999; g.goPart('night'); g.vote = null; return [g, ...ps]; }; // con fe de sobra: la duda no acaba la partida
@@ -66,7 +66,7 @@ test('torpeza: persigue un pollo un rato y vuelve al trabajo', () => {
   run(g, 20, () => { chased ||= f.mod.helper.st === 'chase'; }); assert.ok(chased); assert.ok(!g.items.includes(o));
 });
 test('rodea los muebles', () => {
-  const [g] = setup(), free = (o) => g.stations.every((s) => edgeDist(s, o) > 0.05);
+  const [g] = setup(), free = (o) => g.stations.every((s) => isLocked(s, g) || edgeDist(s, o) > 0.05);
   for (const [a, b] of [[{ x: 0, z: 5 }, { x: 0, z: -4 }], [{ x: -3, z: -1 }, { x: 3, z: -1 }], [{ x: -40, z: 2.5 }, { x: -40, z: -2 }]]) {
     let at = a; const path = route(g, a, b); assert.deepEqual(path.at(-1), b);
     for (const q of path) { for (let i = 0; i <= 20; i++) assert.ok(free({ x: at.x + (q.x - at.x) * i / 20, z: at.z + (q.z - at.z) * i / 20 })); at = q; }

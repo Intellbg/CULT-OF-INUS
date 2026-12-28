@@ -33,6 +33,7 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - Los ganchos están explicados en los dos `index.js`. Si falta uno, pídeselo a A en `mensajes/`; no toques `game.js` ni `main.js`.
 - Menús para comprar o elegir: gancho `menu(s, me)` en la pantalla y `pick(p, id, g)` en las reglas (`gods.js`, `seeds.js`). Precios con `costOf(g, n)`.
 - Mejoras: una línea en `shared/upgrades.js` (pestaña, precio y niveles) y `valueOf(g, id, base)` donde se use. En `g.mod.upgrades.has` cada nivel es una entrada repetida.
+- Muebles que llegan al comprar: en `rooms/<zona>.js`, con la mejora y el nivel al final. Filtra siempre con `isLocked(st, s)`; un `find` por tipo devuelve los del principio porque van primero en la lista.
 - La religión (nombre, símbolo, tipo de fe) está en `shared/religion.js` y en `g.religion`. En los textos, `say('{Dios} ...', s)`; nunca «la Rana».
 - Lo que se guarda en `mod` (partida, jugador, fiel, visitante, persona o mueble) llega solo a la pantalla: no hay que tocar `snapshot()`.
 - `speed` y `move` se ejecutan también en el navegador para predecir el movimiento: mismos datos, sin azar.

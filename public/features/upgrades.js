@@ -1,6 +1,6 @@
 // Compras: pantalla. El puesto de la plaza y el menú de mejoras, con una pestaña por sitio, que se abre con la T desde cualquier lado. Tareas C14 y C22.
 import { room, roomOf } from '../../shared/rooms/index.js';
-import { TABS, TOOLS, UPGRADES, atTools, canBuy, lvl, needs, owns, toolPrice, topOf } from '../../shared/features/upgrades.js';
+import { TABS, TOOLS, UPGRADES, atTools, canBuy, lvl, needs, nextSpots, toolPrice, topOf } from '../../shared/features/upgrades.js';
 import { LOOKS } from '../looks/index.js';
 
 const SITES = TABS.map((t) => (t.room ? { ...t, icon: room(t.room).icon, name: room(t.room).name } : t));
@@ -44,6 +44,24 @@ function make(M) {
   return g;
 }
 
+// huecos marcados en el suelo donde irá lo siguiente que se compre
+const holes = new Map(); // mueble -> dibujo
+function hole(M, { x, z, w, d }) {
+  const g = M.box(w - 0.1, 0.02, d - 0.1, '#2b1f3a', x, 0.05, z, 0.35), line = '#FFD98A'; g.castShadow = false;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) g.add(M.box(0.4, 0.03, 0.07, line, a * (w / 2 - 0.25), 0.02, b * (d / 2 - 0.08), 0.6), M.box(0.07, 0.03, 0.4, line, a * (w / 2 - 0.08), 0.02, b * (d / 2 - 0.25), 0.6));
+  return g;
+}
+function drawHoles({ s, scene, M, sign }) {
+  const list = s.phase === 'play' && !s.mod.tutorial ? nextSpots(s) : [];
+  for (const [st, g] of holes) g.visible = list.includes(st);
+  list.forEach((st, i) => {
+    if (!holes.has(st)) { const g = hole(M, st); holes.set(st, g); scene.add(g); }
+    if (list.findIndex((q) => q.zone === st.zone) !== i) return; // un solo cartel por compra
+    const price = toolPrice(s, st.zone), prog = s.mod.upgrades.prog[st.zone] ?? 0;
+    sign('hole-' + st.zone, `<i>${UPGRADES[st.zone].icon} <span class="${price <= s.money ? 'g' : 'r'}">+ ${price} $</span></i>${prog ? `<div class="bar"><b style="width:${Math.min(100, prog * 100)}%"></b></div>` : ''}`, st.x, 0.4, st.z);
+  });
+}
+
 export default {
   menu(s, me) {
     if (!canLook(s) || !(open || atTools(me, s))) return null;
@@ -69,6 +87,7 @@ export default {
   },
 
   draw({ s, scene, M, sign }) {
+    drawHoles({ s, scene, M, sign });
     if (!stand) scene.add(stand = make(M));
     notice(s);
     if (!canLook(s)) open = false;

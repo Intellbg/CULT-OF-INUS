@@ -45,5 +45,5 @@ export function crossDoor(o, r, dx, dz, shut = () => false) {
 }
 
 // lo que ponen las zonas, ya en posiciones del mundo
-export const ROOM_STATIONS = ROOMS.flatMap((r) => r.stations.map(([type, x, z, w = 1.3, d = 1.2, zone]) => ({ type, x: r.x + x, z, w, d, room: r.id, ...(zone && { zone }) })));
+export const ROOM_STATIONS = ROOMS.flatMap((r) => r.stations.map(([type, x, z, w = 1.3, d = 1.2, zone, lv]) => ({ type, x: r.x + x, z, w, d, room: r.id, ...(zone && { zone }), ...(lv && { lv }) })));
 export const SOLIDS = ROOMS.flatMap((r) => (r.solids ?? []).map(([x, z, w, d]) => ({ x: r.x + x, z, w, d })));

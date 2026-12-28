@@ -1,6 +1,6 @@
 // El pueblo: datos. Tarea B7.
 // Posiciones dentro de la zona: x de -ancho/2 a ancho/2 y z de -fondo/2 (pared del fondo) a fondo/2. Deja libre el paso a las puertas: están en LINKS, en index.js.
-// stations: [tipo, x, z, ancho, fondo, zona cerrada]   solids: [x, z, ancho, fondo], cosas que cortan el paso (casas, vallas...)
+// stations: [tipo, x, z, ancho, fondo, mejora, nivel]. Con mejora (shared/upgrades.js), no está hasta comprar ese nivel.   solids: [x, z, ancho, fondo], cosas que cortan el paso (casas, vallas...)
 export default {
   id: 'town', icon: '🏪', name: 'Plaza', floor: ['#b9b3c4', '#aba4b8'], wall: '#5f7fa8',
   size: [18, 10],

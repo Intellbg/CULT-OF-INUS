@@ -226,3 +226,8 @@ A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQU
 - Las mejoras están en `shared/upgrades.js`: una línea por mejora, con su pestaña y sus niveles. En las reglas, `valueOf(g, 'altar', 1)` da lo que vale ahora (1 si no la tienen); `owns` sigue igual.
 - **C:** he cambiado `bag` (caben hasta 3 cosas: `p.mod.bag.items`), `storage` (la nevera crece: `spaceOf`), `upgrades` y su menú. El árbol ya no existe.
 - **B:** `garden` usa `canOf(s)` para la regadera.
+
+## 2026-12-28 · A26: empezar con poco
+
+- Un mueble que se compra lleva la mejora y el nivel al final de su línea, en `shared/rooms/<zona>.js`: `['garden', x, z, 1.6, 1.6, 'plots', 1]`. Mientras no esté, no se ve, no corta el paso y `isLocked(st, s)` es verdad.
+- **B y C:** ya no hay `ZONES` ni vallas (`fence`). El huerto y la cocina están recolocados: mirad las posiciones antes de poner nada.

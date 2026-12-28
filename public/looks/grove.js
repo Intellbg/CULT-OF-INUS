@@ -13,7 +13,7 @@ function bush(p, x, z, k, color) {
 
 export const grove = {
   shell(g, r, door) {
-    const onPath = (x, z) => (x > -4.1 && x < -1.9 && z < 0.5) || (x > -4.1 && x < 3.1 && z > -1.5 && z < 0.5) || (x > 0.9 && x < 3.1 && z > 0); // el de furnish
+    const onPath = (x, z) => (x > -4.1 && x < 3.1 && z < -1.3) || (x > 0.9 && x < 3.1) || (x < -0.5 && z > -1.4); // el de furnish
     const [W, D] = r.size, { hx, hz } = r, rnd = dice(53), pick = (l) => l[Math.floor(rnd() * l.length)], p = pile(), glass = pile(), fire = pile();
     p.box(W + 2.5, 1, D + 2.3, '#4a3a5c', [0, -0.66, 0], undefined, 0.3);
     p.box(W, 0.06, D, '#6a9550', [0, -0.07, 0], undefined, 0.1);
@@ -53,7 +53,10 @@ export const grove = {
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) p.box(w - 0.03, 0.05, d - 0.03, pick(PATH), [x0 + w * (i + 0.5), 0.022, z0 + d * (j + 0.5)], undefined, 0.3);
       p.box(x1 - x0 + 0.1, 0.03, z1 - z0 + 0.1, '#987a4e', [(x0 + x1) / 2, 0.008, (z0 + z1) / 2]);
     };
-    pave(-3.9, -2.1, -4, -1.3); pave(-3.9, 2.9, -1.3, 0.3); pave(1.1, 2.9, 0.3, 4);
+    pave(-3.9, -2.1, -4, -3.1); pave(-3.9, 2.9, -3.1, -1.6); pave(1.1, 2.9, -1.6, 4);
+    // el campo: tierra labrada, con sitio para las seis parcelas
+    p.box(5.9, 0.03, 4.8, '#8a6238', [-3.5, 0.008, 1.05], undefined, 0.2);
+    for (let i = 0; i < 9; i++) p.box(5.7, 0.05, 0.16, i % 2 ? '#9a7045' : '#7d5730', [-3.5, 0.02, -1.1 + i * 0.54], undefined, 0.4);
 
     for (const row of [0, 1, 2]) for (let i = 0; i < 12; i++) { const a = (i + row / 2) / 12 * Math.PI * 2; p.box(0.32, 0.23, 0.2, pick(ROCK), [x + Math.sin(a) * 0.55, 0.12 + row * 0.23, z + Math.cos(a) * 0.55], [0, a, 0], 0.3); }
     p.cyl(0.5, 0.5, 0.6, '#3a4656', [x, 0.3, z], 20); water.cyl(0.47, 0.47, 0.06, '#4fd0e0', [x, 0.62, z], 24); water.add(new THREE.TorusGeometry(0.24, 0.015, 5, 24), '#b8f4f6', [x, 0.655, z], [Math.PI / 2, 0, 0]);
@@ -62,7 +65,7 @@ export const grove = {
     for (const k of [-1, 1]) for (let i = 0; i < 5; i++) p.box(0.31, 0.09, 0.62, i % 2 ? '#2f8f88' : '#3aa39a', [x + (i - 2) * 0.32, 1.95, z + k * 0.24], [k * 0.6, 0, 0], 0.3);
     p.box(1.7, 0.1, 0.14, CREAM2, [x, 2.13, z]);
 
-    for (const [bx, bz, c] of [[-6, 3.6, '#ffffff'], [-3.2, 3.6, '#ffe08a'], [0, 3.6, '#ffffff'], [4.4, 3.6, '#ffffff'], [5.9, 3.4, '#ffb3c7'], [5.9, 0.4, '#ffffff']]) bush(p, bx, bz, 1, c);
+    for (const [bx, bz, c] of [[-6, -3.5, '#ffffff'], [-5.2, -2.3, '#ffe08a'], [0, 3.6, '#ffffff'], [4.4, 3.6, '#ffffff'], [5.9, 3.4, '#ffb3c7'], [5.9, 0.4, '#ffffff']]) bush(p, bx, bz, 1, c);
     g.add(p.mesh(), water.mesh(shine('#2fb8c9', 0.35), false));
   },
 
@@ -85,14 +88,6 @@ export const grove = {
     for (let i = 0; i < n; i++) p.box(w / n - 0.02, 1.5, 0.12, i % 2 ? WOOD : '#7d4b2b', [(i - (n - 1) / 2) * w / n, 0.95, back + 0.06]);
     const m = 8, W = w + 0.4; for (let i = 0; i < m; i++) p.box(W / m - 0.01, 0.12, 0.92, i % 2 ? '#b4532f' : '#c4623a', [(i - (m - 1) / 2) * W / m, 1.85, back + 0.2], [0.35, 0, 0], 0.35);
     p.box(W + 0.08, 0.12, 0.12, CREAM2, [0, 1.7, back + 0.64]);
-    return p.mesh();
-  },
-
-  /** Valla de la parte cerrada: estacas redondeadas */
-  fence({ w, d }) {
-    const p = pile(), n = Math.round(w / 0.36); p.box(w, 0.1, d, SOIL, [0, 0.05, 0]);
-    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w / n, h = 0.95 + (i % 3) * 0.07; p.box(w / n - 0.05, h, 0.13, i % 2 ? WOOD : '#7d4b2b', [x, h / 2, d / 2 - 0.07], undefined, 0.45); }
-    for (const y of [0.35, 0.72]) p.box(w, 0.11, 0.1, DARK, [0, y, d / 2 + 0.03]);
     return p.mesh();
   },
 };

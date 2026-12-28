@@ -136,7 +136,7 @@ const QUEUE = [[0, 4], [-2.2, 4.8], [2.2, 4.8], [-3.6, 5.8], [3.6, 5.8]].map(([x
 export const CHAIRS = [2.9, 4.2, 5.5, 6.8].flatMap((x) => [[x, 2.6], [x, -0.2]]);
 const SPOTS = {
   kitchen: CHAIRS.map(([x, z]) => place('kitchen', x, z)),
-  garden: [[-1, -0.3], [1.2, -0.2], [3.6, 0.6]].map(([x, z]) => place('garden', x, z)),
+  garden: [[0.2, -0.4], [0.2, 1.2], [3.7, 0.4]].map(([x, z]) => place('garden', x, z)),
   workshop: [[-2.4, 0.6], [0, 0.6], [2.4, 0.6]].map(([x, z]) => place('workshop', x, z)),
   school: [[2.9, 1.3], [4.2, 1.3], [5.5, 1.3]].map(([x, z]) => place('temple', x, z)),
 };

@@ -42,7 +42,7 @@ const pots = (s) => s.stations.filter((q) => q.type === 'pot' && !isLocked(q, s)
 function soup(s, me) {
   if (isMeal(me.held)) return 'Deja la sopa en la mesa grande';
   if (pots(s).some((q) => isMeal(q.item))) return 'Hay sopa hecha: coge un plato de la olla y déjalo en la mesa grande';
-  if (pots(s).every(isBroken) || s.stations.some((q) => q.type === 'board' && isBroken(q))) return 'Arregla antes la tabla y una olla: mantén Espacio al lado';
+  if (pots(s).every(isBroken) || s.stations.some((q) => q.type === 'board' && isBroken(q))) return 'Arregla antes la tabla y la olla: mantén Espacio al lado';
   if (pots(s).some((q) => q.item && q.item !== 'burnt')) return 'La sopa se está haciendo: espera junto a la olla';
   return 'Haz sopa: nabo del huerto → tabla → olla → mesa grande';
 }
@@ -122,6 +122,7 @@ const ROOMS = {
         ['¿Por qué no crece?', `Sin agua no crece nada. Con las manos vacías, llena la regadera en el pozo y riega con Espacio. Da para ${canOf(s)} parcelas.`],
         ['¿Hay que volver a regar?', 'Sí: cada riego dura una cosecha. La planta se queda: no hay que comprarla otra vez.'],
         ['¿Para qué sirve la cosecha?', 'Para la sopa, para fabricar amuletos y túnicas en el taller, y para vender en la plaza.'],
+        ['¿Se puede ampliar?', 'Sí: ponte encima del hueco marcado con el precio y mantén Espacio, o cómpralo con las mejoras (T).'],
         ['¿Y las otras semillas?', 'Se compran una vez en la plaza. La gente tendrá antojo de lo que plantéis, y hacen falta para las túnicas.'],
       ],
     };

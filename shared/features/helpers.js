@@ -2,7 +2,7 @@
 import { STEP, BAL } from '../balance.js';
 import { SOLIDS, roomOf } from '../rooms/index.js';
 import { RECIPES, STAIN } from '../tasks.js';
-import { fences } from './zones.js';
+import { isLocked } from './zones.js';
 import { failOf } from './veterans.js';
 
 export const HELPERS = {
@@ -23,9 +23,9 @@ export function noHire(s) {
 /** La última noche no hay mañana en la que trabajar */
 export const lastDay = (s) => s.day >= BAL.dayGoals.length;
 
-// ---------- caminar rodeando los muebles y las zonas cerradas ----------
+// ---------- caminar rodeando los muebles ----------
 const CELL = 0.5;
-export const blocked = (g, o) => [...fences(g), ...g.stations, ...SOLIDS].some((s) => Math.abs(o.x - s.x) < s.w / 2 + 0.35 && Math.abs(o.z - s.z) < s.d / 2 + 0.35);
+export const blocked = (g, o) => [...g.stations, ...SOLIDS].some((s) => !(s.zone && isLocked(s, g)) && Math.abs(o.x - s.x) < s.w / 2 + 0.35 && Math.abs(o.z - s.z) < s.d / 2 + 0.35);
 function clear(g, a, b) {
   const n = Math.ceil(dist(a, b) / 0.2);
   for (let i = 1; i < n; i++) if (blocked(g, { x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n })) return false;

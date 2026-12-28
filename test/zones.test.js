@@ -1,38 +1,37 @@
-// A4: zonas cerradas.
+// Se empieza con poco y el sitio crece al comprar (A4 y A26).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from './ready.js';
-import { STATIONS, isLocked, workTarget, useTarget } from '../shared/config.js';
-import { ZONES, OPEN_TIME } from '../shared/features/zones.js';
+import { STATIONS, isLocked, stepPlayer } from '../shared/config.js';
+import { OPEN_TIME } from '../shared/features/zones.js';
+import { UPGRADES, lvl, nextSpots, toolPrice } from '../shared/features/upgrades.js';
 
-const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; g.visitorT = 1e9; return [g, p]; };
+const setup = () => { const g = new Game(() => 0.5), p = g.join('a'); g.start(); g.goPart('work'); g.chickens = []; g.items = []; g.stainT = 1e9; return [g, p]; };
 const hold = (g, p, sec, o = {}) => { for (let i = 0; i < sec * 30; i++) { g.input(p, { s: i, x: 0, z: 0, r: false, w: true, a: null, ...o }); g.tick(); } };
-// a las dos se llega por delante
-const front = (p, z) => Object.assign(p, { x: z.x - 0.5, z: z.z + z.d / 2 + 0.5, a: Math.PI }, { vx: 0, vz: 0 });
-const PAID = Object.entries(ZONES).filter(([, z]) => !z.bought); // las demás se compran en la tienda
-const inside = (p, z) => Math.abs(p.x - z.x) < z.w / 2 && Math.abs(p.z - z.z) < z.d / 2;
+const here = (g, type) => g.stations.filter((q) => q.type === type && !isLocked(q, g)).length;
 
-test('cada zona se abre pagando, y solo si llega el dinero', () => {
-  for (const [id, z] of PAID) {
-    const [g, p] = setup(); front(p, z); g.money = z.price - 1;
-    hold(g, p, OPEN_TIME + 0.5); assert.ok(!g.mod.zones.open[id]); assert.equal(g.money, z.price - 1);
-    g.money = z.price + 3; front(p, z); assert.match(workTarget(p, g).o.verb, /abrir/);
-    hold(g, p, OPEN_TIME + 0.2); assert.ok(g.mod.zones.open[id]); assert.equal(g.money, 3);
-    g.nextPart(); g.startDay(2); assert.ok(g.mod.zones.open[id], 'sigue abierta al día siguiente');
-    g.finish('lose', ''); g.start(); assert.ok(!g.mod.zones.open[id], 'una partida nueva empieza cerrada');
+test('se empieza con dos parcelas y un puesto de cocina: tantas tablas como ollas, siempre', () => {
+  const [g] = setup(); assert.equal(here(g, 'garden'), 2); assert.equal(here(g, 'pot'), 1);
+  for (let n = 0; n <= 3; n++) { assert.equal(here(g, 'pot'), here(g, 'board')); g.mod.upgrades.has.push('cooks'); }
+});
+test('cada hueco se paga encima, uno a uno, y solo si llega el dinero', () => {
+  for (const id of ['plots', 'cooks']) {
+    const [g, p] = setup();
+    for (let n = 1; n <= UPGRADES[id].levels.length; n++) {
+      const spot = nextSpots(g).find((q) => q.zone === id), cost = toolPrice(g, id), on = () => Object.assign(p, { x: spot.x, z: spot.z, vx: 0, vz: 0 });
+      g.money = cost - 1; on(); hold(g, p, OPEN_TIME + 0.3); assert.equal(lvl(g, id), n - 1);
+      assert.equal(g.put(g.stations[STATIONS.indexOf(spot)], 'chopped'), false);
+      g.money = cost; on(); hold(g, p, OPEN_TIME + 0.2); assert.equal(lvl(g, id), n); assert.equal(g.money, 0);
+      hold(g, p, 0.3, { w: false }); assert.ok(Math.abs(p.x - spot.x) >= spot.w / 2 || Math.abs(p.z - spot.z) >= spot.d / 2, 'el mueble nuevo aparta a quien estaba encima');
+    }
+    assert.ok(!nextSpots(g).some((q) => q.zone === id)); g.finish('lose', ''); g.start(); assert.equal(lvl(g, id), 0);
   }
 });
-test('cerrada no se entra ni se usa; abierta, sí', () => {
-  for (const [id, z] of PAID) {
-    const [g, p] = setup(), st = g.stations.find((q) => q.zone === id);
-    assert.ok(isLocked(st, g)); front(p, z); const go = { z: -1, w: false };
-    hold(g, p, 1, go); assert.ok(!inside(p, z)); assert.equal(g.put(st, 'chopped'), false);
-    g.mod.zones.open[id] = true; front(p, z); hold(g, p, 1.5, go); assert.ok(inside(p, z));
-    p.held = null; st.item = 'meal'; const t = st.type === 'pot' ? useTarget(p, g) : workTarget(p, g);
-    assert.equal(t?.o, st, 'se llega a la estación de dentro');
+test('por un hueco sin comprar se pasa; comprado, corta el paso, también en el navegador', () => {
+  for (const has of [[], ['plots']]) {
+    const [g, p] = setup(), st = STATIONS.find((q) => q.zone === 'plots' && q.lv === 1); g.mod.upgrades.has = has;
+    Object.assign(p, { x: st.x, z: st.z - 1.5, vx: 0, vz: 0 }); const s = JSON.parse(JSON.stringify(g.snapshot())), me = s.players[0], go = { s: 0, x: 0, z: 1, r: false, w: false, a: null };
+    for (let i = 0; i < 20; i++) { g.input(p, go); g.tick(); stepPlayer(me, go, s); }
+    assert.equal(p.z > st.z - 0.5, !has.length); assert.ok(Math.abs(me.z - p.z) < 1e-6);
   }
-});
-test('las zonas no tapan nada de fuera', () => {
-  for (const [id, z] of Object.entries(ZONES)) for (const s of STATIONS.filter((q) => q.zone !== id))
-    assert.ok(Math.abs(s.x - z.x) >= (s.w + z.w) / 2 || Math.abs(s.z - z.z) >= (s.d + z.d) / 2, `${id} con ${s.type}`);
 });
