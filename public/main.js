@@ -12,6 +12,7 @@ import { MAX, musicLevel, setMusic } from './music.js';
 import { initMenu, updateMenu, choose, closeMenu, nextTab, toggleMenu } from './menu.js';
 import { openShop } from './features/upgrades.js';
 import { religionCard } from './religion.js';
+import { pathHtml, rankHtml, rankOf } from './progress.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
 import { lightAt, nightInfo, progress, todo, voters } from './day.js';
@@ -227,6 +228,7 @@ function night(s) {
   const step = nightStep(); $('#night').dataset.step = step;
   const n = nightInfo(s), mine = s.players.find((p) => p.id === me);
   $('#nt').textContent = n.title; $('#ng').textContent = n.goal; $('#ng').className = n.ok ? 'g' : 'r';
+  setHTML($('#nprog'), rankHtml(s) + pathHtml(s));
   $('#vq').textContent = s.vote ? n.ask : n.law ? '📜 Nuevo dogma, para siempre' : '';
   $('#vt').textContent = s.vote ? `Paso 2 de 3 · Pulsa 1 o 2 · ${s.vote.t}s` : '';
   $('#vote').style.display = s.vote ? 'grid' : 'none';
@@ -248,6 +250,16 @@ function night(s) {
   b.textContent = step === 'ready' && mine?.ready ? 'Esperando a los demás...' : 'Seguir (Enter)';
 }
 $('#next').addEventListener('click', (e) => { advance(); e.target.blur(); });
+let levelWas = null, levelT;
+/** Nivel y rango del culto; avisa al subir */
+function rank(s) {
+  const r = rankOf(s.faith); $('#lvl').textContent = r.level; $('#fr').textContent = r.rank;
+  if (s.phase === 'play' && levelWas !== null && r.level > levelWas && s.part !== 'night') { // de noche ya lo cuenta su pantalla
+    const e = $('#levelup'); setHTML(e, `<div class="badge">${r.level}</div><div><small>¡SUBÍS DE NIVEL!</small><b>${r.rank}</b></div>`);
+    e.classList.add('on'); clearTimeout(levelT); levelT = setTimeout(() => e.classList.remove('on'), 3500);
+  }
+  levelWas = s.phase === 'play' ? r.level : null;
+}
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
@@ -259,7 +271,7 @@ function hud() {
   const t = $('#time'); t.textContent = `${Math.floor(s.time / 60)}:${String(s.time % 60).padStart(2, '0')}`; t.style.color = s.part === 'work' && s.time < 45 ? '#ff8d8a' : '';
   const part = PARTS[s.part];
   $('#part').textContent = part ? `Día ${s.day}/${s.days} · ${part.icon} ${part.name}` : 'Sala de práctica';
-  $('#todo').textContent = part ? todo(s) : ''; track(s); night(s);
+  $('#todo').textContent = part ? todo(s) : ''; track(s); rank(s); night(s);
   $('#ready').textContent = part?.skip && !s.vote ? `Enter: listo ${s.players.filter((p) => p.ready).length}/${s.players.length}` : '';
   setHTML($('#res'), `🪙 ${s.money} &nbsp; 🙏 ${s.followers.length}/${s.seats}`);
   setHTML($('#laws'), s.laws.map((l) => { const c = COMMANDMENTS[l]; return `<div class="card">${c.icon} ${c.name}${s.part === 'dawn' ? `<br><small class="g">＋ ${c.good}</small><br><small class="r">－ ${c.bad}</small>` : ''}</div>`; }).join(''));
@@ -273,10 +285,10 @@ function hud() {
     c.innerHTML = `<h1>CULT INC.</h1><p>Jugadores: ${s.players.length}/4 · practica mientras tanto</p>
     <p>${link ? '<button class="go" id="copy">Copiar enlace</button>' : ''}<button class="go" id="start">Empezar (Enter)</button></p>
     <p><kbd>WASD</kbd> mover <kbd>Shift</kbd> correr<br>🖱️ <b>izquierdo</b>: coger, dejar o trabajar (mantén)<br><kbd>H</kbd> todos los controles y cómo se juega</p>
-    <ul><li>💬 Recibid a la gente en 🙏 Rezo: por lo que dicen, adivinad a qué zona mandarla y atendedla allí</li><li>🔧 Al empezar todo está roto: arregladlo</li><li>Son <b>${s.days} días</b> y cada uno pide más fe</li></ul>`;
+    <p>Aguantad <b>${s.days} días</b>. Cada noche se pide más fe:</p>${pathHtml(s)}`;
     c.insertBefore(card.box, c.children[2]);
   } else if (s.phase !== 'play') {
-    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
+    c.innerHTML = `<h1>${s.phase === 'win' ? `${symbolOf(s).icon} ¡VICTORIA!` : '💀 FIN DEL CULTO'}</h1><p>${esc(s.reason)}</p>${rankHtml(s)}${mine ? boxes('end', s, mine) : ''}<button class="go" id="start">Otra partida (Enter)</button><button class="go" id="lobby">Cambiar de religión</button>`;
   }
   $('#start')?.addEventListener('click', (e) => { e.target.blur(); actions.push('start'); });
   $('#lobby')?.addEventListener('click', (e) => { e.target.blur(); actions.push('lobby'); });
@@ -304,7 +316,7 @@ const BOOK = {
   }],
   keys: ['🎮 Controles', () => `<div class="ctl">${[
     ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'],
-    ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Compras'], ['Tab', 'Cambiar de pestaña'],
+    ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Árbol de mejoras'], ['Tab', 'Cambiar de rama o pestaña'],
     ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
   ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo</p>`],
   how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado una religión. Aguantad ${BAL.dayGoals.length} días y llegad cada noche a la fe que se pide: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>

@@ -261,7 +261,11 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Equilibrio** (A19) ✅. Medido con bots torpes, que se paran y se equivocan: cuatro jugadores lo compraban todo el día 2 y uno solo no compraba nada. Ahora mejoras y zonas cuestan más cuantos más seáis (`priceByPlayers`), las propinas bajan a 1-2 $, los pedidos del taller pagan un 75% más que la plaza y cada compra encarece las demás un 20%. Metas de fe: 50, 120, 200, 275 y 350. Jornadas: 240, 220, 200, 180 y 165 s. **Falta comprobarlo con personas.**
 
-**Ventana de compras** (A19) ✅. Grande y en el centro, con tarjetas: qué mejora (antes → después), cuánto cuesta y cuánto os falta.
+**Árbol de mejoras** (A20) ✅. Sustituye a la ventana de compras. Se abre con la T: cinco ramas a la vez (Rezo, Cocina, Huerto, Taller y Equipo), con medallones que se encienden al comprarlos. Abajo, la elegida: qué mejora, cuánto cuesta y cuánto falta. Se sigue comprando solo en la plaza.
+
+**Nivel y rango del culto** (A20) ✅. Cada meta de fe alcanzada sube un nivel, de «Rumor de barrio» a «Leyenda viva». Sale en la barra de fe, de noche con el camino de los 5 días y al final. **Solo se ve:** no da ventajas.
+
+**Cartas** (A20) ✅. Roles, habilidades y dioses se eligen con cartas grandes; las habilidades enseñan sus dos niveles.
 
 **Menú de inicio** (C24) ✅. Una ventana grande en el centro que se abre y se cierra con una tecla o un botón. Pestañas: jugar, controles y cómo se juega.
 

@@ -8,10 +8,11 @@ import { roomOf } from '../../shared/rooms/index.js';
 let base = null; // cómo empezó el día; null si entraste con el día empezado
 const start = (s) => ({ day: s.day, faith: s.faith, converts: s.stats.converts, lost: s.stats.lost });
 
+/** El día en casillas grandes, para la noche */
 export function summary(s, b) {
   if (!b || b.day !== s.day) return '';
-  const faith = Math.round(s.faith - b.faith), came = s.stats.converts - b.converts, left = s.stats.lost - b.lost;
-  return `Hoy: <span class="${faith < 0 ? 'r' : 'g'}">${faith < 0 ? '' : '+'}${faith} fe</span> · 🙋 ${came} ${came === 1 ? 'llega' : 'llegan'} · 👋 ${left} ${left === 1 ? 'se va' : 'se van'}`;
+  const n = Math.round(s.faith - b.faith), tile = (icon, v, what, c = '') => `<div>${icon} <b class="${c}">${v}</b><small>${what}</small></div>`;
+  return `<div class="tiles">${tile('✨', (n < 0 ? '' : '+') + n, 'fe hoy', n < 0 ? 'r' : 'g')}${tile('🙋', s.stats.converts - b.converts, 'fieles nuevos')}${tile('👋', s.stats.lost - b.lost, 'se han ido')}${tile('🪙', `${s.money} $`, 'en la caja')}</div>`;
 }
 
 // ---------- sonidos ----------

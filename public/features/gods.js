@@ -7,7 +7,7 @@ export default {
     const { by, last } = s.mod.gods; if (by[me.id]) return null; // ya ha votado: deja sitio al menú de los roles
     const votes = (id) => Object.values(by).filter((v) => v === id).length;
     return {
-      title: '🎭 ¿Qué dios os ayuda hoy?',
+      cards: true, title: '¿Qué dios os ayuda hoy?',
       options: Object.entries(GODS).filter(([id]) => id !== last)
         .map(([id, d]) => ({ id, icon: d.icon, name: d.name, text: d.text + (votes(id) ? ` · ${'🙋'.repeat(votes(id))}` : ''), on: by[me.id] === id })),
     };

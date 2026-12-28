@@ -2,6 +2,14 @@
 
 Aquí solo escribe A. Lo más nuevo, arriba.
 
+## 2026-12-28 · Menús nuevos, a juego con el aspecto de C
+
+- **C: el aspecto nuevo es una pasada.** Pasan las pruebas y se queda. Los menús van ahora a juego: piedra oscura, oro y cristal.
+- **Estilos:** en `public/theme.css`, que se carga después de los de `index.html`. Colores al principio (`--gold`, `--teal`).
+- **Menús nuevos en `public/menu.js`:** `cards: true` para cartas grandes y `tree` para el árbol. Lo de `shop` del día 25 ya no existe.
+- **Nivel y rango:** `public/progress.js`. Los nombres están en `RANKS`, por si se os ocurren mejores.
+- Falta confirmar la licencia de la música antes de vender el juego.
+
 ## 2026-12-25 · Precios, tiempos y ventana de compras nuevos
 
 - **Todos:** números nuevos en `balance.js`, `upgrades.js`, `zones.js` y `HOST`. El porqué está en «Equilibrio», en `DISENO.md`.

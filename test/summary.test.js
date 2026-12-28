@@ -6,15 +6,16 @@ import { PARTS } from '../shared/config.js';
 import view, { SOUNDS, soundFor, summary } from '../public/features/summary.js';
 
 const show = (g) => { const s = g.snapshot(); for (const e of s.ev) view.event(e, s); return s; }; // como main.js
+const night = (g) => view.night(show(g)).replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ');
 
 test('el resumen cuenta solo lo de hoy, también el segundo día y en otra partida', () => {
   const g = new Game(() => 0.5); g.join('a'); g.start(); show(g);
   g.faith = 30; g.stats.converts = 2; g.stats.lost = 1; g.goPart('night');
-  assert.match(view.night(show(g)), /\+30 fe.*2 llegan.*1 se va$/);
+  assert.match(night(g), /\+30 fe hoy.* 2 fieles nuevos.* 1 se han ido/);
   g.startDay(2); show(g); g.faith = 22; g.stats.converts = 3; g.goPart('night');
-  assert.match(view.night(show(g)), /-8 fe.*1 llega .*0 se van$/);
+  assert.match(night(g), /-8 fe hoy.* 1 fieles nuevos.* 0 se han ido/);
   g.finish('lose', ''); g.start(); show(g); g.faith = 5; g.goPart('night');
-  assert.match(view.night(show(g)), /\+5 fe.*0 llegan.*0 se van$/);
+  assert.match(night(g), /\+5 fe hoy.* 0 fieles nuevos.* 0 se han ido/);
 });
 test('quien entra con el día empezado no ve un resumen falso', () => {
   const g = new Game(() => 0.5); g.join('a'); g.start(); assert.equal(summary(g.snapshot(), null), '');
