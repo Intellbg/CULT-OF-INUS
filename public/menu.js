@@ -2,8 +2,8 @@
 // Una novedad lo enseña con el gancho `menu(s, me)` (ver features/index.js) y el servidor recibe lo elegido en `pick`.
 // Puede llevar pestañas (`tabs`: [{ icon, name, on, hot, go }]), `first` (sale antes que los demás) y `onClose`. Una opción con `look` no se elige, pero se lee bien.
 // Con `cards: true` las opciones son cartas grandes: `pips` ([nivel, máximo]), `next` (lo que viene después) y `who` (quién la tiene ya).
-// Con `tree` es un árbol de mejoras: { money, have, total, note, sel, branches: [{ icon, name, on, pips, go, nodes }] }. Cada nodo es una opción con
-// `state` ('buy', 'own', 'lock', 'poor', 'far', 'look'), `gain` (lo que mejora), `foot` (qué falta), `link`/`lit` (unido al anterior) y `go` (verlo).
+// Con `shop: { money, note }` es el menú de mejoras: pestañas con nombre (`have`, `total`) y filas. Cada opción lleva `state` ('buy', 'own', 'lock', 'poor', 'far'),
+// `pips` ([nivel, máximo]), `now` (lo que da ya), `gain` (lo que dará) y `foot` (qué falta).
 // Los textos se ponen como texto, nunca como HTML: aquí los nombres de jugadores son seguros.
 import { menu } from './features/index.js';
 import { COLORS } from '../shared/balance.js';
@@ -26,8 +26,8 @@ export function updateMenu(s, me) {
   key = k; box.style.display = now ? 'block' : 'none';
   if (!now) return;
   const x = el('button', 'x', '✕'); x.title = 'Cerrar (Esc)'; x.onclick = closeMenu;
-  const { tree, cards } = now; box.classList.toggle('wide', !!now.tabs); box.classList.toggle('tree', !!tree); box.classList.toggle('cards', !!cards);
-  if (tree) { box.replaceChildren(x, ...treeOf(now, tree)); return; }
+  const { shop, cards } = now; box.classList.toggle('wide', !!now.tabs && !shop); box.classList.toggle('shop', !!shop); box.classList.toggle('cards', !!cards);
+  if (shop) { box.replaceChildren(x, ...shopOf(now, shop)); return; }
   const tabs = el('div', 'tabs');
   for (const t of now.tabs ?? []) {
     const b = el('button', `${t.on ? 'me' : ''}${t.hot ? ' hot' : ''}`, t.icon); b.title = t.name;
@@ -58,27 +58,26 @@ function extras(b, o) {
   if (o.next) b.append(el('small', 'next', o.next));
   if (o.who?.length) { const w = el('div', 'who'); for (const p of o.who) { const n = el('span', '', `● ${p.name}`); n.style.color = COLORS[p.slot]; w.append(n); } b.append(w); }
 }
-function treeOf(menu, t) {
-  const rows = el('div', 'branches');
-  for (const q of t.branches) {
-    const c = el('div', q.on ? 'branch on' : 'branch'); c.onclick = q.go;
-    c.append(el('b', '', `${q.icon} ${q.name}`), pipsOf(q.pips));
-    q.nodes.forEach((o, i) => {
-      const b = el('button', ['node', o.state, o.id === t.sel.id && 'sel', o.link && 'link', o.lit && 'lit'].filter(Boolean).join(' ')); b.title = o.name;
-      if (q.on && o.state === 'buy') b.append(el('kbd', '', i + 1));
-      b.append(el('em', '', o.icon), el('small', '', o.state === 'own' ? '✓' : o.state === 'lock' ? '🔒' : o.price === undefined ? 'ver' : `${o.price} $`));
-      b.onclick = (e) => { e.stopPropagation(); o.go(); b.blur(); };
-      c.append(b);
-    });
-    rows.append(c);
+/** Menú de mejoras: pestañas con nombre y una fila por mejora */
+function shopOf(menu, { money, note }) {
+  const tabs = el('div', 'sites');
+  for (const t of menu.tabs) {
+    const b = el('button', `${t.on ? 'me' : ''}${t.hot ? ' hot' : ''}`); b.append(el('em', '', t.icon), el('b', '', t.name), el('small', '', `${t.have}/${t.total}`));
+    b.onclick = () => { t.go(); b.blur(); }; tabs.append(b);
   }
-  // abajo, el elegido: qué es, qué mejora y el botón
-  const o = t.sel, d = el('div', 'detail'), what = el('div', ''), act = el('div', 'act');
-  what.append(el('b', '', o.name), el('small', '', o.text ?? ''), ...(o.gain ? [el('u', '', o.gain)] : []));
-  if (o.state === 'buy') { const b = el('button', 'go', `Comprar · ${o.price} $`); b.onclick = () => { send(`${menu.id}:${o.id}`); b.blur(); }; act.append(b); } else act.append(el('span', '', o.foot ?? ''));
-  if (o.state === 'poor') { const bar = el('div', 'save'), part = el('i', ''); part.style.width = `${Math.min(100, t.money / o.price * 100)}%`; bar.append(part); act.append(bar); }
-  d.append(el('em', '', o.icon), what, act);
-  return [el('h3', '', menu.title), el('div', 'purse', `🪙 ${t.money} $`), el('div', 'count', `${t.have}/${t.total} mejoras`), el('p', t.note ? 'note' : '', menu.text), rows, d];
+  const rows = el('div', 'rows');
+  menu.options.forEach((o, i) => {
+    const r = el('div', `row ${o.state}`), what = el('div', 'what'), gain = el('div', 'gain'), act = el('div', 'act'), name = el('b', '', o.name);
+    name.append(pipsOf(o.pips, o.state !== 'lock')); what.append(name, el('small', '', o.text));
+    if (o.now) gain.append(el('span', '', o.now)); if (o.now && o.gain) gain.append(' → '); if (o.gain) gain.append(el('u', '', o.gain));
+    if (o.state === 'own') act.append(el('span', '', o.foot));
+    else {
+      const b = el('button', 'go', `${o.price} $`); b.disabled = o.state !== 'buy'; b.onclick = () => { send(`${menu.id}:${o.id}`); b.blur(); };
+      if (o.state === 'buy') b.prepend(el('kbd', '', i + 1)); act.append(b); if (o.foot) act.append(el('small', '', o.foot));
+    }
+    r.append(el('em', '', o.icon), what, gain, act); rows.append(r);
+  });
+  return [el('h3', '', menu.title), el('div', 'purse', `🪙 ${money} $`), el('p', note ? 'note' : '', menu.text), tabs, rows];
 }
 
 /** Elige la opción n (0 = la primera). Devuelve false si no hay menú abierto */
@@ -91,5 +90,5 @@ export function choose(n) {
 /** Abre o cierra el menú de una novedad con una tecla; `open` es lo que hace esa novedad para enseñarlo */
 export function toggleMenu(id, open) { if (now?.id === id) closeMenu(); else { closed.delete(id); open(); } }
 /** Pasa a la pestaña siguiente, si las hay */
-export function nextTab() { const tabs = now?.tree?.branches ?? now?.tabs; if (tabs) tabs[(tabs.findIndex((t) => t.on) + 1) % tabs.length].go(); }
+export function nextTab() { const tabs = now?.tabs; if (tabs) tabs[(tabs.findIndex((t) => t.on) + 1) % tabs.length].go(); }
 export function closeMenu() { if (now) { now.onClose?.(); closed.add(now.id); now = null; key = ''; box.style.display = 'none'; } }

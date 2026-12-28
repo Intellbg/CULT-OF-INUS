@@ -2,6 +2,7 @@
 // Las tiendas cortan el paso: sus medidas están también en `solids`, en shared/rooms/town.js.
 import { STEP } from '../balance.js';
 import { ITEMS } from '../tasks.js';
+import { valueOf } from '../upgrades.js';
 import { SOLIDS, place, roomOf } from '../rooms/index.js';
 
 /** Lo que pagan por la primera, la segunda... de cada cosa en un día; luego no quieren más. Con 3 o 4 jugadores, dos de cada */
@@ -12,7 +13,11 @@ export const STALLS = {
   buy: { ...place('town', 3, -4.2), w: 2.4, d: 1.2 },
 };
 /** Lo que paga ahora la tienda; 0 = no lo compra, o hoy ya no quiere más */
-export const priceOf = (k, s) => { const v = (ITEMS[k]?.price ?? 0) * (DEMAND[Math.floor((s.mod.sold?.[k] ?? 0) / (s.players.length > 2 ? 2 : 1))] ?? 0); return v && Math.max(1, Math.round(v * (s.mod.market ?? 1))); };
+export const priceOf = (k, s) => {
+  const n = (s.mod.sold?.[k] ?? 0) - valueOf(s, 'clients', 0); // con clientes fijos, las primeras se pagan enteras
+  const v = (ITEMS[k]?.price ?? 0) * valueOf(s, 'haggle', 1) * (DEMAND[Math.floor(Math.max(0, n) / (s.players.length > 2 ? 2 : 1))] ?? 0);
+  return v && Math.max(1, Math.round(v * (s.mod.market ?? 1)));
+};
 const COLORS = ['#e08e45', '#4fa3a5', '#c0587e', '#8a9a5b', '#5f7fa8'];
 const WALLS = SOLIDS.filter((b) => roomOf(b).id === 'town');
 

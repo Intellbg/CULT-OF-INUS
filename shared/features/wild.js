@@ -5,6 +5,7 @@ import { BAL, STEP, isOpen } from '../balance.js';
 import { ITEMS } from '../tasks.js';
 import { SOLIDS, place, room, roomOf } from '../rooms/index.js';
 import { isShut } from './zones.js';
+import { valueOf } from '../upgrades.js';
 import { count } from './missions.js';
 
 export const MATS = { wood: { icon: '🪵', name: 'madera' }, resin: { icon: '🍯', name: 'resina' }, crystal: { icon: '💎', name: 'cristal' } };
@@ -45,8 +46,8 @@ const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 export const isWild = (o) => !!roomOf(o).wild;
 const fighting = (p, s) => s.phase === 'play' && isOpen(s) && isWild(p) && !!p.mod?.wild;
 export const levelUp = (p) => HERO.xp.filter((n) => (p.mod?.wild?.xp ?? 0) >= n).length;
-export const maxHp = (p) => HERO.hp + levelUp(p);
-const damage = (p) => 1 + Math.floor(levelUp(p) / 2);
+export const maxHp = (p, s) => HERO.hp + levelUp(p) + valueOf(s, 'armor', 0);
+const damage = (p, g) => 1 + Math.floor(levelUp(p) / 2) + valueOf(g, 'staff', 0);
 export const has = (s, need) => Object.entries(need).every(([k, n]) => (s.mod.wild?.stash[k] ?? 0) >= n);
 /** Fe que da ahora esa reliquia en la estatua; 0 = hoy ya no quiere más */
 export const offerOf = (k, s) => (RELICS[k]?.faith ?? 0) * (OFFER[s.mod.wild?.offered[k] ?? 0] ?? 0);
@@ -86,7 +87,7 @@ function hurt(g, p, o) {
 const drop = (g, mat, o, n = 1) => { for (let i = 0; i < n; i++) { const a = g.rng() * 6.28; g.mod.wild.drops.push({ id: g.id(), mat, x: o.x + Math.sin(a) * 0.6, z: o.z + Math.cos(a) * 0.6, t: 25 }); } };
 
 function strike(g, p, big) {
-  const w = g.mod.wild, reach = big ? HERO.big : HERO.reach, force = damage(p) * (big ? HERO.bigDamage : 1);
+  const w = g.mod.wild, reach = big ? HERO.big : HERO.reach, force = damage(p, g) * (big ? HERO.bigDamage : 1);
   const inside = (o, r) => { const d = dist(o, p); return d < reach + r && (big || d < 0.8 || off(Math.atan2(o.x - p.x, o.z - p.z), p.a) < HERO.arc); };
   for (const o of w.mobs) {
     const kind = MOBS[o.kind];
@@ -98,7 +99,7 @@ function strike(g, p, big) {
     if (o.hp > 0) continue;
     const m = p.mod.wild, before = levelUp(p);
     m.xp++; if (g.rng() < 0.6) drop(g, kind.drop, o); g.emit('kill', o); count(g, 'mobs');
-    if (levelUp(p) > before) { m.hp = maxHp(p); g.emit('level', p, { id: p.id, n: levelUp(p) + 1 }); }
+    if (levelUp(p) > before) { m.hp = maxHp(p, g); g.emit('level', p, { id: p.id, n: levelUp(p) + 1 }); }
   }
   w.mobs = w.mobs.filter((o) => o.hp > 0);
   NODES.forEach((n, i) => {
@@ -159,9 +160,9 @@ export default {
   // jugador, mod.wild: { hp, xp: bichos tumbados, sack: lo que lleva encima, down: segundos que le quedan tumbado... }
   start(g) { g.mod.wild = { ...empty(), stash: { wood: 0, resin: 0, crystal: 0 } }; },
   player(p) { p.mod.wild = fresh(); },
-  dawn(g) { Object.assign(g.mod.wild, empty()); for (const p of g.players) Object.assign(p.mod.wild, fresh(), { xp: p.mod.wild.xp, hp: maxHp(p) }); },
+  dawn(g) { Object.assign(g.mod.wild, empty()); for (const p of g.players) Object.assign(p.mod.wild, fresh(), { xp: p.mod.wild.xp, hp: maxHp(p, g) }); },
   // al acabar la jornada, quien siga fuera vuelve corriendo con lo suyo
-  evening(g) { for (const p of g.players) if (isWild(p)) { if (!p.mod.wild.down) pour(g.mod.wild.stash, p.mod.wild.sack); Object.assign(p.mod.wild, { sack: {}, down: 0, hp: maxHp(p) }); home(p); } Object.assign(g.mod.wild, { mobs: [], shots: [] }); },
+  evening(g) { for (const p of g.players) if (isWild(p)) { if (!p.mod.wild.down) pour(g.mod.wild.stash, p.mod.wild.sack); Object.assign(p.mod.wild, { sack: {}, down: 0, hp: maxHp(p, g) }); home(p); } Object.assign(g.mod.wild, { mobs: [], shots: [] }); },
 
   speed: (p, inp, s) => (fighting(p, s) && p.mod.wild.down > 0 ? 0 : 1),
   move(p, inp, s) {
@@ -169,7 +170,7 @@ export default {
     if (!m) return;
     for (const k of ['dash', 'dashCd', 'cd', 'swing']) m[k] = Math.max(0, m[k] - STEP);
     if (!fighting(p, s) || m.down > 0) { m.held = 0; m.was = !!inp.w; m.dash = 0; return; }
-    if (inp.a === 'throw' && !m.dashCd) { m.dash = HERO.dash; m.dashCd = HERO.dashEvery; m.dir = Math.hypot(inp.x, inp.z) > 0.15 ? Math.atan2(inp.x, inp.z) : p.a; }
+    if (inp.a === 'throw' && !m.dashCd) { m.dash = HERO.dash; m.dashCd = valueOf(s, 'dodge', HERO.dashEvery); m.dir = Math.hypot(inp.x, inp.z) > 0.15 ? Math.atan2(inp.x, inp.z) : p.a; }
     if (m.dash > 0) { p.vx = Math.sin(m.dir) * HERO.dashSpeed; p.vz = Math.cos(m.dir) * HERO.dashSpeed; }
     const swing = (how) => {
       // se gira solo hacia el bicho o el material más cercano
@@ -190,9 +191,9 @@ export default {
       m.safe = Math.max(0, m.safe - STEP);
       if (!out) { // de vuelta: al almacén, y como nuevo
         if (Object.keys(m.sack).length) { pour(w.stash, m.sack); g.emit('haul', p, { sack: m.sack }); m.sack = {}; }
-        m.hp = maxHp(p); m.hit = ''; continue;
+        m.hp = maxHp(p, g); m.hit = ''; continue;
       }
-      if (m.down > 0) { if ((m.down -= STEP) <= 0) { Object.assign(m, { down: 0, sack: {}, hp: maxHp(p) }); home(p); } continue; }
+      if (m.down > 0) { if ((m.down -= STEP) <= 0) { const kept = Object.entries(m.sack).map(([k, n]) => [k, Math.floor(n * valueOf(g, 'sack', 0))]).filter(([, n]) => n); Object.assign(m, { down: 0, sack: Object.fromEntries(kept), hp: maxHp(p, g) }); home(p); } continue; }
       if (m.hit) { strike(g, p, m.hit === 'big'); m.hit = ''; }
       w.drops = w.drops.filter((o) => { if (dist(o, p) > 1.6) return true; m.sack[o.mat] = (m.sack[o.mat] ?? 0) + 1; g.emit('gather', p, { mat: o.mat }); return false; });
     }
@@ -213,7 +214,7 @@ export default {
   },
 
   // comerse una sopa cura
-  event(e, g) { if (e.k === 'ate') { const p = g.players.find((q) => q.id === e.id); if (p) p.mod.wild.hp = Math.min(maxHp(p), p.mod.wild.hp + 2); } },
+  event(e, g) { if (e.k === 'ate') { const p = g.players.find((q) => q.id === e.id); if (p) p.mod.wild.hp = Math.min(maxHp(p, g), p.mod.wild.hp + 2); } },
 
   targets(p, s) {
     const v = offerOf(p.held, s);

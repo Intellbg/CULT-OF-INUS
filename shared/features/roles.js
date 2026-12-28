@@ -1,5 +1,6 @@
 // Roles y habilidades: reglas. Cada amanecer se elige un rol para ese día y, a ratos, una habilidad para toda la partida. Tarea B13.
 import { STEP } from '../balance.js';
+import { valueOf } from '../upgrades.js';
 import { STAMINA } from './stamina.js';
 import { EFFECT, hasPower } from './soups.js';
 
@@ -20,8 +21,8 @@ export const POWER = { leader: 2, logistics: 1.15, janitor: 3, sermon: 2, drain:
 
 export const roleOf = (p) => p.mod?.roles?.role ?? null;
 export const levelOf = (p, id) => p.mod?.roles?.skills[id] ?? 0;
-/** Frutos de más al cosechar (Manos, nivel 2) */
-export const extraCrop = (p) => (levelOf(p, 'hands') >= 2 ? 1 : 0);
+/** Frutos de más al cosechar: Manos, nivel 2, y la mejora «Cosecha abundante». Solo en el servidor: tira a suertes */
+export const extraCrop = (p, g) => (levelOf(p, 'hands') >= 2 ? 1 : 0) + (g.rng() < valueOf(g, 'crop', 0) ? 1 : 0);
 /** Fe de más al convencer a alguien (Fervor, nivel 2) */
 export const extraFaith = (p) => (levelOf(p, 'zeal') >= 2 ? POWER.convert : 0);
 /** Qué toca elegir ahora: 'role', 'skill' o ''. De noche, después de votar. Vale para la partida y para la pantalla */

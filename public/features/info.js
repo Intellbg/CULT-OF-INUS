@@ -5,13 +5,13 @@ import { room, roomOf } from '../../shared/rooms/index.js';
 import { ITEMS, PLANTS, isMeal } from '../../shared/tasks.js';
 import { ageOf } from '../../shared/features/ages.js';
 import { DEAL, VISIT } from '../../shared/features/government.js';
-import { WATER, isDry } from '../../shared/features/garden.js';
+import { canOf, isDry } from '../../shared/features/garden.js';
 import { isHelper } from '../../shared/features/helpers.js';
 import { PRAYER } from '../../shared/features/pray.js';
 import { PROMISE, asker } from '../../shared/features/promises.js';
 import { isBroken } from '../../shared/features/repair.js';
 import { HOST, isFull, orderPrice, placeInfo } from '../../shared/features/temple.js';
-import { TEMPLE, owns } from '../../shared/features/upgrades.js';
+import { owns, valueOf } from '../../shared/features/upgrades.js';
 import { stageOf } from '../../shared/features/veterans.js';
 import { BENCHES } from '../../shared/features/workshop.js';
 import { DOORS, isLocked, isShut } from '../../shared/features/zones.js';
@@ -90,7 +90,7 @@ function followerCard(f, s) {
 
 // ---------- cómo funciona cada zona ----------
 /** Fe que sube a cada fiel un segundo de rezo: más con el altar de lujo */
-const zealUp = (s) => PRAYER.zeal * (owns(s, 'altar') ? TEMPLE.pray : 1);
+const zealUp = (s) => PRAYER.zeal * valueOf(s, 'altar', 1);
 /** Cuánto falta por rezar ahora, en segundos de una sola persona */
 const toPray = (s) => Math.ceil(Math.max(0, ...s.followers.map((f) => PRAYER.enough - f.zeal)) / zealUp(s));
 const ROOMS = {
@@ -109,7 +109,7 @@ const ROOMS = {
   kitchen: (s, me) => ({
     now: soup(s, me),
     more: [
-      ['¿Cómo se hace una sopa?', `Nabo en la tabla, mantén Espacio y a la olla. De cada ingrediente salen ${BAL.potServings} platos; con dos en la misma olla, el doble.`],
+      ['¿Cómo se hace una sopa?', `Nabo en la tabla, mantén Espacio y a la olla. De cada ingrediente salen ${BAL.potServings + valueOf(s, 'bigpot', 0)} platos; con dos en la misma olla, el doble.`],
       ['¿A quién se le da?', 'A quien esté sentado con 🍲. Basta con dejarla en la mesa grande: cada uno coge la suya.'],
       ['¿Se quema?', `Sí: una vez hecha, si nadie la saca en unos ${BAL.burnTime} s. Lo quemado va a la basura.`],
     ],
@@ -119,7 +119,7 @@ const ROOMS = {
     return {
       now: plots.every(isBroken) ? 'Prepara una parcela: mantén Espacio al lado' : dry ? `${dry === 1 ? 'Hay 1 parcela seca' : `Hay ${dry} parcelas secas`}: ${me.held === 'can' ? 'mantén Espacio al lado para regar' : 'llena la regadera en el pozo'}` : 'Todo regado: recoge lo que esté listo ✨',
       more: [
-        ['¿Por qué no crece?', `Sin agua no crece nada. Con las manos vacías, llena la regadera en el pozo y riega con Espacio. Da para ${WATER.loads} parcelas.`],
+        ['¿Por qué no crece?', `Sin agua no crece nada. Con las manos vacías, llena la regadera en el pozo y riega con Espacio. Da para ${canOf(s)} parcelas.`],
         ['¿Hay que volver a regar?', 'Sí: cada riego dura una cosecha. La planta se queda: no hay que comprarla otra vez.'],
         ['¿Para qué sirve la cosecha?', 'Para la sopa, para fabricar amuletos y túnicas en el taller, y para vender en la plaza.'],
         ['¿Y las otras semillas?', 'Se compran una vez en la plaza. La gente tendrá antojo de lo que plantéis, y hacen falta para las túnicas.'],
@@ -148,7 +148,7 @@ const ROOMS = {
     more: [
       ['¿Qué se vende?', 'Velas, amuletos, túnicas y verdura. Llévalo en la mano al puesto «Compramos» y mantén Espacio.'],
       ['¿Por qué baja el precio?', 'Cuanto más vendéis de lo mismo, menos pagan, hasta que no quieren más. Mañana vuelve a subir: vended cosas distintas.'],
-      ['¿Qué se compra?', 'Herramientas en un puesto y semillas en otro. Acércate y sale el menú.'],
+      ['¿Qué se compra?', 'Mejoras en un puesto y semillas en otro. Acércate y sale el menú; el de mejoras se mira desde cualquier sitio con la T.'],
       ...(isShut('workshop', s) ? [['¿Y el taller?', `Está cerrado. Con ${costOf(s, DOORS.workshop.price)} $, mantén Espacio en su puerta.`]] : []),
     ],
   }),

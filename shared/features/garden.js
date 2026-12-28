@@ -5,8 +5,11 @@ import { STATIONS, plantOf } from '../tasks.js';
 import { place } from '../rooms/index.js';
 import { isLocked } from './zones.js';
 import { isBroken } from './repair.js';
+import { valueOf } from './upgrades.js';
 
 export const WATER = { loads: 3, fill: 1, pour: 0.7, loose: 3 }; // parcelas por regadera, segundos en llenarla y en regar, y regaderas tiradas por el suelo como mucho
+/** Parcelas que da para regar una regadera llena */
+export const canOf = (s) => valueOf(s, 'bucket', WATER.loads);
 export const WELL = { ...place('garden', 4.6, 2.2), w: 1.3, d: 1.3 };
 
 const ripe = (st) => !!plantOf(st) && st.grow <= 0;
@@ -26,7 +29,7 @@ export default {
 
   targets(p, s) {
     const n = loadsOf(p), out = [];
-    if (!p.held || (p.held === 'can' && n < WATER.loads)) out.push({ ...WELL, feature: 'garden', id: 'well', verb: 'llenar la regadera' });
+    if (!p.held || (p.held === 'can' && n < canOf(s))) out.push({ ...WELL, feature: 'garden', id: 'well', verb: 'llenar la regadera' });
     if (n > 0) s.stations.forEach((st, id) => { if (isDry(st) && !isLocked(STATIONS[id], s)) out.push({ x: st.x, z: st.z, w: st.w, d: st.d, feature: 'garden', id, verb: 'regar' }); });
     return out;
   },
@@ -40,7 +43,7 @@ export default {
     if (well) {
       const loose = g.items.filter((i) => i.k === 'can');
       if (!p.held && loose.length >= WATER.loose) g.items = g.items.filter((i) => i !== loose[0]); // que no se llene el suelo
-      p.held = 'can'; m.water = WATER.loads; g.emit('done', WELL);
+      p.held = 'can'; m.water = canOf(g); g.emit('done', WELL);
       return;
     }
     const st = g.stations[o.id];

@@ -1,6 +1,6 @@
 // Nevera y caja: pantalla. Los muebles, lo que hay en la caja a la vista y el menú para sacar. Tarea C16.
 import { ITEMS, PLANTS } from '../../shared/tasks.js';
-import { STORES, inside, isThere, openStore, toPick } from '../../shared/features/storage.js';
+import { STORES, inside, isThere, openStore, spaceOf, toPick } from '../../shared/features/storage.js';
 import { LOOKS } from '../looks/index.js';
 
 let made = null; // { crate, fridge, slots }
@@ -45,8 +45,8 @@ export default {
     });
     for (const [id, o] of Object.entries(STORES)) {
       if (!isThere(id, s)) continue;
-      const n = inside(id, s).length;
-      sign('store-' + id, `<i>${o.icon} ${o.name} ${n}/${o.max}${n >= o.max ? ' <span class="r">llena</span>' : ''}</i>`, o.x, id === 'chest' ? 0 : 1.8, id === 'chest' ? o.z + 1.1 : o.z);
+      const n = inside(id, s).length, max = spaceOf(id, s);
+      sign('store-' + id, `<i>${o.icon} ${o.name} ${n}/${max}${n >= max ? ' <span class="r">llena</span>' : ''}</i>`, o.x, id === 'chest' ? 0 : 1.8, id === 'chest' ? o.z + 1.1 : o.z);
     }
   },
 };

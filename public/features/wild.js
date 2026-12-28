@@ -43,7 +43,7 @@ export default {
     if (!w || s.phase !== 'play') return '';
     if (!isWild(me)) { const have = list(w.stash); return have ? `🎒 Almacén: ${have}<br><small>Para reliquias, en ${room('workshop').icon} Taller</small>` : ''; }
     const n = levelUp(me), next = HERO.xp[n];
-    return `<span class="hearts">${heart(m.hp, maxHp(me))}</span><br>⚔️ Nivel ${n + 1}${next ? ` <small>${m.xp}/${next}</small>` : ''}<br>${list(m.sack) || '<small>Saco vacío</small>'}<br><small>${list(m.sack) ? `Llévalo a ${room('town').icon} Plaza: si te tumban, lo pierdes` : 'Golpea troncos, resina y cristales'}</small>`;
+    return `<span class="hearts">${heart(m.hp, maxHp(me, s))}</span><br>⚔️ Nivel ${n + 1}${next ? ` <small>${m.xp}/${next}</small>` : ''}<br>${list(m.sack) || '<small>Saco vacío</small>'}<br><small>${list(m.sack) ? `Llévalo a ${room('town').icon} Plaza: si te tumban, lo pierdes` : 'Golpea troncos, resina y cristales'}</small>`;
   },
   menu(s, me) {
     if (!atTable(me, s)) return null;

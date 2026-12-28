@@ -2,6 +2,7 @@
 import { STEP, BAL, LAW, RECIPES, isOpen, isLocked, isBroken, costOf, run, mult, accepts, isMeal, ITEMS, PLANTS, plantOf, cutOf, soupOf, canTake, canWork, edgeDist, useTarget, workTarget } from '../../shared/config.js';
 import { extraCrop } from '../../shared/features/roles.js';
 import { count } from '../../shared/features/missions.js';
+import { valueOf } from '../../shared/upgrades.js';
 import { cleaning } from './cleaning.js';
 
 export const tasks = {
@@ -84,7 +85,8 @@ export const tasks = {
         const id = plantOf(st), { gives } = PLANTS[id];
         this.plant(st, id); count(this, 'harvest'); if (id !== 'turnip') count(this, 'exotic'); // se replanta sola: solo hay que volver a regar
         // uno a la mano, si está libre; el resto, al suelo
-        for (let i = 0; i < gives + extraCrop(p); i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
+        const n = gives + extraCrop(p, this);
+        for (let i = 0; i < n; i++) if (!p.held) p.held = id; else this.spawn(id, p.x, p.z);
       }
     }
   },
@@ -96,10 +98,10 @@ export const tasks = {
       if (st.type === 'garden' && !isBroken(st)) st.grow = Math.max(0, st.grow - STEP * mult('grow', st, this));
       if (st.type !== 'pot' || !st.item || st.item === 'burnt') continue;
       const cooking = !isMeal(st.item);
-      st.prog += STEP * slow / (cooking ? BAL.cookTime : BAL.burnTime / mult('burn', st, this));
+      st.prog += STEP * slow / (cooking ? BAL.cookTime / mult('cook', st, this) : BAL.burnTime / mult('burn', st, this));
       if (st.prog < 1) continue;
       const parts = st.mod.second ? 2 : 1;
-      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? Math.round(BAL.potServings * parts * mult('servings', st, this)) : 0;
+      st.prog = 0; st.item = cooking ? soupOf(st.item, st.mod.second) : 'burnt'; delete st.mod.second; st.n = cooking ? Math.round((BAL.potServings + valueOf(this, 'bigpot', 0)) * parts * mult('servings', st, this)) : 0;
       this.emit(cooking ? 'done' : 'burnt', st);
     }
   },

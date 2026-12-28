@@ -26,6 +26,7 @@ Los ganchos se explican en `shared/features/index.js` y `public/features/index.j
 - [x] **A18. Base de la fase 5.** De cero, 5 días, todo roto, taller con llave, pedidos y catequesis.
 - [x] **A22. Objetivo y cadena de trabajo** (`missions`, `temple`, `town`, `workshop`). Encargos del día, huerto útil siempre y taller sin dinero infinito. *Prueba: ¿sabéis en todo momento qué toca hacer?*
 - [x] **A24. Expediciones** (`wild`, `shared/rooms/forest.js` y `cave.js`). Bosque y cueva con combate, materiales y reliquias. *Prueba: ¿apetece salir otra vez? ¿Se entiende por qué te han dado?*
+- [x] **A25. Mejoras por sitio y con niveles** (`shared/upgrades.js`, `upgrades`, `menu.js`). Una pestaña por sitio, de 3 a 5 niveles cada mejora y sin semillas. *Prueba: ¿se entiende qué compras y qué cambia? ¿Alguna no la compráis nunca?*
 
 ## B
 - [x] **B18. Regar** (`garden`). Pozo, regadera y parcelas secas. *Prueba: arregla una parcela, no la riegues y mira que no crece; riégala y crece.*

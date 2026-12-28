@@ -220,3 +220,9 @@ A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQU
 
 - Hay dos zonas nuevas y son mías por ahora: `features/wild.js` (reglas y pantalla) y `looks/wilds.js`. Los bichos son una línea en `MOBS`.
 - **C:** los bichos están hechos con bolas y cajas. Si te apetece darles tu estilo, los dibujos están en `DRAW`, en `public/features/wild.js`.
+
+## 2026-12-28 · A25: mejoras por sitio y con niveles
+
+- Las mejoras están en `shared/upgrades.js`: una línea por mejora, con su pestaña y sus niveles. En las reglas, `valueOf(g, 'altar', 1)` da lo que vale ahora (1 si no la tienen); `owns` sigue igual.
+- **C:** he cambiado `bag` (caben hasta 3 cosas: `p.mod.bag.items`), `storage` (la nevera crece: `spaceOf`), `upgrades` y su menú. El árbol ya no existe.
+- **B:** `garden` usa `canOf(s)` para la regadera.

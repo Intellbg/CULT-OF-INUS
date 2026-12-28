@@ -334,7 +334,7 @@ const BOOK = {
   }],
   keys: ['🎮 Controles', () => `<div class="ctl">${[
     ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'], ['En el bosque: clic', 'Golpe; mantener y soltar, golpe cargado'], ['En el bosque: clic derecho', 'Esquivar'],
-    ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Árbol de mejoras'], ['Tab', 'Cambiar de rama o pestaña'],
+    ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Mejoras'], ['Tab', 'Cambiar de pestaña'],
     ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['X', 'Saltar el tutorial'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
   ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo · Select: saltar el tutorial</p>`],
   how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado un dios. <b>Tenéis ${BAL.dayGoals.length} días para juntar ${BAL.dayGoals.at(-1)} de fe: así existirá de verdad.</b></p><p>Cada día hay tres <b>encargos</b> 🎯, a la izquierda, que dan mucha fe, y una meta para la noche: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>

@@ -271,7 +271,17 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 
 **Ensayo** (A21) ✅. Tutorial jugable antes del día 1, sin reloj: 12 pasos con flecha, desde moverse hasta conseguir el primer fiel y rezar. Basta con que uno cumpla cada paso. Lo ganado y lo arreglado se conserva. Sale en la primera partida; se salta con un botón o con la X, antes de empezar o en marcha.
 
-**Árbol de mejoras** (A20) ✅. Sustituye a la ventana de compras. Se abre con la T: cinco ramas a la vez (Rezo, Cocina, Huerto, Taller y Equipo), con medallones que se encienden al comprarlos. Abajo, la elegida: qué mejora, cuánto cuesta y cuánto falta. Se sigue comprando solo en la plaza.
+**Mejoras por sitio y con niveles** (A25) ✅. Sustituye al árbol de mejoras. Con la T: siete pestañas (Rezo, Cocina, Huerto, Taller, Plaza, Aventura y Equipo) y se abre por la del sitio donde estás. Cada mejora tiene de 3 a 5 niveles; se ve lo que da ahora, lo que dará y el precio. Cada nivel cuesta más que el anterior (`STEPS`), pero comprar una cosa ya no encarece las demás. El taller, la cocina vieja y el patio también se pagan aquí. Las semillas, solo en su puesto. Se sigue comprando solo en la plaza. **Los números que valen son los de `shared/upgrades.js`**, no los de las tablas antiguas.
+
+| Pestaña | Mejoras |
+|---|---|
+| 🙏 Rezo | Alfombrillas · Altar de lujo · Vidrieras · Cepillo |
+| 🍳 Cocina | Cocina vieja · Olla grande · Fogón rápido · Olla segura · Nevera |
+| 🌱 Huerto | Patio · Abono · Regadera grande · Cosecha abundante |
+| 🔨 Taller | Taller · Banco de amuletos · Telar · Molde de velas |
+| 🏪 Plaza | Regateo · Clientes fijos · Carteles |
+| ⚔️ Aventura | Túnica acolchada · Báculo · Sandalias ligeras · Saco con candado |
+| 🎒 Equipo | Mochilas · Bandeja · Zapatillas · Aguante |
 
 **Nivel y rango del culto** (A20) ✅. Cada meta de fe alcanzada sube un nivel, de «Rumor de barrio» a «Leyenda viva». Sale en la barra de fe, de noche con el camino de los 5 días y al final. **Solo se ve:** no da ventajas.
 

@@ -2,7 +2,7 @@
 import { STATIONS } from '../tasks.js';
 import { credit } from './score.js';
 import { calm, nervous } from './temple.js';
-import { TEMPLE, owns } from './upgrades.js';
+import { valueOf } from './upgrades.js';
 
 // por cada jugador que reza y cada segundo: up, paciencia que recupera quien espera; zeal, fe (de 0 a 100) que sube a cada fiel; score, lo que cuenta en el marcador
 export const PRAYER = { up: 2.5, zeal: 4, enough: 85, score: 0.5 };
@@ -19,7 +19,7 @@ export default {
 
   work(p, o, rate, g) {
     if (o.feature !== 'pray') return;
-    const power = rate * (owns(g, 'altar') ? TEMPLE.pray : 1); // el altar de lujo no cuenta más en el marcador
+    const power = rate * valueOf(g, 'altar', 1); // el altar de lujo no cuenta más en el marcador
     calm(g, PRAYER.up * power);
     for (const f of g.followers) f.zeal = Math.min(100, f.zeal + PRAYER.zeal * power);
     credit(g, p, rate * PRAYER.score);

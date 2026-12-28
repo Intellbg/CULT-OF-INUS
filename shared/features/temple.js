@@ -5,7 +5,7 @@ import { STEP } from '../balance.js';
 import { place, room, roomOf } from '../rooms/index.js';
 import ages, { ageOf } from './ages.js';
 import { ITEMS, PLANTS, plantOf } from '../tasks.js';
-import { owns } from './upgrades.js';
+import { owns, valueOf } from './upgrades.js';
 import { isLocked, isShut } from './zones.js';
 import { route } from './helpers.js';
 import { offer } from './promises.js';
@@ -274,7 +274,7 @@ export default {
     if (lesson) { if (lesson.guest && !mine(g).length && !g.stats.converts) arrive(g, 'kitchen'); } // en el ensayo, una sola persona y con hambre
     else if ((m.next -= STEP) <= 0) {
       if (inQueue(g).length < HOST.queue && mine(g).length < HOST.max) {
-        m.next = m.extra > 0 ? 1.5 : (HOST.every[g.players.length] ?? 16) * (HOST.rush[g.day - 1] ?? 0.65) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
+        m.next = m.extra > 0 ? 1.5 : 1 / valueOf(g, 'posters', 1) * (HOST.every[g.players.length] ?? 16) * (HOST.rush[g.day - 1] ?? 0.65) * (g.has('open') ? 0.5 : 1) * (g.has('trial') ? 2 : 1);
         if (m.extra > 0) m.extra--;
         arrive(g);
       } else m.next = 1;

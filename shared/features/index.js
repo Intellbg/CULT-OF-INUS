@@ -14,6 +14,7 @@
 //   speed(p, inp, s)  velocidad del jugador
 //   skill(p, o, g)    rapidez de ese jugador al trabajar con Espacio; o es lo que trabaja (o.type, o.feature o un visitante)
 //   burn(st, g)       rapidez con que se quema una olla lista        grow(st, g)   rapidez con que crece un huerto
+//   cook(st, g)       rapidez con que se hace una sopa
 //   servings(st, g)   raciones que da una olla (1.5 = la mitad más)     stain(g)   rapidez con que salen manchas
 //   lose(f, g)        fe que cuesta que se vaya un fiel     coins(g)   rapidez con que se les caen monedas
 //   seats(g)          no multiplica: sitios de más para fieles
