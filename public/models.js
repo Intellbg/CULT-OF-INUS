@@ -157,6 +157,8 @@ function drawItem(k) {
     case 'wax': return group(box(0.42, 0.26, 0.3, '#ffe9a8', 0, 0.1, 0));
     case 'candle': return group(cyl(0.1, 0.12, 0.42, '#fff7e0', 0, 0.2, 0), ball(0.08, '#FFA53D', 0, 0.49, 0, 1.4));
     case 'amulet': { const r = new THREE.Mesh(geo('amulet', () => new THREE.TorusGeometry(0.2, 0.05, 8, 20)), mat('#FFC857')); r.position.y = 0.3; r.castShadow = true; return group(r, ball(0.1, '#56D6A0', 0, 0.1, 0.02, 0.4)); }
+    case 'idol': return group(cyl(0.22, 0.26, 0.16, '#6b432c', 0, 0.08, 0), box(0.34, 0.5, 0.28, '#a8703f', 0, 0.4, 0), box(0.44, 0.1, 0.34, '#8a5a35', 0, 0.68, 0), ball(0.05, '#ffcf5c', -0.08, 0.48, 0.15, 0.8), ball(0.05, '#ffcf5c', 0.08, 0.48, 0.15, 0.8));
+    case 'crown': return group(cyl(0.26, 0.24, 0.16, '#FFC857', 0, 0.14, 0), ...[0, 1, 2, 3, 4].map((i) => cyl(0.01, 0.07, 0.32, i % 2 ? '#b48cff' : '#8df2e2', Math.sin(i * 1.257) * 0.2, 0.36, Math.cos(i * 1.257) * 0.2, 0.5)));
     case 'robe': return group(cyl(0.14, 0.32, 0.5, '#9254DE', 0, 0.26, 0), cyl(0.25, 0.27, 0.07, '#FFC857', 0, 0.22, 0));
     case 'coin': { const c = cyl(0.2, 0.2, 0.06, '#FFC857', 0, 0.2, 0, 0.5); c.rotation.x = Math.PI / 2; return group(c); }
     case 'stain': { // charco plano, pegado al suelo

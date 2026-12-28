@@ -98,3 +98,6 @@ kbd{background:linear-gradient(180deg,#ffe3a0,#e3a942)}
 .founding .aim{color:var(--teal);font-size:15px;margin:4px 0}
 #night[data-step=result] #nightmods{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 10px}#night[data-step=result] #nightmods .card{width:auto;max-width:none;margin:0;padding:6px 12px}#night[data-step=result] #nightmods .card:has(.tiles){grid-column:1/-1}
 body:has(#night[style*=grid]) #hint{display:none}
+/* expediciones */
+.hearts{letter-spacing:-1px;font-size:16px}.warn{font-size:30px;color:#ff5a4a;text-shadow:0 2px 0 #fff}
+body.wild :is(#help,#info:not(.open),#mods .card:not(:has(.hearts))){display:none}

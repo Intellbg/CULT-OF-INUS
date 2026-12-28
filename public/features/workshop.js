@@ -3,6 +3,7 @@ import { ITEMS } from '../../shared/tasks.js';
 import { room } from '../../shared/rooms/index.js';
 import { BENCHES } from '../../shared/features/workshop.js';
 import { UPGRADES, owns } from '../../shared/features/upgrades.js';
+import { TABLE } from '../../shared/features/wild.js';
 import { LOOKS } from '../looks/index.js';
 
 const SPOTS = BENCHES; // cosa que se compra -> su sitio
@@ -22,6 +23,9 @@ function rope(M, { x, z, w, d }) {
 
 export default {
   build(g, M) {
+    // mesa de reliquias: medidas en `solids`, en shared/rooms/workshop.js
+    const tx = TABLE.x - room('workshop').x, show = [M.item('idol'), M.item('crown')];
+    g.add(M.box(TABLE.w - 0.1, 0.66, TABLE.d - 0.1, '#4a3a6e', tx, 0.33, TABLE.z), M.box(TABLE.w, 0.14, TABLE.d, '#8df2e2', tx, 0.7, TABLE.z)); show.forEach((o, i) => { o.position.set(tx + (i - 0.5) * 0.9, 0.77, TABLE.z); g.add(o); });
     for (const [id, o] of Object.entries(SPOTS)) g.add(ropes[id] = rope(M, o));
     const look = LOOKS.workshop;
     if (look) {

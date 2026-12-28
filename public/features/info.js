@@ -135,6 +135,14 @@ const ROOMS = {
       ['¿Dónde se gana más?', `Aquí: quien pide algo paga un ${Math.round((HOST.order - 1) * 100)}% más que la plaza, y además da fe y se une.`],
     ],
   }),
+  ...Object.fromEntries(['forest', 'cave'].map((id) => [id, () => ({
+    now: id === 'forest' ? 'Golpea troncos y resina. Cuidado con los bichos' : 'Aquí hay cristal, pero los bichos pegan más',
+    more: [
+      ['¿Cómo se pelea?', 'Clic: golpe. Mantener y soltar: golpe cargado, que da alrededor y corta ataques. Clic derecho: esquivar.'],
+      ['¿Cuándo esquivo?', 'Cuando salga ❗ o el suelo se ponga rojo. Mientras esquivas no te hacen daño.'],
+      ['¿Qué hago con lo que recojo?', 'Vuelve a la plaza y pasa solo al almacén. En el taller se convierte en reliquias. Si te tumban, pierdes lo que llevas.'],
+    ],
+  })])),
   town: (s) => ({
     now: 'Aquí se compra y se vende. Los vecinos solo pasean',
     more: [

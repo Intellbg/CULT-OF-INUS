@@ -40,7 +40,7 @@ Cada novedad es de **una sola persona**, reglas y pantalla incluidas, y no esper
 - La sala funda la religión por pasos (`FOUNDING`) y el ensayo (`features/tutorial.js`) va antes del día 1. Solo con `g.guided`, que pone `server/index.js`: las pruebas empiezan directas.
 
 ## Mapa (`shared/rooms/`)
-- Cinco zonas, cada una con su `size`, separadas `GAP` metros en el mismo mundo. No hay campo «zona»: la dice la posición, con `roomOf(o)`; sus medidas son `hx` y `hz`. El templo es la zona del (0, 0) y `MAP` son sus medidas: asientos, visitantes y manchas usan sus coordenadas.
+- Siete zonas (dos salvajes, `wild: true`: bosque y cueva), cada una con su `size`, separadas `GAP` metros en el mismo mundo. No hay campo «zona»: la dice la posición, con `roomOf(o)`; sus medidas son `hx` y `hz`. El templo es la zona del (0, 0) y `MAP` son sus medidas: asientos, visitantes y manchas usan sus coordenadas.
 - Cada `rooms/<zona>.js` son solo datos con posiciones locales; `rooms/index.js` las pasa al mundo. No importar ahí `features/` ni `tasks.js`: se formaría un círculo.
 - Las puertas se definen en `LINKS`, en `rooms/index.js`. Entre muebles, huecos de menos de 0,8 m o de más de 1,1: en medio uno se queda encajado (`test/rooms.test.js` lo comprueba).
 - Las puertas (`crossDoor`) se cruzan en `stepPlayer`, así que el navegador las predice. Los objetos lanzados no las cruzan.
@@ -63,6 +63,7 @@ Hecho en C1: luz por partes del día, reloj con las 4 partes, frase de ayuda y p
 - Fe por marcharse un seguidor = -8: con -4, reclutar sin alimentar casi bastaba para ganar.
 - El ritual espera a todos los jugadores activos (quien lleva 12 s quieto no cuenta); a 15 s del final empieza con los que haya. Siempre hay al menos una vela. Solo se hace al atardecer: cuando se podía hacer en plena jornada, los bots de 3 y 4 jugadores perdían siempre.
 - Nada que dé dinero puede salir gratis ni venderse sin límite: el taller gasta cosechas y la plaza paga cada vez menos (`DEMAND`, en `town.js`). Antes había dinero infinito y sobraba el huerto.
+- El combate está en `features/wild.js`: golpe y esquiva van en `move`, que el navegador predice; el daño, en `tick`, solo en el servidor. Los bots no salen al bosque.
 - Encargos del día en `features/missions.js`: las reglas avisan con `count(g, 'meals')`. Los bots no hacen los difíciles (túnicas, antojos).
 - Las metas de fe (`dayGoals`) y los precios se ajustaron con bots torpes (se paran el 45% del tiempo y se equivocan): pasan justos. Los bots de `test/bot.js` ganan siempre. Falta comprobarlo con personas.
 - Con Puertas abiertas, perder a un fiel resta 2 y no 8: con 8, los bots perdían siempre, porque entra y sale mucha gente.

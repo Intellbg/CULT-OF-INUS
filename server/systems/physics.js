@@ -1,4 +1,5 @@
 // Objetos sueltos, lanzamientos y choques. Archivo de B.
+import { isWild } from '../../shared/features/wild.js';
 import { STEP, BAL, LAW, collide, edgeDist, roomOf, isMeal } from '../../shared/config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -10,7 +11,7 @@ export const physics = {
   },
 
   throwItem(p) {
-    if (!p.held) return;
+    if (!p.held || (this.live && isWild(p))) return; // fuera, ese botón esquiva
     const sx = Math.sin(p.a), sz = Math.cos(p.a);
     this.items.push({ id: this.id(), k: p.held, x: p.x, z: p.z, y: 1.4, vx: sx * 9 + p.vx * 0.3, vz: sz * 9 + p.vz * 0.3, vy: 5, air: true, by: p.id, t: 0 });
     this.spend(p);

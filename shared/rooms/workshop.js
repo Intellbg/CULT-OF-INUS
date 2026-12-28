@@ -7,6 +7,6 @@ export default {
   stations: [
     ['wax', -5.4, -3.3, 1.3, 1.2, 'candles'], ['factory', -3.4, -3.3, 1.3, 1.2, 'candles'], // se compran: features/upgrades.js
   ],
-  // bancos de amuletos y de túnicas: BENCHES en features/workshop.js
-  solids: [[-0.2, -3.3, 1.8, 1.2], [3.6, -3.3, 2.2, 1.2]],
+  // bancos de amuletos y de túnicas: BENCHES en features/workshop.js. Mesa de reliquias: TABLE en features/wild.js
+  solids: [[4.6, 2.5, 1.8, 1.2], [-0.2, -3.3, 1.8, 1.2], [3.6, -3.3, 2.2, 1.2]],
 };

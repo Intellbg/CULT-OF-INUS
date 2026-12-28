@@ -297,8 +297,8 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 | 1 Abrid las puertas | 2 cosechas · 3 personas atendidas · abrir el taller |
 | 2 Que se corra la voz | 4 sopas · 1 mejora · 2 velas |
 | 3 Una fe con marca | 2 cosechas que no sean nabo · 2 amuletos o túnicas · 3 en catequesis |
-| 4 Multitudes | 1 antojo · 7 personas · 5 manchas |
-| 5 El gran despertar | 4 velas · 3 amuletos o túnicas · 8 personas |
+| 4 Multitudes | 5 bichos · 7 personas · 1 antojo |
+| 5 El gran despertar | 1 reliquia · 4 velas · 8 personas |
 
 **Todo gasta y todo sirve.** Huerto → cocina, taller y plaza.
 - Las plantas se replantan solas: la semilla se paga una vez y solo hay que regar.
@@ -308,16 +308,22 @@ Sale de vuestras notas tras jugar. Si algo de arriba dice otra cosa, vale lo de 
 - El amuleto gasta cualquier cosecha; la túnica, guindilla, calabaza o seta. Nada sale gratis.
 - La plaza compra pocos de cada cosa al día y cada vez paga menos: 100%, 70%, 40% y ya no quiere más. Con 3 o 4 jugadores, dos de cada.
 
-## Expediciones 💤 (propuesta, sin aprobar)
-Idea del equipo: desde la plaza, salir a zonas nuevas a recoger materiales y pelear con bichos, con un combate rápido.
+## Expediciones (A24) ✅
+Desde la plaza se sale a dos zonas salvajes: 🌲 el bosque (madera y resina) y, detrás, ⛏️ la cueva (cristal), más difícil. **El reloj sigue corriendo:** quien sale no atiende a la gente.
 
-**Para qué sirve:** traer lo que el culto no puede fabricar. Si no, sería otro juego pegado al lado.
+**Combate.** Clic: golpe, que se gira solo hacia lo más cercano. Mantener y soltar: golpe cargado, alrededor, el triple de daño y corta ataques. Clic derecho: esquivar; mientras tanto nada hace daño. Los bichos avisan con ❗ o pintando el suelo de rojo.
 
-**Primera versión, solo para saber si divierte:**
-- Una zona, 🌲 el bosque, con puerta en la plaza. El reloj de la jornada sigue corriendo: quien sale, no atiende.
-- Combate de tres botones: golpe rápido, esquivar y golpe cargado. Dos o tres golpes por bicho.
-- Dos bichos con avisos claros: uno embiste y otro escupe de lejos.
-- Tres materiales: madera, resina y cristal. Con ellos, reliquias: dan mucha fe en el ritual o se venden caras.
-- Si te tumban, vuelves a la plaza y pierdes lo que llevabas. Un compañero puede levantarte.
+| Bicho | Zona | Ataque | Vida |
+|---|---|---|---|
+| Seta con prisa | Bosque | Embiste | 3 |
+| Ardilla atea | Bosque | Tira bellotas de lejos | 2 |
+| Murciélago sonámbulo | Cueva | Embiste, más rápido | 3 |
+| Pedrusco con mal genio | Cueva | Salta y golpea alrededor | 7 |
 
-**Después, si divierte:** más zonas, armas del taller, sopas que ayudan a pelear, un jefe el día 5 y fieles que acompañan.
+Cada dos días, un punto de vida más. Salen hasta 3 en el bosque y 4 en la cueva, y uno más por compañero.
+
+**Niveles.** Con 6, 16, 32 y 55 bichos: un corazón más, y cada dos niveles, más daño. Comerse una sopa cura 2 corazones.
+**Perder.** Se empieza con 5 corazones. Tumbado, un compañero te levanta con Espacio; si no, vuelves a la plaza sin el saco.
+**Reliquias.** Lo recogido pasa al almacén del grupo al volver. En la mesa del taller: ídolo (3 madera y 2 resina: 14 de fe u 8 $) y corona (3 cristal y 2 resina: 26 de fe o 14 $). La estatua da cada vez menos por la misma en un día: 100%, 60%, 30%.
+
+**Después 💤, si divierte:** un jefe el día 5, armas, más zonas y fieles que acompañan.

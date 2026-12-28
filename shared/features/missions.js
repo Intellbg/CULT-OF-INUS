@@ -16,6 +16,8 @@ export const MISSIONS = {
   craft: { icon: '📿', text: (n) => `Fabricad ${n} amuletos o túnicas`, how: `Comprad su banco en ${at('town')} y llevad allí una cosecha` },
   crave: { icon: '😋', text: (n) => (n === 1 ? 'Cumplid un antojo' : `Cumplid ${n} antojos`), how: 'Plantad algo que no sea nabo: habrá quien pida esa sopa' },
   school: { icon: '📖', text: (n) => `Dad catequesis a ${n} personas`, how: `En la esquina de ${at('temple')}` },
+  mobs: { icon: '⚔️', text: (n) => `Tumbad ${n} bichos`, how: `En ${at('forest')}: se sale por ${at('town')}. Clic: golpe; clic derecho: esquivar` },
+  relic: { icon: '🗿', text: (n) => (n === 1 ? 'Ofreced una reliquia' : `Ofreced ${n} reliquias`), how: `Materiales de ${at('forest')}, a la mesa de ${at('workshop')} y a la estatua`, flat: true },
   clean: { icon: '🧽', text: (n) => `Limpiad ${n} manchas`, how: `En ${at('temple')}, con Espacio` },
 };
 // cada día enseña algo nuevo y usa lo del día anterior. [encargo, cuántos jugando uno solo]
@@ -23,8 +25,8 @@ export const DAYS = [
   { title: 'Abrid las puertas', list: [['harvest', 2], ['served', 3], ['open', 1]] },
   { title: 'Que se corra la voz', list: [['meals', 4], ['buy', 1], ['candles', 2]] },
   { title: 'Una fe con marca', list: [['exotic', 2], ['craft', 2], ['school', 3]] },
-  { title: 'Multitudes', list: [['crave', 1], ['served', 7], ['clean', 5]] },
-  { title: 'El gran despertar', list: [['candles', 4], ['craft', 3], ['served', 8]] },
+  { title: 'Multitudes', list: [['mobs', 5], ['served', 7], ['crave', 1]] },
+  { title: 'El gran despertar', list: [['relic', 1], ['candles', 4], ['served', 8]] },
 ];
 export const PRIZE = { faith: [8, 12, 16, 20, 24], money: 5, doubt: 15, more: [1, 1, 1.4, 1.7, 2] }; // more: cuánto más se pide según los jugadores
 export const dayTitle = (s) => DAYS[Math.min(s.day, DAYS.length) - 1].title;

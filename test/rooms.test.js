@@ -21,7 +21,7 @@ test('las puertas son las del dibujo y llevan de ida y vuelta; el navegador lo p
     const push = (a, b, until) => { for (let i = 0; i < 60 && roomOf(p).id !== until; i++) { g.input(p, inp(a, b)); g.tick(); stepPlayer(me, inp(a, b), s); assert.ok(Math.hypot(me.x - p.x, me.z - p.z) < 1e-6); } assert.equal(roomOf(p).id, until); };
     push(x, z, d.to); push(d.twin.dx, d.twin.dz, r.id);
   }
-  assert.deepEqual([...pairs].sort(), ['garden-kitchen', 'garden-town', 'kitchen-temple', 'temple-town', 'temple-workshop', 'town-workshop']);
+  assert.deepEqual([...pairs].sort(), ['cave-forest', 'forest-town', 'garden-kitchen', 'garden-town', 'kitchen-temple', 'temple-town', 'temple-workshop', 'town-workshop']);
 });
 test('solo se cruza por la puerta y empujando', () => {
   for (const r of ROOMS) for (const d of r.doors) {
@@ -40,7 +40,7 @@ test('cada cosa está dentro de su zona, no tapa puertas y no deja huecos donde 
       const gap = Math.abs(q.x - o.x) - (q.w + o.w) / 2; assert.ok(gap < BAL.radius * 2 || gap > BAL.radius * 2 + 0.3, `hueco de ${gap.toFixed(2)} entre ${JSON.stringify(o)} y ${JSON.stringify(q)}`);
     }
   }
-  assert.equal(STATIONS.filter((s) => s.room === 'garden' && !s.zone).length, 4); assert.equal(ROOMS.length, 5);
+  assert.equal(STATIONS.filter((s) => s.room === 'garden' && !s.zone).length, 4); assert.equal(ROOMS.length, 7);
 });
 test('la olla da las raciones de BAL.potServings y luego queda vacía', () => {
   const [g] = setup(), o = g.stations.find((s) => s.type === 'pot'); g.put(o, 'chopped');

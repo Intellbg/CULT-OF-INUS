@@ -215,4 +215,8 @@ A2 está en `main`: B2 y C2 pueden empezar. Al acabar, usad la opción 3 de `EQU
 - **Encargos del día:** `shared/features/missions.js`. Si tu novedad hace algo que pueda ser un encargo, avisa con `count(g, 'nombre')`.
 - **C:** he cambiado `shared/tasks.js` y `server/systems/tasks.js` (las plantas se replantan solas, la verdura tiene precio, dos ingredientes dan el doble de raciones) y el taller, que ahora gasta una cosecha.
 - **B:** en `temple` hay antojos (`n.mod.temple.crave`) y quien va al huerto riega en vez de dar nabos. La plaza paga cada vez menos por lo mismo (`g.mod.sold`).
-- El bosque con bichos está en `DISENO.md`, en «Expediciones». Es una propuesta: no lo empecéis todavía.
+
+## 2026-12-28 · A24: bosque y cueva
+
+- Hay dos zonas nuevas y son mías por ahora: `features/wild.js` (reglas y pantalla) y `looks/wilds.js`. Los bichos son una línea en `MOBS`.
+- **C:** los bichos están hechos con bolas y cajas. Si te apetece darles tu estilo, los dibujos están en `DRAW`, en `public/features/wild.js`.

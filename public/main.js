@@ -16,6 +16,7 @@ import { creedLines, founded } from '/shared/religion.js';
 import { pathHtml, rankHtml, rankOf } from './progress.js';
 import { esc } from './text.js';
 import { canEat } from '/shared/features/soups.js';
+import { MATS, isWild } from '/shared/features/wild.js';
 import { MISSIONS, allMoney } from '/shared/features/missions.js';
 import { lightAt, nightInfo, progress, todo, voters } from './day.js';
 
@@ -167,6 +168,15 @@ function onEvent(e) {
     case 'burnt': at('¡Quemado!', '#ff8d8a'); burst(e.x, e.z, '#2a2430', 16, 1.3); break;
     case 'guide': toast('¡Bien hecho!', 1200); break;
     case 'mission': toast(e.all ? `🎯 ¡Los tres encargos! +${e.v} fe, +${allMoney(snap)} $ y menos duda` : `🎯 ${MISSIONS[e.id].text(e.need)}: ¡hecho! +${e.v} fe`, 3500); break;
+    case 'hit': at(`-${e.v}`, '#fff3c4'); burst(e.x, e.z, '#fff3c4', 5, 0.8); break;
+    case 'chop': burst(e.x, e.z, '#c9a26b', 5, 0.5); break;
+    case 'kill': burst(e.x, e.z, '#ff8d8a', 14, 0.8); break;
+    case 'stomp': burst(e.x, e.z, '#8f86b3', 22, 0.3); break;
+    case 'hurt': at('💔'); if (e.id === me) shake = 0.3; break;
+    case 'gather': at(MATS[e.mat].icon); break;
+    case 'haul': toast(`🎒 Al almacén: ${Object.entries(e.sack).map(([k, n]) => `${MATS[k].icon} ${n}`).join('  ')}`); break;
+    case 'level': at('⬆️'); if (e.id === me) toast(`⚔️ ¡Nivel ${e.n}! Un corazón más`); break;
+    case 'down': toast(`💫 Han tumbado a ${e.n}`); break;
     case 'convert': toast(`${e.n} se une al culto`); break;
     case 'leave': at('👋'); toast(`${e.n} ha perdido la fe y se marcha`); break;
     case 'ritual': toast(say(`${symbolOf(snap).icon} «${symbolOf(snap).sound}» {Dios} os escucha`, snap)); burst(e.x, e.z, '#9254DE', 40, 1.5); flash = 1; break;
@@ -184,7 +194,7 @@ function advance() {
 }
 const NOTICES = ['government', 'promises', 'miracles', 'kitchen', 'temple', 'town', 'events', 'gods']; // a la derecha, lo más urgente primero
 const STATUS = Object.keys(VIEWS).filter((id) => !NOTICES.includes(id));
-let toastT, flash = 0;
+let toastT, flash = 0, shake = 0; // shake: segundos que tiembla la cámara
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { e.style.opacity = 0; }, ms); }
 function pop(t, x, z, c = '#fff') {
   const e = el('div', 'pop'); e.textContent = t; e.style.color = c; world.append(e); project(e, x, 2.2, z);
@@ -273,6 +283,7 @@ function rank(s) {
 function hud() {
   const s = snap, mine = s.players.find((p) => p.id === me);
   if (mine) { setHTML($('#mods'), s.phase === 'play' ? boxesOf(STATUS, 9, 'hud', s, mine) + (s.dev ? '<div class="card"><small>🛠️ 7 pasar · 8 fe · 9 dinero</small></div>' : '') : ''); setHTML($('#notices'), s.phase === 'play' ? boxesOf(NOTICES, 3, 'hud', s, mine) : ''); setHTML($('#nightmods'), s.part === 'night' ? boxesOf(nightStep() === 'result' ? ['missions', 'doubt', 'score', 'summary'] : ['helpers'], 9, 'night', s, mine) : ''); }
+  document.body.classList.toggle('wild', s.phase === 'play' && !!sim && isWild(sim)); // fuera, solo corazones y saco: que se vea el suelo
   if (bookTab !== null) book();
   if (mine) { updateMenu(s, ['result', 'law'].includes(nightStep()) ? null : mine); placeMenu(s); if (s.phase === 'lobby') card.update(s, me, link); }
   setHTML($('#guide'), VIEWS.tutorial.panel(s)); $('#skip').style.display = s.phase === 'play' && s.mod.tutorial ? '' : 'none';
@@ -322,14 +333,14 @@ const BOOK = {
     ${tune()}${playing ? '<small>La partida sigue mientras lees esto</small>' : ''}</div>`;
   }],
   keys: ['🎮 Controles', () => `<div class="ctl">${[
-    ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'],
+    ['WASD o flechas', 'Moverte'], ['Shift', 'Correr'], ['Clic o E', 'Coger, dejar o usar'], ['Mantener clic o Espacio', 'Trabajar: arreglar, picar, rezar...'], ['Clic derecho o F', 'Lanzar lo que llevas'], ['En el bosque: clic', 'Golpe; mantener y soltar, golpe cargado'], ['En el bosque: clic derecho', 'Esquivar'],
     ['R', 'Comerte la sopa que llevas'], ['C o rueda', 'Cambiar con la mochila'], ['Q', 'Hacer un gesto'], ['1 a 9', 'Elegir en un menú o votar'], ['T', 'Árbol de mejoras'], ['Tab', 'Cambiar de rama o pestaña'],
     ['I', 'Cómo funciona la zona donde estás'], ['Enter', 'Listo, seguir'], ['X', 'Saltar el tutorial'], ['M', 'Quitar o poner sonido y música'], ['H', 'Abrir y cerrar esta ventana'], ['Esc', 'Cerrar un menú'],
   ].map(([k, t]) => `<div><span><kbd>${k}</kbd></span>${t}</div>`).join('')}</div><h3>Con mando</h3><p>Palanca: moverte · A: coger · B: lanzar · X: trabajar · Y: gesto · RB: correr · Start: listo · Select: saltar el tutorial</p>`],
   how: ['📖 Cómo se juega', () => `<h3>De qué va</h3><p>Os habéis inventado un dios. <b>Tenéis ${BAL.dayGoals.length} días para juntar ${BAL.dayGoals.at(-1)} de fe: así existirá de verdad.</b></p><p>Cada día hay tres <b>encargos</b> 🎯, a la izquierda, que dan mucha fe, y una meta para la noche: ${BAL.dayGoals.join(', ')}. Si no llegáis, sube la duda; al 100%, se acaba el culto.</p>
     <h3>Cada día</h3><ul><li>${PARTS.dawn.icon} <b>Amanecer:</b> elegid un rol y repartíos el trabajo.</li><li>${PARTS.work.icon} <b>Jornada:</b> aquí se hace casi todo.</li><li>${PARTS.ritual.icon} <b>Ritual:</b> todos juntos ante la estatua. Con velas da más fe.</li><li>${PARTS.night.icon} <b>Noche:</b> votad un dogma, que se queda para siempre.</li></ul>
     <h3>Cómo se gana fe</h3><ul><li>💬 Llega gente a 🙏 Rezo. Por lo que dice, adivinad qué quiere y mandadla a su zona.</li><li>🤝 Que alguien la atienda allí. Si sale contenta, se une al culto.</li><li>🙏 Rezad ante la estatua: sube la fe de los fieles y calma a quien espera.</li></ul>
-    <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y cosechad. La cosecha es sopa, amuletos y dinero.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Velas con cera; amuletos y túnicas con lo del huerto.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li></ul>`],
+    <h3>Las zonas</h3><ul><li>🔧 Al empezar, el huerto y la cocina están rotos: arregladlos manteniendo Espacio.</li><li>${room('garden').icon} <b>Huerto:</b> regad con agua del pozo y cosechad. La cosecha es sopa, amuletos y dinero.</li><li>${room('kitchen').icon} <b>Cocina:</b> nabo → tabla → olla → mesa grande.</li><li>${room('workshop').icon} <b>Taller:</b> se abre pagando. Velas con cera; amuletos y túnicas con lo del huerto.</li><li>${room('town').icon} <b>Plaza:</b> vended y comprad mejoras.</li><li>${room('forest').icon} <b>Bosque y cueva:</b> se sale por la plaza. Golpead bichos y troncos, volved con los materiales y haced reliquias en el taller: dan mucha fe.</li></ul>`],
 };
 /** Volumen de la música de fondo, solo para quien lo cambia */
 function tune() { const n = musicLevel(); return `<div class="tune">🎵 Música <button data-do="quieter" title="Bajar">−</button> <b>${n ? `${n}/${MAX}` : 'No'}</b> <button data-do="louder" title="Subir">+</button></div>`; }
@@ -483,6 +494,7 @@ function frame(now) {
   for (const p of parts) { p.t -= dt; p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.m.scale.setScalar(Math.max(0.01, p.t / 0.7)); if (p.t <= 0) scene.remove(p.m); }
   parts = parts.filter((p) => p.t > 0);
   flash = Math.max(0, flash - dt); daylight(dt); scene.background.copy(bg).lerp(v3c, flash * 0.7);
+  shake = Math.max(0, shake - dt); rig.position.x = here.x + Math.sin(now / 11) * shake * 0.6; rig.position.z = Math.cos(now / 13) * shake * 0.5; rig.updateMatrixWorld(true);
   renderer.render(scene, cam);
 }
 const v3c = new THREE.Color('#9254DE');
@@ -522,6 +534,7 @@ function draw(dt, t) {
     e.g.position.x = e.x; e.g.position.z = e.z;
     turn(e.g, p.id === me ? sim.a : p.a, k);
     animate(e, Math.hypot(e.x - ox, e.z - oz), dt, t, p.busy, p.held, p.busy && workTarget(p, s)?.kind === 'stain');
+    if (p.mod.wild?.down > 0) { e.g.rotation.x = -1.35; e.g.position.y = 0.25; } else if (p.mod.wild?.dash > 0) e.g.rotation.x = 0.6;
     if (e.hk !== p.held) { if (e.h) e.g.remove(e.h); e.h = p.held ? M.item(p.held) : null; if (e.h) { e.h.position.set(0, 1.72, 0.1); e.g.add(e.h); } e.hk = p.held; }
     const top = e.g.userData.top ?? 1.7; if (e.h) e.h.position.y = top + 0.02; // lo que lleva y su nombre, por encima de la capucha
     e.tag ??= tag();
@@ -615,7 +628,8 @@ function draw(dt, t) {
   } else if (m.held) hints.push(['E', 'soltar']);
   if (work) hints.push([key('work', 'Espacio'), work.kind === 'feature' ? work.o.verb : RECIPES[work.o.type].verb]);
   if (canEat(m, s)) hints.push(['R', 'comértela']);
-  if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
+  if (s.phase === 'play' && s.part === 'work' && isWild(m)) hints.push(['🖱️', 'golpe'], ['mantener', 'golpe cargado'], ['🖱️ dcho.', 'esquivar']);
+  else if (m.held) hints.push(['🖱️ dcho.', 'lanzar']);
   setHTML($('#hint'), hints.map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join(''));
 }
 requestAnimationFrame(frame);

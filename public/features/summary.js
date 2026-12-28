@@ -30,6 +30,15 @@ export const SOUNDS = {
   bump: [[160, 0, 0.12, 0.35, 'sine', 60]],
   catch: [[440, 0, 0.12, 0.2, 'triangle', 880]],
   mission: [[784, 0, 0.12, 0.22, 'triangle'], [988, 0.1, 0.12, 0.22, 'triangle'], [1319, 0.2, 0.4, 0.22, 'triangle']],
+  hit: [[220, 0, 0.07, 0.3, 'square', 110], [900, 0, 0.04, 0.1, 'triangle', 400]],
+  chop: [[300, 0, 0.06, 0.25, 'triangle', 140]],
+  kill: [[520, 0, 0.18, 0.22, 'square', 90]],
+  hurt: [[200, 0, 0.2, 0.3, 'sawtooth', 80]],
+  stomp: [[90, 0, 0.3, 0.5, 'sine', 40]],
+  gather: [[784, 0, 0.06, 0.15, 'triangle'], [1175, 0.05, 0.1, 0.15, 'triangle']],
+  haul: [[523, 0, 0.1, 0.2, 'triangle'], [784, 0.1, 0.2, 0.2, 'triangle']],
+  level: [[523, 0, 0.1, 0.22, 'triangle'], [784, 0.1, 0.1, 0.22, 'triangle'], [1047, 0.2, 0.35, 0.22, 'triangle']],
+  down: [[330, 0, 0.3, 0.25, 'triangle', 200], [180, 0.3, 0.5, 0.25, 'triangle', 90]],
   guide: [[659, 0, 0.12, 0.2, 'triangle'], [988, 0.1, 0.25, 0.2, 'triangle']],
   done: [[784, 0, 0.1, 0.18, 'triangle']],
   put: [[330, 0, 0.06, 0.18, 'triangle', 220]],
@@ -72,7 +81,7 @@ export function soundFor(e) {
 }
 
 /** Solo se oyen en tu zona; lo demás (alguien se va, la olla se quema, el ritual...) importa estés donde estés */
-const LOCAL = new Set(['put', 'done', 'bump', 'catch', 'emote', 'nope', 'coin', 'faith', 'now']);
+const LOCAL = new Set(['put', 'done', 'bump', 'catch', 'emote', 'nope', 'coin', 'faith', 'now', 'hit', 'chop', 'kill', 'hurt', 'stomp', 'gather']);
 export const audible = (e, zone) => !LOCAL.has(e.k) || !zone || roomOf(e).id === zone;
 
 /** Sonidos de lo que no avisa por sí solo: se compara el estado anterior con el nuevo. `me` = id de tu jugador */

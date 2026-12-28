@@ -14,6 +14,7 @@ import { eclipse } from './eclipse.js';
 import { ember } from './ember.js';
 import { grove } from './grove.js';
 import { mist } from './mist.js';
+import { cave, forest } from './wilds.js';
 
 export const LOOKS = {
   temple: crystal,
@@ -21,4 +22,6 @@ export const LOOKS = {
   garden: grove,
   town: eclipse,
   workshop: ember,
+  forest,
+  cave,
 };

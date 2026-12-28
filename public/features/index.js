@@ -44,11 +44,12 @@ import roles from './roles.js';
 import upgrades from './upgrades.js';
 import tutorial from './tutorial.js';
 import missions from './missions.js';
+import wild from './wild.js';
 import guide from './guide.js';
 import summary from './summary.js';
 import info from './info.js';
 
-export const VIEWS = { missions, team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, gods, score, ritual, promises, seeds, soups, government, upgrades, summary, news, miracles, bag, storage, info, tutorial };
+export const VIEWS = { missions, wild, team, guide, events, roles, stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, gods, score, ritual, promises, seeds, soups, government, upgrades, summary, news, miracles, bag, storage, info, tutorial };
 
 export const view = (hook, ...args) => { for (const v of Object.values(VIEWS)) v[hook]?.(...args); };
 export const html = (hook, ...args) => Object.values(VIEWS).map((v) => v[hook]?.(...args) ?? '').join('');

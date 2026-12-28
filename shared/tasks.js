@@ -22,6 +22,7 @@ export const ITEMS = {
   burnt: { name: 'carbón', icon: '💀' }, wax: { name: 'cera', icon: '🧈' },
   candle: { name: 'vela', icon: '🕯️', price: 5 }, coin: { name: 'moneda', icon: '🪙' },
   amulet: { name: 'amuleto', icon: '📿', price: 6 }, robe: { name: 'túnica', icon: '👘', price: 12 },
+  idol: { name: 'ídolo de madera', icon: '🗿', price: 8, relic: true }, crown: { name: 'corona de cristal', icon: '👑', price: 14, relic: true }, // reliquias: features/wild.js
   stain: { name: 'mancha', icon: '🧽' }, can: { name: 'regadera', icon: '🪣' },
 };
 

@@ -5,8 +5,8 @@ import { STALLS, priceOf } from '../../shared/features/town.js';
 import { LOOKS } from '../looks/index.js';
 
 const HALL = place('town', -6.7, 0.9);
-// lo fabricado, siempre; de la verdura, solo la que llevas. Cada venta baja el precio hasta mañana
-const goods = (s, held) => Object.keys(ITEMS).filter((k) => ITEMS[k].price && (!ITEMS[k].cropOf || k === held)).map((k) => `${ITEMS[k].icon} ${priceOf(k, s) ? `${priceOf(k, s)}$` : '✖️'}`).join(' · ');
+// lo fabricado, siempre; de la verdura y las reliquias, solo lo que llevas. Cada venta baja el precio hasta mañana
+const goods = (s, held) => Object.keys(ITEMS).filter((k) => ITEMS[k].price && ((!ITEMS[k].cropOf && !ITEMS[k].relic) || k === held)).map((k) => `${ITEMS[k].icon} ${priceOf(k, s) ? `${priceOf(k, s)}$` : '✖️'}`).join(' · ');
 
 export default {
   build(g, M) {

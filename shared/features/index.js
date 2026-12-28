@@ -71,8 +71,9 @@ import upgrades from './upgrades.js';
 import creed from './creed.js';
 import tutorial from './tutorial.js';
 import missions from './missions.js';
+import wild from './wild.js';
 
-export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news, creed, tutorial, missions };
+export const BY_NAME = { stamina, dirt, ages, veterans, helpers, doubt, zones, repair, temple, town, kitchen, garden, workshop, pray, gods, score, ritual, promises, seeds, soups, events, government, roles, upgrades, miracles, bag, storage, news, creed, tutorial, missions, wild };
 export const FEATURES = Object.values(BY_NAME);
 
 export const run = (hook, ...args) => { for (const f of FEATURES) f[hook]?.(...args); };
